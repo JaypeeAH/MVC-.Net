@@ -1,0 +1,139 @@
+@model ApplicationUser
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<!-- Hero Banner -->
+<div class="hero-banner">
+    <div class="hero-content">
+        <div class="hero-icon">??</div>
+  <h1 class="hero-title">My Profile</h1>
+   <p class="hero-subtitle">Manage your personal information and account settings</p>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="mb-3">
+      <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-2"></i>Back to Dashboard
+   </a>
+        </div>
+
+  <!-- Profile Card -->
+   <div class="card mb-4">
+  <div class="card-body text-center p-5">
+    <div class="rounded-circle mx-auto mb-4 d-flex align-items-center justify-content-center" 
+ style="width: 120px; height: 120px; background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%); color: white; font-size: 3rem; font-weight: 700;">
+   @Model.FirstName.Substring(0, 1)@Model.LastName.Substring(0, 1)
+   </div>
+     <h2 class="fw-bold mb-1">@Model.FullName</h2>
+     <p class="text-muted mb-3">@Model.Email</p>
+  <span class="badge @(Model.Role == "Admin" ? "bg-danger" : "bg-primary") fs-6 px-4 py-2">
+       @Model.Role
+</span>
+   </div>
+        </div>
+
+        <!-- Information Card -->
+   <div class="card mb-4">
+  <div class="card-header bg-white">
+        <h5 class="mb-0 fw-bold"><i class="bi bi-info-circle me-2"></i>Personal Information</h5>
+     </div>
+  <div class="card-body">
+      <div class="row g-4">
+    <div class="col-md-6">
+    <div class="d-flex align-items-start gap-3 p-3 bg-light rounded">
+      <i class="bi bi-person fs-4 text-primary"></i>
+      <div>
+     <div class="small text-muted">First Name</div>
+   <div class="fw-bold">@Model.FirstName</div>
+        </div>
+     </div>
+     </div>
+   <div class="col-md-6">
+       <div class="d-flex align-items-start gap-3 p-3 bg-light rounded">
+   <i class="bi bi-person fs-4 text-primary"></i>
+    <div>
+       <div class="small text-muted">Last Name</div>
+     <div class="fw-bold">@Model.LastName</div>
+    </div>
+      </div>
+   </div>
+  <div class="col-md-6">
+     <div class="d-flex align-items-start gap-3 p-3 bg-light rounded">
+      <i class="bi bi-envelope fs-4 text-success"></i>
+         <div>
+       <div class="small text-muted">Email</div>
+       <div class="fw-bold">@Model.Email</div>
+    </div>
+     </div>
+       </div>
+     <div class="col-md-6">
+    <div class="d-flex align-items-start gap-3 p-3 bg-light rounded">
+      <i class="bi bi-shield fs-4 text-danger"></i>
+  <div>
+       <div class="small text-muted">Role</div>
+     <div class="fw-bold">@Model.Role</div>
+   </div>
+   </div>
+     </div>
+       @if (!string.IsNullOrEmpty(Model.LocationPreference))
+     {
+       <div class="col-md-6">
+   <div class="d-flex align-items-start gap-3 p-3 bg-light rounded">
+ <i class="bi bi-geo-alt fs-4 text-info"></i>
+   <div>
+       <div class="small text-muted">Location Preference</div>
+  <div class="fw-bold">@Model.LocationPreference</div>
+     </div>
+  </div>
+  </div>
+      }
+    <div class="col-md-6">
+       <div class="d-flex align-items-start gap-3 p-3 bg-light rounded">
+    <i class="bi bi-calendar-check fs-4 text-warning"></i>
+     <div>
+      <div class="small text-muted">Member Since</div>
+       <div class="fw-bold">@Model.CreatedDate.ToString("MMMM dd, yyyy")</div>
+    </div>
+       </div>
+      </div>
+        @if (Model.LastLoginDate.HasValue)
+    {
+   <div class="col-md-6">
+    <div class="d-flex align-items-start gap-3 p-3 bg-light rounded">
+    <i class="bi bi-clock-history fs-4 text-secondary"></i>
+   <div>
+      <div class="small text-muted">Last Login</div>
+   <div class="fw-bold">@Model.LastLoginDate.Value.ToString("MMMM dd, yyyy 'at' hh:mm tt")</div>
+     </div>
+    </div>
+  </div>
+ }
+  </div>
+   </div>
+  </div>
+
+   <!-- Quick Actions -->
+  <div class="card">
+      <div class="card-header bg-white">
+       <h5 class="mb-0 fw-bold"><i class="bi bi-lightning me-2"></i>Quick Actions</h5>
+     </div>
+  <div class="card-body">
+<div class="list-group list-group-flush">
+       <a asp-action="ChangePassword" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3 border-0">
+ <div class="bg-primary bg-opacity-10 p-3 rounded">
+   <i class="bi bi-key fs-4 text-primary"></i>
+    </div>
+       <div class="flex-fill">
+       <h6 class="mb-1 fw-bold">Change Password</h6>
+  <p class="mb-0 text-muted small">Update your password for better security</p>
+   </div>
+        <i class="bi bi-chevron-right text-muted"></i>
+     </a>
+  </div>
+        </div>
+        </div>
+    </div>
+</div>

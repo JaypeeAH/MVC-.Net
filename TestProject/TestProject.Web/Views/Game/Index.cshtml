@@ -1,0 +1,181 @@
+@model TestProject.Web.Models.GameState
+@{
+    ViewData["Title"] = "Farm Strategy Game";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <div class="card bg-dark text-white">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-2 text-center">
+                            <h5>?? Coins</h5>
+                            <h3 id="coins">@Model.Coins</h3>
+                        </div>
+                        <div class="col-md-2 text-center">
+                            <h5>?? Wood</h5>
+                            <h3 id="wood">@Model.Wood / @Model.MaxWood</h3>
+                        </div>
+                        <div class="col-md-2 text-center">
+                            <h5>?? Stone</h5>
+                            <h3 id="stone">@Model.Stone / @Model.MaxStone</h3>
+                        </div>
+                        <div class="col-md-2 text-center">
+                            <h5>?? Iron</h5>
+                            <h3 id="iron">@Model.Iron / @Model.MaxIron</h3>
+                        </div>
+                        <div class="col-md-2 text-center">
+                            <h5>?? Food</h5>
+                            <h3 id="food">@Model.Food / @Model.MaxFood</h3>
+                        </div>
+                        <div class="col-md-2 text-center">
+                            <h5>?? Army Power</h5>
+                            <h3>@Model.GetTotalAttackPower() / @Model.GetTotalDefensePower()</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-md-12">
+            <h2 class="text-center mb-4">?? Welcome to Your Farm! ??</h2>
+            
+            @if (Model.IsUnderProtection())
+            {
+                <div class="alert alert-info text-center">
+                    <strong>??? Protected Status:</strong> Your farm is protected from invasions!
+                    @if ((DateTime.UtcNow - Model.CreatedAt).TotalHours < 24)
+                    {
+                        <span>New player protection active for @(24 - (int)(DateTime.UtcNow - Model.CreatedAt).TotalHours) more hours.</span>
+                    }
+                </div>
+            }
+
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <div class="card h-100">
+                        <div class="card-header bg-success text-white">
+                            <h5>?? Farming</h5>
+                        </div>
+                        <div class="card-body">
+                            <p>Grow crops to earn coins and food!</p>
+                            <p><strong>Total Harvests:</strong> @Model.TotalHarvests</p>
+                            <p><strong>Available Plots:</strong> @Model.GetAvailableFarmPlots() / @Model.MaxFarmPlots</p>
+                            <a href="@Url.Action("Farm", "Game")" class="btn btn-success w-100">Go to Farm</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card h-100">
+                        <div class="card-header bg-primary text-white">
+                            <h5>??? Buildings</h5>
+                        </div>
+                        <div class="card-body">
+                            <p>Construct buildings to unlock features!</p>
+                            <p><strong>Total Buildings:</strong> @Model.Buildings.Count</p>
+                            <p><strong>Barracks:</strong> @(Model.Buildings.Any(b => b.Type == TestProject.Web.Models.Enums.BuildingType.Barracks) ? "?" : "?")</p>
+                            <a href="@Url.Action("Buildings", "Game")" class="btn btn-primary w-100">Build & Upgrade</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card h-100">
+                        <div class="card-header bg-danger text-white">
+                            <h5>?? Military</h5>
+                        </div>
+                        <div class="card-body">
+                            <p>Train soldiers and defend your farm!</p>
+                            <p><strong>Total Soldiers:</strong> @Model.Soldiers.Count(s => !s.IsTraining)</p>
+                            <p><strong>Invasions Won:</strong> @Model.InvasionsWon</p>
+                            <a href="@Url.Action("Military", "Game")" class="btn btn-danger w-100">Military Command</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card h-100">
+                        <div class="card-header bg-warning text-dark">
+                            <h5>?? Research</h5>
+                        </div>
+                        <div class="card-body">
+                            <p>Unlock powerful upgrades!</p>
+                            <p><strong>Completed:</strong> @Model.CompletedResearch.Count / 18</p>
+                            <p><strong>Lab:</strong> @(Model.Buildings.Any(b => b.Type == TestProject.Web.Models.Enums.BuildingType.ResearchLab) ? "?" : "?")</p>
+                            <a href="@Url.Action("Research", "Game")" class="btn btn-warning w-100">Research Tree</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <h5>?? Achievements</h5>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>Unlocked:</strong> @Model.Achievements.Count(a => a.IsUnlocked) achievements</p>
+                            <a href="@Url.Action("Achievements", "Game")" class="btn btn-info">View Achievements</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header bg-secondary text-white">
+                            <h5>?? Statistics</h5>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>Total Coins Earned:</strong> @Model.TotalCoinsEarned</p>
+                            <p><strong>Days Played:</strong> @((int)(DateTime.UtcNow - Model.CreatedAt).TotalDays)</p>
+                            <a href="@Url.Action("Stats", "Game")" class="btn btn-secondary">View Stats</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-12 text-center">
+                    <form method="post" asp-action="ResetGame" onsubmit="return confirm('Are you sure you want to reset your game? This cannot be undone!');">
+                        <button type="submit" class="btn btn-outline-danger">Reset Game</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Auto-refresh resources every 5 seconds
+    setInterval(function() {
+        fetch('@Url.Action("GetGameState", "Game")')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('coins').textContent = data.coins;
+                document.getElementById('wood').textContent = data.wood + ' / ' + '@Model.MaxWood';
+                document.getElementById('stone').textContent = data.stone + ' / ' + '@Model.MaxStone';
+                document.getElementById('iron').textContent = data.iron + ' / ' + '@Model.MaxIron';
+                document.getElementById('food').textContent = data.food + ' / ' + '@Model.MaxFood';
+            });
+    }, 5000);
+</script>

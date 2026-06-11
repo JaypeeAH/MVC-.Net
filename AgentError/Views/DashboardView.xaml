@@ -1,0 +1,193 @@
+<UserControl x:Class="AgentError.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf"
+             Background="#0F172A">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="32,28">
+
+            <!-- Header -->
+            <TextBlock Text="Error Insights Dashboard" FontSize="24" FontWeight="Bold"
+                       Foreground="#F1F5F9" Margin="0,0,0,4"/>
+            <TextBlock Text="Turn error logs into actionable insights for your team."
+                       Foreground="#94A3B8" FontSize="13" Margin="0,0,0,24"/>
+
+            <!-- KPI Row -->
+            <Grid Margin="0,0,0,28">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Background="#1E293B" CornerRadius="12" Padding="18,16">
+                    <StackPanel>
+                        <TextBlock Text="Total Errors" Foreground="#94A3B8" FontSize="12"/>
+                        <TextBlock x:Name="KpiTotal" Text="-" FontSize="32" FontWeight="Bold" Foreground="#60A5FA"/>
+                        <TextBlock Text="all time" Foreground="#475569" FontSize="11" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Background="#1E293B" CornerRadius="12" Padding="18,16">
+                    <StackPanel>
+                        <TextBlock Text="Coached Sessions" Foreground="#94A3B8" FontSize="12"/>
+                        <TextBlock x:Name="KpiCoached" Text="-" FontSize="32" FontWeight="Bold" Foreground="#34D399"/>
+                        <TextBlock x:Name="KpiCoachedPct" Text="" Foreground="#475569" FontSize="11" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="4" Background="#1E293B" CornerRadius="12" Padding="18,16">
+                    <StackPanel>
+                        <TextBlock Text="Financial Impact" Foreground="#94A3B8" FontSize="12"/>
+                        <TextBlock x:Name="KpiAmount" Text="-" FontSize="32" FontWeight="Bold" Foreground="#FB923C"/>
+                        <TextBlock Text="total error amount" Foreground="#475569" FontSize="11" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="6" Background="#1E293B" CornerRadius="12" Padding="18,16">
+                    <StackPanel>
+                        <TextBlock Text="Uncoached Errors" Foreground="#94A3B8" FontSize="12"/>
+                        <TextBlock x:Name="KpiUncoached" Text="-" FontSize="32" FontWeight="Bold" Foreground="#F87171"/>
+                        <TextBlock Text="need attention" Foreground="#475569" FontSize="11" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Charts Row 1 -->
+            <Grid Margin="0,0,0,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="20"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Errors by Category (Pie) -->
+                <Border Grid.Column="0" Background="#1E293B" CornerRadius="14" Padding="20,18">
+                    <StackPanel>
+                        <TextBlock Text="Errors by Category" Foreground="#CBD5E1"
+                                   FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                        <lvc:PieChart x:Name="PieCategory"
+                                      Height="240"
+                                      InnerRadius="50"
+                                      LegendLocation="Right"
+                                      Foreground="#94A3B8"
+                                      Background="Transparent"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Errors by Severity (Column) -->
+                <Border Grid.Column="2" Background="#1E293B" CornerRadius="14" Padding="20,18">
+                    <StackPanel>
+                        <TextBlock Text="Errors by Severity" Foreground="#CBD5E1"
+                                   FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                        <lvc:CartesianChart x:Name="BarSeverity"
+                                            Height="240"
+                                            Background="Transparent"
+                                            Foreground="#94A3B8">
+                            <lvc:CartesianChart.AxisX>
+                                <lvc:Axis Foreground="#94A3B8" ShowLabels="True">
+                                    <lvc:Axis.Separator>
+                                        <lvc:Separator StrokeThickness="0"/>
+                                    </lvc:Axis.Separator>
+                                </lvc:Axis>
+                            </lvc:CartesianChart.AxisX>
+                            <lvc:CartesianChart.AxisY>
+                                <lvc:Axis Foreground="#94A3B8">
+                                    <lvc:Axis.Separator>
+                                        <lvc:Separator Stroke="#2D3F55" StrokeThickness="1"/>
+                                    </lvc:Axis.Separator>
+                                </lvc:Axis>
+                            </lvc:CartesianChart.AxisY>
+                        </lvc:CartesianChart>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Charts Row 2 -->
+            <Grid Margin="0,0,0,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="20"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Monthly Trend (Line) -->
+                <Border Grid.Column="0" Background="#1E293B" CornerRadius="14" Padding="20,18">
+                    <StackPanel>
+                        <TextBlock Text="Monthly Error Trend" Foreground="#CBD5E1"
+                                   FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                        <lvc:CartesianChart x:Name="LineTrend"
+                                            Height="240"
+                                            Background="Transparent"
+                                            Foreground="#94A3B8">
+                            <lvc:CartesianChart.AxisX>
+                                <lvc:Axis x:Name="AxisTrendX" Foreground="#94A3B8" ShowLabels="True">
+                                    <lvc:Axis.Separator>
+                                        <lvc:Separator StrokeThickness="0"/>
+                                    </lvc:Axis.Separator>
+                                </lvc:Axis>
+                            </lvc:CartesianChart.AxisX>
+                            <lvc:CartesianChart.AxisY>
+                                <lvc:Axis Foreground="#94A3B8">
+                                    <lvc:Axis.Separator>
+                                        <lvc:Separator Stroke="#2D3F55" StrokeThickness="1"/>
+                                    </lvc:Axis.Separator>
+                                </lvc:Axis>
+                            </lvc:CartesianChart.AxisY>
+                        </lvc:CartesianChart>
+                    </StackPanel>
+                </Border>
+
+                <!-- Errors per Agent (Bar) -->
+                <Border Grid.Column="2" Background="#1E293B" CornerRadius="14" Padding="20,18">
+                    <StackPanel>
+                        <TextBlock Text="Top Agents by Error Count" Foreground="#CBD5E1"
+                                   FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                        <lvc:CartesianChart x:Name="BarAgents"
+                                            Height="240"
+                                            Background="Transparent"
+                                            Foreground="#94A3B8">
+                            <lvc:CartesianChart.AxisX>
+                                <lvc:Axis x:Name="AxisAgentX" Foreground="#94A3B8" ShowLabels="True">
+                                    <lvc:Axis.Separator>
+                                        <lvc:Separator StrokeThickness="0"/>
+                                    </lvc:Axis.Separator>
+                                </lvc:Axis>
+                            </lvc:CartesianChart.AxisX>
+                            <lvc:CartesianChart.AxisY>
+                                <lvc:Axis Foreground="#94A3B8">
+                                    <lvc:Axis.Separator>
+                                        <lvc:Separator Stroke="#2D3F55" StrokeThickness="1"/>
+                                    </lvc:Axis.Separator>
+                                </lvc:Axis>
+                            </lvc:CartesianChart.AxisY>
+                        </lvc:CartesianChart>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Insights Panel -->
+            <Border Background="#1E293B" CornerRadius="14" Padding="24,20" Margin="0,0,0,20">
+                <StackPanel>
+                    <TextBlock Text="?? Actionable Insights" Foreground="#CBD5E1"
+                               FontSize="15" FontWeight="SemiBold" Margin="0,0,0,16"/>
+                    <ItemsControl x:Name="InsightsList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="#0F172A" CornerRadius="8" Padding="14,10" Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding}" Foreground="#CBD5E1" FontSize="13"
+                                               TextWrapping="Wrap"/>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,107 @@
+@model List<TaskItem>
+@{
+    ViewData["Title"] = "My Tasks";
+    var pending   = Model.Count(t => !t.IsCompleted);
+    var completed = Model.Count(t => t.IsCompleted);
+    int pct       = Model.Count > 0 ? (int)Math.Round(completed * 100.0 / Model.Count) : 0;
+
+    string UrgencyClass(string due) => due switch
+    {
+        "Today"     => "urgent",
+        "This week" => "soon",
+        "Next week" => "later",
+        _           => "later"
+    };
+
+    string UrgencyBadge(string due) => due switch
+    {
+        "Today"     => "chip-badge-red",
+        "This week" => "chip-badge-yellow",
+        _           => "chip-badge-gray"
+    };
+}
+
+<!-- ?? Page header ????????????????????????????????????? -->
+<div class="chip-page-header">
+    <div>
+        <h1 class="chip-page-title"><i class="bi bi-check2-square me-2 text-accent"></i>My Tasks</h1>
+        <p class="chip-page-subtitle">Track and manage your outstanding action items.</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+        <span class="chip-badge chip-badge-red">@pending pending</span>
+        <span class="chip-badge chip-badge-gray">@completed done</span>
+    </div>
+</div>
+
+<!-- ?? Overall progress bar ???????????????????????????? -->
+<div class="chip-card mb-4">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <span style="font-size:0.8rem;font-weight:600;color:var(--text-secondary);">Overall Progress</span>
+        <span style="font-size:0.8rem;font-weight:700;color:var(--ch-red-base);">@pct%</span>
+    </div>
+    <div class="chip-progress">
+        <div class="chip-progress-bar" style="width:@pct%;"></div>
+    </div>
+    <div style="font-size:0.72rem;color:var(--text-muted);margin-top:6px;">
+        @completed of @Model.Count tasks completed
+    </div>
+</div>
+
+<!-- ?? Task sections ??????????????????????????????????? -->
+@{
+    var groups = new[]
+    {
+        ("Today",     "?? Due Today",    Model.Where(t => !t.IsCompleted && t.DueDate == "Today").ToList()),
+        ("This week", "?? This Week",    Model.Where(t => !t.IsCompleted && t.DueDate == "This week").ToList()),
+        ("Next week", "? Next Week",    Model.Where(t => !t.IsCompleted && t.DueDate == "Next week").ToList()),
+        ("Later",     "? Later",        Model.Where(t => !t.IsCompleted && t.DueDate == "Later").ToList()),
+        ("Done",      "? Completed",    Model.Where(t => t.IsCompleted).ToList())
+    };
+}
+
+@foreach (var (key, label, tasks) in groups)
+{
+    if (!tasks.Any()) continue;
+
+    <div class="chip-card mb-3">
+        <div class="chip-section-header" style="margin-bottom:4px;">
+            <span style="font-size:0.78rem;font-weight:700;color:var(--text-muted);letter-spacing:0.8px;text-transform:uppercase;">
+                @label
+                <span style="font-size:0.72rem;font-weight:500;margin-left:6px;opacity:0.7;">(@tasks.Count)</span>
+            </span>
+        </div>
+
+        @foreach (var task in tasks)
+        {
+            <form asp-controller="Tasks" asp-action="ToggleComplete"
+                  method="post" style="display:contents;">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@task.Id" />
+
+                <div class="chip-task-item" style="cursor:pointer;" onclick="this.closest('form').submit();">
+                    <input type="checkbox" class="chip-task-check"
+                           @(task.IsCompleted ? "checked" : "")
+                           onclick="event.stopPropagation();this.closest('form').submit();"
+                           title="Toggle complete" />
+                    <span class="chip-task-title"
+                          style="@(task.IsCompleted ? "text-decoration:line-through;opacity:0.45;" : "")">
+                        @task.Title
+                    </span>
+                    <span class="chip-task-due @UrgencyClass(task.DueDate) chip-badge @UrgencyBadge(task.DueDate)"
+                          style="flex-shrink:0;">
+                        @task.DueDate
+                    </span>
+                </div>
+            </form>
+        }
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="chip-empty-state">
+        <i class="bi bi-check2-circle"></i>
+        <div class="empty-title">All caught up!</div>
+        <p style="font-size:0.82rem;margin-top:6px;">You have no tasks at the moment.</p>
+    </div>
+}

@@ -1,0 +1,53 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Login";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 col-lg-4">
+  <div class="card shadow-sm">
+         <div class="card-body p-4">
+<h2 class="text-center mb-4" style="color: var(--primary-color);">Welcome Back</h2>
+    <p class="text-center text-muted mb-4">Sign in to your account</p>
+
+            <form asp-action="Login" method="post">
+         <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+          
+          <div class="mb-3">
+        <label asp-for="Email" class="form-label fw-bold"></label>
+    <input asp-for="Email" class="form-control" placeholder="Enter your email" />
+     <span asp-validation-for="Email" class="text-danger"></span>
+         </div>
+
+    <div class="mb-3">
+      <label asp-for="Password" class="form-label fw-bold"></label>
+ <input asp-for="Password" class="form-control" placeholder="Enter your password" />
+           <span asp-validation-for="Password" class="text-danger"></span>
+         </div>
+
+ <div class="form-check mb-3">
+      <input asp-for="RememberMe" class="form-check-input" />
+  <label asp-for="RememberMe" class="form-check-label"></label>
+          </div>
+
+     <button type="submit" class="btn btn-primary w-100 mb-3">Sign In</button>
+
+     <div class="text-center">
+   <p class="mb-0">Don't have an account? <a asp-action="Register" class="text-decoration-none" style="color: var(--primary-color);">Sign up</a></p>
+          </div>
+     </form>
+        </div>
+      </div>
+
+<div class="alert alert-info mt-3">
+     <strong>Default Admin Credentials:</strong><br/>
+   Email: admin@chiipms.com<br/>
+    Password: Admin@123
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+@{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,0 +1,580 @@
+@{
+    ViewData["Title"] = "Tools & Links";
+}
+
+<!-- Page header -->
+<div class="chip-page-header">
+    <div>
+        <h1 class="chip-page-title"><i class="bi bi-tools me-2 text-accent"></i>Tools &amp; Links</h1>
+        <p class="chip-page-subtitle">Quick access to the tools and systems used across IT.</p>
+    </div>
+</div>
+
+<!-- ?? HUMAN RESOURCES — Featured Tabbed Section ?????????????????????????? -->
+<div class="hr-section mb-5" id="hrSection">
+
+    <!-- Section header / toggle -->
+    <button class="hr-section-toggle w-100" type="button"
+            data-bs-toggle="collapse" data-bs-target="#hrCollapse"
+            aria-expanded="true" aria-controls="hrCollapse">
+        <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;">
+            <div class="hr-icon-wrap">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div style="text-align:left;">
+                <div class="hr-section-title">Human Resources</div>
+                <div class="hr-section-sub">MyHR, policies, compensation, payroll &amp; engagement</div>
+            </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+            <span class="hr-count-badge">7 categories</span>
+            <i class="bi bi-chevron-down hr-chevron"></i>
+        </div>
+    </button>
+
+    <div class="collapse show" id="hrCollapse">
+
+        <!-- Tab nav -->
+        <div class="hr-tab-nav" id="hrTabNav" role="tablist">
+            <button class="hr-tab-btn active" type="button" onclick="hrTab('hrPaneGeneral', this)" role="tab" aria-selected="true">
+                <i class="bi bi-house-heart"></i><span>HR</span>
+            </button>
+            <button class="hr-tab-btn" type="button" onclick="hrTab('hrPaneSourcing', this)"   role="tab" aria-selected="false">
+                <i class="bi bi-search-heart"></i><span>Sourcing</span>
+            </button>
+            <button class="hr-tab-btn" type="button" onclick="hrTab('hrPaneTA', this)"         role="tab" aria-selected="false">
+                <i class="bi bi-person-plus"></i><span>Talent Acquisition</span>
+            </button>
+            <button class="hr-tab-btn" type="button" onclick="hrTab('hrPanePolicies', this)"   role="tab" aria-selected="false">
+                <i class="bi bi-file-earmark-text"></i><span>Human Resources</span>
+            </button>
+            <button class="hr-tab-btn" type="button" onclick="hrTab('hrPaneComp', this)"       role="tab" aria-selected="false">
+                <i class="bi bi-wallet2"></i><span>Compensation &amp; Benefits</span>
+            </button>
+            <button class="hr-tab-btn" type="button" onclick="hrTab('hrPanePayroll', this)"    role="tab" aria-selected="false">
+                <i class="bi bi-receipt-cutoff"></i><span>Payroll</span>
+            </button>
+            <button class="hr-tab-btn" type="button" onclick="hrTab('hrPaneEngagement', this)" role="tab" aria-selected="false">
+                <i class="bi bi-stars"></i><span>Engagement</span>
+            </button>
+        </div>
+
+        <!-- Tab panes -->
+        <div class="hr-tab-content">
+
+            <!-- ? HR -->
+            <div class="hr-pane" id="hrPaneGeneral" role="tabpanel">
+                <div class="hr-links-list">
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0060215&table=kb_knowledge&searchTerm=leave%20of%20absence"
+                       class="hrl" target="_blank" rel="noopener noreferrer">
+                        <span class="hrl-dot" style="background:#e41f35;"></span>
+                        <span class="hrl-name">Navigating MyHR</span>
+                        <i class="bi bi-box-arrow-up-right hrl-ico"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- ? Sourcing -->
+            <div class="hr-pane" id="hrPaneSourcing" role="tabpanel" style="display:none;">
+                <div class="hr-links-list">
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0049292&table=kb_knowledge&searchTerm=CHIP%20events"
+                       class="hrl" target="_blank" rel="noopener noreferrer">
+                        <span class="hrl-dot" style="background:#6f42c1;"></span>
+                        <span class="hrl-name">CHIP Sourcing Playbook</span>
+                        <i class="bi bi-box-arrow-up-right hrl-ico"></i>
+                    </a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0050967&table=kb_knowledge&searchTerm=employee%20referral%20program"
+                       class="hrl" target="_blank" rel="noopener noreferrer">
+                        <span class="hrl-dot" style="background:#6f42c1;"></span>
+                        <span class="hrl-name">CHIP Employee Referral Program Policy</span>
+                        <i class="bi bi-box-arrow-up-right hrl-ico"></i>
+                    </a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0051000&table=kb_knowledge&searchTerm=employee%20referral%20program"
+                       class="hrl" target="_blank" rel="noopener noreferrer">
+                        <span class="hrl-dot" style="background:#6f42c1;"></span>
+                        <span class="hrl-name">CHIP Employee Referral Program FAQs</span>
+                        <i class="bi bi-box-arrow-up-right hrl-ico"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- ? Talent Acquisition -->
+            <div class="hr-pane" id="hrPaneTA" role="tabpanel" style="display:none;">
+                <div class="hr-links-list">
+                    <a href="https://www.myworkday.com/cardinalhealth/d/task/1422$4706.htmld"
+                       class="hrl" target="_blank" rel="noopener noreferrer">
+                        <span class="hrl-dot" style="background:#0d6efd;"></span>
+                        <span class="hrl-name">Internal Job Postings</span>
+                        <i class="bi bi-box-arrow-up-right hrl-ico"></i>
+                    </a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0043129"
+                       class="hrl" target="_blank" rel="noopener noreferrer">
+                        <span class="hrl-dot" style="background:#0d6efd;"></span>
+                        <span class="hrl-name">Internal Job Openings Guide</span>
+                        <i class="bi bi-box-arrow-up-right hrl-ico"></i>
+                    </a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0046338&table=kb_knowledge&searchTerm=leave%20of%20absence"
+                       class="hrl" target="_blank" rel="noopener noreferrer">
+                        <span class="hrl-dot" style="background:#0d6efd;"></span>
+                        <span class="hrl-name">Cardinal Health Interview Guides</span>
+                        <i class="bi bi-box-arrow-up-right hrl-ico"></i>
+                    </a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0049291&table=kb_knowledge&searchTerm=payroll"
+                       class="hrl" target="_blank" rel="noopener noreferrer">
+                        <span class="hrl-dot" style="background:#0d6efd;"></span>
+                        <span class="hrl-name">CHIP TA Onboarding Checklist for Hiring Managers</span>
+                        <i class="bi bi-box-arrow-up-right hrl-ico"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- ? Human Resources (policies) -->
+            <div class="hr-pane" id="hrPanePolicies" role="tabpanel" style="display:none;">
+                <div class="hr-links-list">
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0050057&table=kb_knowledge&searchTerm=employee%20handbook" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#e41f35;"></span><span class="hrl-name">CHIP Employee Handbook</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0051102&table=kb_knowledge&searchTerm=CHIP%20Discipline%20Management%2" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#e41f35;"></span><span class="hrl-name">CHIP Discipline Management Policy</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0058724&table=kb_knowledge&searchTerm=CHIP%20Discipline%20Management%20Policy" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#e41f35;"></span><span class="hrl-name">CHIP Performance Management Program Policy</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0058724&table=kb_knowledge&searchTerm=payroll" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#e41f35;"></span><span class="hrl-name">CHIP – Attendance Management Policy</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0059239&table=kb_knowledge&searchTerm=incentive%20mechanics" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#e41f35;"></span><span class="hrl-name">CHIP HR Guideline: Termination for Authorized Causes</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0051100&table=kb_knowledge&searchTerm=CHIP" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#e41f35;"></span><span class="hrl-name">CHIP: Absconding and Return to Work Order (RTWO) for AWOL</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0052488&table=kb_knowledge&searchTerm=CHIP" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#e41f35;"></span><span class="hrl-name">CHIP Offboarding Guidelines</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0051623&table=kb_knowledge&searchTerm=CHIP%20events" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#e41f35;"></span><span class="hrl-name">CHIP Conflict of Interest Policy</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0050983&table=kb_knowledge&searchTerm=leave%20of%20absence" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#e41f35;"></span><span class="hrl-name">CHIP Leave of Absence Policy</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0054972&table=kb_knowledge&searchTerm=CHIP%20hybrid%20work%20setup" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#e41f35;"></span><span class="hrl-name">CHIP Hybrid Work Policy</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0054487&table=kb_knowledge&searchTerm=CHIP%20events" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#e41f35;"></span><span class="hrl-name">CHIP Dress Code Guidelines</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0051040&table=kb_knowledge&searchTerm=CHIP" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#e41f35;"></span><span class="hrl-name">CHIP Lactation Policy</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0054485&table=kb_knowledge&searchTerm=CHIP" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#e41f35;"></span><span class="hrl-name">CHIP Nap Room Guidelines</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0057812&table=kb_knowledge&searchTerm=CHIP" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#e41f35;"></span><span class="hrl-name">CHIP Game Room Guidelines</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0042926&table=kb_knowledge&searchTerm=CHIP" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#e41f35;"></span><span class="hrl-name">CHIP Music / Karaoke Room Guidelines</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0059288&table=kb_knowledge&searchTerm=CHIP" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#e41f35;"></span><span class="hrl-name">CHIP Massage Chair Usage Policy</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0051033&table=kb_knowledge&searchTerm=CHIP" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#e41f35;"></span><span class="hrl-name">CHIP Policy: Mental Health Program</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0051018&table=kb_knowledge&searchTerm=CHIP" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#e41f35;"></span><span class="hrl-name">CHIP Alcohol-Free Workplace Program</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0051019&table=kb_knowledge&searchTerm=CHIP" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#e41f35;"></span><span class="hrl-name">CHIP Drug-Free Workplace Program</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0053495&table=kb_knowledge&searchTerm=CHIP" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#e41f35;"></span><span class="hrl-name">CHIP Employee Disability Toolkit</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0051035&table=kb_knowledge&searchTerm=CHIP" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#e41f35;"></span><span class="hrl-name">CHIP Anti-Harassment and Bullying in the Workplace Policy</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0050301&table=kb_knowledge&searchTerm=CHIP%20hybrid%20work%20setup" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#e41f35;"></span><span class="hrl-name">Manager Planning Guide for Hybrid Work</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0054816&table=kb_knowledge&searchTerm=employee%20handbook" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#e41f35;"></span><span class="hrl-name">Employee Assistance Program</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0042876&table=kb_knowledge&searchTerm=CHIP" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#e41f35;"></span><span class="hrl-name">CHIP Educational Assistance Program Policy</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0055121&table=kb_knowledge&searchTerm=leave%20of%20absence" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#e41f35;"></span><span class="hrl-name">Mental Health Resource and Benefits Guide</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0055918&table=kb_knowledge&searchTerm=incentive%20mechanics" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#e41f35;"></span><span class="hrl-name">CHIP Variable Incentive Plan Policy</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0055918&table=kb_knowledge&searchTerm=incentive%20mechanics" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#e41f35;"></span><span class="hrl-name">Management Incentive Plan (MIP)</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0060461&table=kb_knowledge&searchTerm=incentive%20mechanics" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#e41f35;"></span><span class="hrl-name">End of Year People, Performance, Pay</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0050303&table=kb_knowledge&searchTerm=incentive%20mechanics" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#e41f35;"></span><span class="hrl-name">Compensation Planning</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                </div>
+            </div>
+
+            <!-- ? Compensation & Benefits -->
+            <div class="hr-pane" id="hrPaneComp" role="tabpanel" style="display:none;">
+                <div class="hr-comp-body">
+
+                    <!-- Benefits top-level link -->
+                    <div class="hr-sub-header">
+                        <i class="bi bi-heart-pulse-fill" style="color:#198754;"></i> Benefits
+                        <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0058530&table=kb_knowledge&searchTerm=compensation%20and%20benefits"
+                           class="hrl-inline-link" target="_blank" rel="noopener noreferrer">Open <i class="bi bi-box-arrow-up-right"></i></a>
+                    </div>
+
+                    <!-- Statutory Benefits nested accordion -->
+                    <div class="hr-nested-accordion" id="accStatutory">
+                        <button class="hr-nested-toggle" type="button"
+                                onclick="hrToggle('colStatutory', this)" aria-expanded="false">
+                            <i class="bi bi-chevron-right hr-nested-chevron"></i>
+                            <i class="bi bi-calendar2-check" style="color:#0d6efd;font-size:0.8rem;"></i>
+                            Statutory Benefits
+                        </button>
+                        <div class="hr-nested-body" id="colStatutory" style="display:none;">
+                            <div class="hr-links-list hr-links-list--nested">
+                                <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0042901&table=kb_knowledge&searchTerm=leave%20of%20absence" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#0d6efd;"></span><span class="hrl-name">CHIP Compensatory Time Off Policy</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                                <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0042872&table=kb_knowledge&searchTerm=statutory%20benefits" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#0d6efd;"></span><span class="hrl-name">CHIP Maternity Leave Benefits Policy</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                                <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0055330&table=kb_knowledge&searchTerm=leave%20of%20absence" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#0d6efd;"></span><span class="hrl-name">CHIP Paternity Leave and Supplemental Assistance Policy</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                                <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0050326&table=kb_knowledge&searchTerm=statutory%20benefits" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#0d6efd;"></span><span class="hrl-name">CHIP Multi-purpose Leave Benefits Policy</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                                <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0055532&table=kb_knowledge&searchTerm=leave%20of%20absence" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#0d6efd;"></span><span class="hrl-name">CHIP Bereavement Leave and Assistance Policy</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- HMO nested accordion -->
+                    <div class="hr-nested-accordion" id="accHMO">
+                        <button class="hr-nested-toggle" type="button"
+                                onclick="hrToggle('colHMO', this)" aria-expanded="false">
+                            <i class="bi bi-chevron-right hr-nested-chevron"></i>
+                            <i class="bi bi-hospital" style="color:#198754;font-size:0.8rem;"></i>
+                            HMO
+                        </button>
+                        <div class="hr-nested-body" id="colHMO" style="display:none;">
+                            <div class="hr-links-list hr-links-list--nested">
+                                <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0056598&table=kb_knowledge&searchTerm=HMO" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#198754;"></span><span class="hrl-name">CHIP – HMO Maxicare Hierarchy of Dependants</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                                <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0050988&table=kb_knowledge&searchTerm=maxicare" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#198754;"></span><span class="hrl-name">CHIP: NEO FAQs Benefits</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hr-links-list" style="border-top:1px solid var(--surface-border);">
+                        <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0056098&table=kb_knowledge&searchTerm=CHIP" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#198754;"></span><span class="hrl-name">CHIP Retirement Policy</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                        <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0056414&table=kb_knowledge&searchTerm=payroll" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#198754;"></span><span class="hrl-name">CHIP-BPI Emergency Loan Employee Program</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    </div>
+
+                    <!-- Helpful Websites -->
+                    <div class="hr-sub-header" style="margin-top:4px;">
+                        <i class="bi bi-globe2" style="color:#0dcaf0;"></i> Helpful Websites
+                    </div>
+                    <div class="hr-helpful-grid">
+                        <a href="https://sso.sss.gov.ph/oam/server/obrareq.cgi?ECID-Context=1.000Ot_dX14O6MQWFLzFS8A0002aO000914%3BkXjE"
+                           class="hr-helpful-card" target="_blank" rel="noopener noreferrer">
+                            <div class="hr-helpful-icon" style="background:linear-gradient(135deg,#1565c0,#0d47a1);">SSS</div>
+                            <span>SSS</span><i class="bi bi-box-arrow-up-right" style="font-size:0.7rem;margin-left:auto;color:var(--text-muted);"></i>
+                        </a>
+                        <a href="https://www.pagibigfundservices.com/virtualpagibig/"
+                           class="hr-helpful-card" target="_blank" rel="noopener noreferrer">
+                            <div class="hr-helpful-icon" style="background:linear-gradient(135deg,#2e7d32,#1b5e20);">PAG</div>
+                            <span>Pag-Ibig</span><i class="bi bi-box-arrow-up-right" style="font-size:0.7rem;margin-left:auto;color:var(--text-muted);"></i>
+                        </a>
+                        <a href="https://memberinquiry.philhealth.gov.ph/member/"
+                           class="hr-helpful-card" target="_blank" rel="noopener noreferrer">
+                            <div class="hr-helpful-icon" style="background:linear-gradient(135deg,#00838f,#006064);">PHL</div>
+                            <span>Philhealth</span><i class="bi bi-box-arrow-up-right" style="font-size:0.7rem;margin-left:auto;color:var(--text-muted);"></i>
+                        </a>
+                        <a href="https://membergateway.maxicare.com.ph/"
+                           class="hr-helpful-card" target="_blank" rel="noopener noreferrer">
+                            <div class="hr-helpful-icon" style="background:linear-gradient(135deg,#e41f35,#a8001a);">MAX</div>
+                            <span>Maxicare</span><i class="bi bi-box-arrow-up-right" style="font-size:0.7rem;margin-left:auto;color:var(--text-muted);"></i>
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ? Payroll -->
+            <div class="hr-pane" id="hrPanePayroll" role="tabpanel" style="display:none;">
+                <div class="hr-links-list">
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0055382&table=kb_knowledge&searchTerm=salary" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#fd7e14;"></span><span class="hrl-name">Compensation Concepts – Introduction to Compensation</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0055629&table=kb_knowledge&searchTerm=salary" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#fd7e14;"></span><span class="hrl-name">Understanding Base Pay</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0050330&table=kb_knowledge&searchTerm=payslip" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#fd7e14;"></span><span class="hrl-name">CHIP Reading Your Clickpay Payslip</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0051662&table=kb_knowledge&searchTerm=payroll" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#fd7e14;"></span><span class="hrl-name">CHIP Payroll and Holiday Calendars</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0052486&table=kb_knowledge&searchTerm=leave%20of%20absence" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#fd7e14;"></span><span class="hrl-name">CHIP Holiday Pay Guidelines</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0050978&table=kb_knowledge&searchTerm=payroll" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#fd7e14;"></span><span class="hrl-name">CHIP Checking Workday Timesheets</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0050327&table=kb_knowledge&searchTerm=payroll" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#fd7e14;"></span><span class="hrl-name">CHIP: Dispute Process</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0054211&table=kb_knowledge&searchTerm=payroll" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#fd7e14;"></span><span class="hrl-name">Requesting Severance Documents in Workday</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0042813&table=kb_knowledge&searchTerm=tax" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#fd7e14;"></span><span class="hrl-name">Philippines Tax Reform for Acceleration and Inclusion (TRAIN Law)</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                </div>
+            </div>
+
+            <!-- ? Engagement -->
+            <div class="hr-pane" id="hrPaneEngagement" role="tabpanel" style="display:none;">
+                <div class="hr-links-list">
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0042884&table=kb_knowledge&searchTerm=CHIP%20events" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#20c997;"></span><span class="hrl-name">CHIP Engagement Core Group Guidelines</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://cardinal.service-now.com/myhr?id=kb_article&sysparm_article=KB0052497&table=kb_knowledge&searchTerm=CHIP%20events" class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#20c997;"></span><span class="hrl-name">CHIP Guidelines on Interest Groups</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                    <a href="https://engage.cloud.microsoft/main/org/cardinalhealth.com/groups/eyJfdHlwZSI6Ikdyb3VwIiwiaWQiOiIxMzE3MjU5OSJ9/all?trk_event=de_yams_view_group_feed&trk_outlook_origin=am&trk_integration_origin=am&trk_scenario_type=de&trk_notif_id=316b772eab768367629f261cc806285d9aac1b10eb5500ec1daaaf96820d8a73&trk_group_id=13172599"
+                       class="hrl" target="_blank" rel="noopener noreferrer"><span class="hrl-dot" style="background:#20c997;"></span><span class="hrl-name">CHIP Viva Engage</span><i class="bi bi-box-arrow-up-right hrl-ico"></i></a>
+                </div>
+            </div>
+
+        </div><!-- /.tab-content -->
+    </div><!-- /#hrCollapse -->
+</div><!-- /.hr-section -->
+
+<style>
+/* ?? HR Section shell ??????????????????????????????????????? */
+.hr-section {
+    border: 1.5px solid rgba(228,31,53,0.25);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--surface-card);
+    box-shadow: 0 4px 28px rgba(228,31,53,0.08);
+}
+
+/* ?? Header toggle ?????????????????????????????????????????? */
+.hr-section-toggle {
+    display: flex; align-items: center; gap: 16px;
+    width: 100%;
+    background: linear-gradient(135deg, rgba(228,31,53,0.10) 0%, rgba(228,31,53,0.03) 100%);
+    border: none;
+    border-bottom: 1.5px solid rgba(228,31,53,0.15);
+    padding: 18px 22px;
+    cursor: pointer;
+    text-align: left;
+    transition: background var(--transition-fast);
+}
+.hr-section-toggle:hover { background: linear-gradient(135deg,rgba(228,31,53,0.16) 0%,rgba(228,31,53,0.06) 100%); }
+.hr-section-toggle[aria-expanded="false"] .hr-chevron { transform: rotate(-90deg); }
+.hr-chevron { color: var(--ch-red-base); font-size: 0.9rem; transition: transform 0.25s ease; flex-shrink:0; }
+.hr-count-badge {
+    font-size: 0.68rem; font-weight: 700; letter-spacing: 0.03em;
+    padding: 3px 9px; border-radius: 999px;
+    background: rgba(228,31,53,0.12); color: var(--ch-red-base);
+    border: 1px solid rgba(228,31,53,0.22);
+}
+.hr-icon-wrap {
+    width:44px; height:44px; border-radius:var(--radius-md);
+    background: var(--ch-red-base);
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:1.2rem; flex-shrink:0;
+    box-shadow: 0 3px 10px rgba(228,31,53,0.35);
+}
+.hr-section-title { font-size:1rem; font-weight:700; color:var(--text-primary); line-height:1.2; }
+.hr-section-sub   { font-size:0.78rem; color:var(--text-muted); margin-top:2px; }
+
+/* ?? Tab nav ???????????????????????????????????????????????? */
+.hr-tab-nav {
+    display: flex; flex-wrap: wrap; gap: 0;
+    background: var(--surface-card);
+    border-bottom: 2px solid var(--surface-border);
+    padding: 0 8px;
+}
+.hr-tab-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 11px 16px;
+    background: none; border: none; border-bottom: 2.5px solid transparent;
+    margin-bottom: -2px;
+    font-size: 0.8rem; font-weight: 600; color: var(--text-muted);
+    cursor: pointer; white-space: nowrap;
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+.hr-tab-btn i { font-size: 0.85rem; }
+.hr-tab-btn:hover { color: var(--text-primary); }
+.hr-tab-btn.active { color: var(--ch-red-base); border-bottom-color: var(--ch-red-base); }
+
+/* ?? Tab content wrapper ???????????????????????????????????? */
+.hr-tab-content { min-height: 120px; }
+
+/* ?? Generic link list ?????????????????????????????????????? */
+.hr-links-list { display: flex; flex-direction: column; }
+.hr-links-list--nested { padding-left: 24px; }
+.hrl {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 20px;
+    text-decoration: none;
+    border-bottom: 1px solid var(--surface-border);
+    transition: background 0.14s ease;
+    position: relative;
+}
+.hrl:last-child { border-bottom: none; }
+.hrl:hover { background: var(--surface-card-hover); }
+.hrl:hover .hrl-ico { opacity: 1; color: var(--ch-red-base); }
+.hrl-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+}
+.hrl-name { flex: 1; font-size: 0.83rem; font-weight: 500; color: var(--text-primary); }
+.hrl-ico  { font-size: 0.72rem; color: var(--text-muted); opacity: 0; transition: opacity 0.14s ease; flex-shrink:0; }
+
+/* ?? Sub-headers inside tabs ???????????????????????????????? */
+.hr-sub-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 20px 6px;
+    font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--text-muted);
+    border-bottom: 1px solid var(--surface-border);
+}
+.hrl-inline-link {
+    margin-left: auto; font-size: 0.72rem; font-weight: 600;
+    color: var(--ch-red-base); text-decoration: none;
+    display: flex; align-items: center; gap: 4px;
+}
+.hrl-inline-link:hover { text-decoration: underline; }
+
+/* ?? Nested accordion (inside Comp & Benefits) ?????????????? */
+.hr-nested-accordion { border-bottom: 1px solid var(--surface-border); }
+.hr-nested-toggle {
+    display: flex; align-items: center; gap: 8px;
+    width: 100%; background: none; border: none;
+    padding: 9px 20px; cursor: pointer;
+    font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);
+    text-align: left;
+    transition: background 0.12s ease;
+}
+.hr-nested-toggle:hover { background: var(--surface-card-hover); color: var(--text-primary); }
+.hr-nested-chevron { font-size: 0.65rem; transition: transform 0.2s ease; }
+
+/* ?? Helpful websites grid ?????????????????????????????????? */
+.hr-helpful-grid {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    padding: 14px 20px 16px;
+}
+.hr-helpful-card {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px;
+    background: var(--surface-card);
+    border: 1.5px solid var(--surface-border);
+    border-radius: var(--radius-md);
+    text-decoration: none; min-width: 160px; flex: 1;
+    font-size: 0.82rem; font-weight: 600; color: var(--text-primary);
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.hr-helpful-card:hover { border-color: var(--ch-red-base); box-shadow: 0 2px 10px rgba(228,31,53,0.12); }
+.hr-helpful-icon {
+    width: 36px; height: 36px; border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 0.65rem; font-weight: 800; letter-spacing: 0.02em;
+    flex-shrink: 0;
+}
+
+/* ?? Comp body wrapper ?????????????????????????????????????? */
+.hr-comp-body { padding-bottom: 4px; }
+
+/* Light mode tweaks */
+html[data-theme="light"] .hr-section   { box-shadow: 0 4px 24px rgba(228,31,53,0.10); }
+html[data-theme="light"] .hrl:hover    { background: #f9f9f9; }
+html[data-theme="light"] .hr-helpful-card { background: #fff; }
+
+/* ?? Nested body (JS-toggled, replaces Bootstrap collapse) ?? */
+.hr-nested-body { overflow: hidden; }
+.hr-nested-toggle[aria-expanded="true"] .hr-nested-chevron { transform: rotate(90deg); }
+
+/* ?? Tab pane (JS-toggled, replaces Bootstrap tab-pane) ???? */
+.hr-pane { display: block; }
+</style>
+
+<script>
+/* Switch HR tab panels */
+function hrTab(paneId, btn) {
+    document.querySelectorAll('#hrTabNav .hr-tab-btn').forEach(function(b) {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+    });
+    document.querySelectorAll('.hr-pane').forEach(function(p) {
+        p.style.display = 'none';
+    });
+    btn.classList.add('active');
+    btn.setAttribute('aria-selected', 'true');
+    document.getElementById(paneId).style.display = 'block';
+}
+
+/* Toggle nested accordion (Statutory Benefits, HMO) */
+function hrToggle(id, btn) {
+    var body = document.getElementById(id);
+    var open = body.style.display === 'block';
+    body.style.display = open ? 'none' : 'block';
+    btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+}
+</script>
+
+<!-- divider -->
+<div style="border-top:1.5px solid var(--surface-border);margin-bottom:2rem;opacity:0.5;"></div>
+
+@{
+    var toolGroups = new[]
+    {
+        new
+        {
+            Label   = "Service &amp; Support",
+            Icon    = "bi-headset",
+            Tools   = new[]
+            {
+                new { Name = "Service Center Portal",     Desc = "Submit and track IT support tickets",           Icon = "bi-ticket-perforated",   Url = "#", Badge = "ITSM"       },
+                new { Name = "ServiceNow",                Desc = "Enterprise service management platform",        Icon = "bi-layout-text-window",  Url = "#", Badge = "ITSM"       },
+                new { Name = "Knowledge Base",            Desc = "Search articles, SOPs, and how-to guides",     Icon = "bi-book",                Url = "#", Badge = "Self-serve"  },
+                new { Name = "Status Page",               Desc = "Live system health and incident status",        Icon = "bi-activity",            Url = "#", Badge = "Monitor"    }
+            }
+        },
+        new
+        {
+            Label   = "Infrastructure &amp; Network",
+            Icon    = "bi-diagram-3",
+            Tools   = new[]
+            {
+                new { Name = "Network Dashboard",         Desc = "LAN/WAN monitoring and device inventory",      Icon = "bi-diagram-3",           Url = "#", Badge = "Network"    },
+                new { Name = "VPN Portal",                Desc = "Remote access VPN client and self-service",    Icon = "bi-shield-lock",         Url = "#", Badge = "Security"   },
+                new { Name = "IPAM",                      Desc = "IP address management and subnetting",         Icon = "bi-grid-3x3",            Url = "#", Badge = "Network"    },
+                new { Name = "Wireless Controller",       Desc = "Wi-Fi access point management console",        Icon = "bi-wifi",                Url = "#", Badge = "Network"    }
+            }
+        },
+
+        new
+        {
+            Label   = "Cloud &amp; DevOps",
+            Icon    = "bi-cloud",
+            Tools   = new[]
+            {
+                new { Name = "Azure Portal",              Desc = "Manage Azure resources and subscriptions",     Icon = "bi-cloud",               Url = "https://portal.azure.com", Badge = "Azure"  },
+                new { Name = "Azure DevOps",              Desc = "Pipelines, repos, boards, and test plans",     Icon = "bi-git",                 Url = "#", Badge = "DevOps"    },
+                new { Name = "Microsoft 365 Admin",       Desc = "Tenant admin, licensing, and user management", Icon = "bi-microsoft",           Url = "#", Badge = "M365"      },
+                new { Name = "Cost Management",           Desc = "Azure spend tracking and budget alerts",       Icon = "bi-currency-dollar",     Url = "#", Badge = "Azure"     }
+            }
+        },
+        new
+        {
+            Label   = "Client Systems &amp; Endpoints",
+            Icon    = "bi-laptop",
+            Tools   = new[]
+            {
+                new { Name = "Intune / Endpoint Manager", Desc = "Device compliance, policy, and enrollment",    Icon = "bi-phone-landscape",     Url = "#", Badge = "MDM"       },
+                new { Name = "SCCM / ConfigMgr",          Desc = "Software deployment and patch management",     Icon = "bi-boxes",               Url = "#", Badge = "Endpoint"  },
+                new { Name = "Asset Tracker",             Desc = "Hardware inventory and lifecycle management",  Icon = "bi-pc-display",          Url = "#", Badge = "Asset"     },
+                new { Name = "Remote Support",            Desc = "Remote desktop and screen-sharing tool",      Icon = "bi-display",             Url = "#", Badge = "Support"   }
+            }
+        },
+        new
+        {
+            Label   = "Security &amp; Compliance",
+            Icon    = "bi-shield-check",
+            Tools   = new[]
+            {
+                new { Name = "Defender Portal",           Desc = "Endpoint security, alerts, and investigations", Icon = "bi-shield-fill-check",  Url = "#", Badge = "Security"  },
+                new { Name = "Sentinel (SIEM)",           Desc = "Security event monitoring and analytics",       Icon = "bi-eye",                Url = "#", Badge = "SIEM"      },
+                new { Name = "Vulnerability Scanner",     Desc = "Scan and track security vulnerabilities",       Icon = "bi-bug",                Url = "#", Badge = "Security"  },
+                new { Name = "Compliance Center",         Desc = "M365 compliance, DLP, and audit logs",         Icon = "bi-clipboard-check",    Url = "#", Badge = "GRC"       }
+            }
+        },
+        new
+        {
+            Label   = "Productivity &amp; Collaboration",
+            Icon    = "bi-people",
+            Tools   = new[]
+            {
+                new { Name = "SharePoint Intranet",       Desc = "Document libraries, wikis, and team sites",    Icon = "bi-folder2-open",       Url = "#", Badge = "M365"      },
+                new { Name = "Teams Admin Center",        Desc = "Manage Teams policies, rooms, and apps",       Icon = "bi-chat-dots",          Url = "#", Badge = "Teams"     },
+                new { Name = "Power BI",                  Desc = "IT dashboards, reports, and data insights",    Icon = "bi-bar-chart-line",     Url = "#", Badge = "Analytics"  },
+                new { Name = "Power Automate",            Desc = "Workflow automation and approvals",            Icon = "bi-lightning-charge",   Url = "#", Badge = "Automation" }
+            }
+        }
+    };
+}
+
+@foreach (var group in toolGroups)
+{
+    <div class="mb-4">
+        <div class="chip-section-header mb-3">
+            <span class="chip-section-title">
+                <i class="bi @group.Icon me-2 text-accent"></i>@Html.Raw(group.Label)
+            </span>
+        </div>
+        <div class="row g-3">
+            @foreach (var tool in group.Tools)
+            {
+                <div class="col-sm-6 col-lg-3">
+                    <a href="@tool.Url"
+                       target="@(tool.Url == "#" ? "_self" : "_blank")"
+                       rel="noopener noreferrer"
+                       class="chip-card chip-tool-card text-decoration-none d-flex flex-column h-100">
+
+                        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;">
+                            <div class="chip-doc-icon"
+                                 style="width:40px;height:40px;border-radius:var(--radius-md);flex-shrink:0;font-size:1.15rem;">
+                                <i class="bi @tool.Icon"></i>
+                            </div>
+                            <span class="chip-badge chip-badge-gray">@tool.Badge</span>
+                        </div>
+
+                        <div style="font-size:0.88rem;font-weight:700;color:var(--text-primary);margin-bottom:4px;">
+                            @tool.Name
+                        </div>
+                        <div style="font-size:0.78rem;color:var(--text-secondary);line-height:1.45;flex:1;">
+                            @tool.Desc
+                        </div>
+
+                        <div style="margin-top:10px;font-size:0.75rem;color:var(--ch-red-base);font-weight:600;display:flex;align-items:center;gap:4px;">
+                            @if (tool.Url == "#")
+                            {
+                                <i class="bi bi-clock-history"></i> <span>Coming soon</span>
+                            }
+                            else
+                            {
+                                <i class="bi bi-box-arrow-up-right"></i> <span>Open</span>
+                            }
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+}

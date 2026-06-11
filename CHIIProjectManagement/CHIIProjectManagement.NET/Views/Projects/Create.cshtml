@@ -1,0 +1,168 @@
+@model ProjectViewModel
+@{
+  ViewData["Title"] = "Create Project";
+}
+
+<!-- Hero Banner -->
+<div class="hero-banner">
+    <div class="hero-content">
+        <div class="hero-icon">?</div>
+        <h1 class="hero-title">Create New Project</h1>
+        <p class="hero-subtitle">Set up a new project and start collaborating with your team</p>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="mb-3">
+       <a asp-action="Index" class="btn btn-outline-secondary">
+     <i class="bi bi-arrow-left me-2"></i>Back to Projects
+       </a>
+        </div>
+
+        <div class="card">
+     <div class="card-body p-4">
+    <form asp-action="Create" method="post" id="createProjectForm">
+      <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+         <div class="mb-4">
+ <label asp-for="Name" class="form-label">
+  <i class="bi bi-folder me-2"></i>Project Name <span class="text-danger">*</span>
+       </label>
+           <input asp-for="Name" class="form-control form-control-lg" placeholder="Enter a descriptive project name" required maxlength="200" />
+   <span asp-validation-for="Name" class="text-danger small"></span>
+          <div class="form-text">Choose a clear and memorable name for your project</div>
+          </div>
+
+      <div class="mb-4">
+               <label asp-for="Description" class="form-label">
+            <i class="bi bi-text-paragraph me-2"></i>Description
+       </label>
+       <textarea asp-for="Description" class="form-control" rows="5" placeholder="Describe the project goals, scope, and key deliverables..." maxlength="2000"></textarea>
+          <span asp-validation-for="Description" class="text-danger small"></span>
+             <div class="form-text" id="descCounter">0 / 2000 characters</div>
+              </div>
+
+   <div class="row mb-4">
+   <div class="col-md-6">
+    <label asp-for="StartDate" class="form-label">
+<i class="bi bi-calendar-event me-2"></i>Start Date <span class="text-danger">*</span>
+      </label>
+               <input asp-for="StartDate" class="form-control" type="date" required id="startDate" />
+            <span asp-validation-for="StartDate" class="text-danger small"></span>
+        </div>
+
+         <div class="col-md-6">
+      <label asp-for="EndDate" class="form-label">
+            <i class="bi bi-calendar-check me-2"></i>End Date
+                </label>
+     <input asp-for="EndDate" class="form-control" type="date" id="endDate" />
+               <span asp-validation-for="EndDate" class="text-danger small"></span>
+              <div class="form-text" id="durationText"></div>
+           </div>
+      </div>
+
+        <div class="mb-4">
+         <label asp-for="Status" class="form-label">
+   <i class="bi bi-flag me-2"></i>Project Status <span class="text-danger">*</span>
+              </label>
+     <select asp-for="Status" class="form-select" required>
+   <option value="">Select status...</option>
+     <option value="On Track" selected>On Track</option>
+             <option value="At Risk">At Risk</option>
+   <option value="Delayed">Delayed</option>
+      <option value="Completed">Completed</option>
+       </select>
+        <span asp-validation-for="Status" class="text-danger small"></span>
+   </div>
+
+              <div class="border-top pt-4 mt-4">
+      <div class="d-flex gap-2">
+         <button type="submit" class="btn btn-primary btn-lg">
+         <i class="bi bi-check-lg me-2"></i>Create Project
+ </button>
+              <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+             <i class="bi bi-x-lg me-2"></i>Cancel
+            </a>
+                   </div>
+    </div>
+        </form>
+      </div>
+        </div>
+
+        <!-- Tips Card -->
+        <div class="card mt-4 border-primary">
+            <div class="card-body">
+       <h6 class="fw-bold mb-3"><i class="bi bi-lightbulb text-warning me-2"></i>Pro Tips</h6>
+    <ul class="mb-0 small">
+  <li class="mb-2">Use clear, concise names that describe the project's purpose</li>
+             <li class="mb-2">Set realistic start and end dates based on team capacity</li>
+   <li class="mb-2">Write a detailed description to help team members understand project goals</li>
+              <li>You can always update project details later from the project page</li>
+         </ul>
+         </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        // Character counter for description
+        document.getElementById('Description')?.addEventListener('input', function() {
+            const counter = document.getElementById('descCounter');
+         const length = this.value.length;
+            counter.textContent = `${length} / 2000 characters`;
+            
+         if (length > 1800) {
+   counter.classList.add('text-warning');
+            } else {
+       counter.classList.remove('text-warning');
+     }
+  });
+
+        // Calculate project duration
+ function calculateDuration() {
+   const startDate = document.getElementById('startDate')?.value;
+        const endDate = document.getElementById('endDate')?.value;
+ const durationText = document.getElementById('durationText');
+            
+  if (startDate && endDate && durationText) {
+         const start = new Date(startDate);
+      const end = new Date(endDate);
+    const diff = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+                
+  if (diff < 0) {
+     durationText.textContent = '?? End date must be after start date';
+          durationText.classList.add('text-danger');
+     document.getElementById('endDate').setCustomValidity('End date must be after start date');
+   } else {
+        durationText.textContent = `?? Duration: ${diff} days`;
+     durationText.classList.remove('text-danger');
+    durationText.classList.add('text-muted');
+           document.getElementById('endDate').setCustomValidity('');
+  }
+        }
+}
+
+        document.getElementById('startDate')?.addEventListener('change', calculateDuration);
+        document.getElementById('endDate')?.addEventListener('change', calculateDuration);
+
+        // Set minimum date to today
+        const today = new Date().toISOString().split('T')[0];
+        const startDateInput = document.getElementById('startDate');
+     if (startDateInput && !startDateInput.value) {
+    startDateInput.value = today;
+        }
+
+        // Form validation on submit
+        document.getElementById('createProjectForm')?.addEventListener('submit', function(e) {
+      if (!this.checkValidity()) {
+       e.preventDefault();
+     e.stopPropagation();
+   }
+         this.classList.add('was-validated');
+        });
+    </script>
+}

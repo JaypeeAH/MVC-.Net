@@ -1,0 +1,6 @@
+,Name,Country,Region,FlagUrl,EmployeeCount,Latitude,Longitude
+1,Dublin,Ireland,EMEA,https://flagcdn.com/ie.svg,250,53.3498,-6.2603
+2,Manila,Philippines,APAC,https://flagcdn.com/ph.svg,500,14.5995,120.9842
+3,Columbus,USA,Americas,https://flagcdn.com/us.svg,300,39.9612,-82.9988
+4,Bangalore,India,APAC,https://flagcdn.com/in.svg,400,12.9716,77.5946
+5,Toronto,Canada,Americas,https://flagcdn.com/ca.svg,150,43.6532,-79.3832

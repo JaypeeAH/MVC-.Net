@@ -1,0 +1,1190 @@
+@model ProjectDetailsViewModel
+@{
+    ViewData["Title"] = Model.Project.Name;
+}
+
+<!-- Hero Banner with Gradient Animation -->
+<div class="hero-banner" style="background: linear-gradient(135deg, #EC1D24 0%, #C41E3A 100%); position: relative; overflow: hidden;">
+    <!-- Anti-Gravity Canvas -->
+    <canvas id="antigravityCanvas" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;"></canvas>
+    
+    <div class="gradient-shift"></div>
+    <div class="hero-content">
+   <div style="display: flex; align-items: center; gap: 1rem;">
+   <a href="@Url.Action("Index", "Projects")" class="btn btn-light btn-sm">
+      <i class="bi bi-arrow-left"></i> Back
+    </a>
+        <div>
+           <h1 class="hero-title mb-2">@Model.Project.Name</h1>
+       <p class="hero-subtitle mb-0">@Model.Project.Description</p>
+  </div>
+      </div>
+    </div>
+</div>
+
+<style>
+    .gradient-shift {
+position: absolute;
+ inset: 0;
+background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+        background-size: 200% 200%;
+  animation: gradientShift 4s ease infinite;
+    }
+    
+    @@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+50% { background-position: 100% 50%; }
+    }
+    
+    /* Anti-Gravity Canvas */
+    #antigravityCanvas {
+     z-index: 1;
+    }
+    
+  .hero-content {
+        position: relative;
+        z-index: 2;
+    }
+ 
+    /* Fancy User Story Card Styling */
+    .user-story-card {
+ border: 0.5px solid rgba(0, 0, 0, 0.08) !important;
+        border-radius: 12px;
+        background: linear-gradient(135deg, 
+       rgba(255, 255, 255, 1) 0%, 
+            rgba(250, 250, 252, 1) 100%);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+overflow: hidden;
+        cursor: pointer !important;
+    }
+    
+    .user-story-card::before {
+        content: '';
+ position: absolute;
+  top: 0;
+   left: 0;
+  right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, 
+            rgba(236, 29, 36, 0.02) 0%, 
+rgba(255, 255, 255, 0) 50%,
+            rgba(0, 120, 174, 0.02) 100%);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        pointer-events: none;
+    }
+    
+    .user-story-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        border-color: rgba(236, 29, 36, 0.3) !important;
+  }
+    
+    .user-story-card:hover::before {
+   opacity: 1;
+    }
+    
+    /* Priority Border Accent */
+    .user-story-card.priority-must-have {
+  border-left: 3px solid #EC1D24 !important;
+    }
+    
+    .user-story-card.priority-should-have {
+        border-left: 3px solid #FFCC33 !important;
+    }
+    
+    .user-story-card.priority-could-have {
+        border-left: 3px solid #42A5B3 !important;
+    }
+    
+    .user-story-card.priority-wont-have {
+        border-left: 3px solid #736F6E !important;
+    }
+    
+  /* Story Title Gradient on Hover - FIXED TO BE READABLE */
+    .user-story-card .story-title {
+        color: #3C3C3C;
+        font-weight: 600;
+transition: all 0.3s ease;
+    }
+    
+    .user-story-card:hover .story-title {
+ color: #EC1D24;
+    /* Removed transparent gradient - now stays readable */
+    }
+    
+    /* Shimmer Effect on Card */
+    .user-story-card::after {
+        content: '';
+        position: absolute;
+   top: -50%;
+        left: -50%;
+     width: 200%;
+   height: 200%;
+        background: linear-gradient(
+      45deg,
+  transparent 30%,
+   rgba(255, 255, 255, 0.4) 50%,
+         transparent 70%
+        );
+        transform: rotate(45deg);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+        pointer-events: none;
+    }
+    
+    .user-story-card:hover::after {
+animation: shimmer 1.5s ease-in-out;
+    }
+    
+    @@keyframes shimmer {
+        0% {
+     transform: translateX(-100%) translateY(-100%) rotate(45deg);
+            opacity: 0;
+        }
+  50% {
+  opacity: 0.6;
+        }
+        100% {
+     transform: translateX(100%) translateY(100%) rotate(45deg);
+     opacity: 0;
+        }
+    }
+    
+    /* Badge Enhancements */
+    .user-story-card .badge {
+  font-weight: 600;
+        padding: 0.35rem 0.65rem;
+        border-radius: 6px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        transition: transform 0.2s ease;
+    }
+ 
+  .user-story-card .badge:hover {
+ transform: scale(1.05);
+    }
+    
+    /* Action Buttons */
+    .user-story-card .btn-sm {
+   border-radius: 6px;
+        transition: all 0.2s ease;
+    }
+    
+    .user-story-card .btn-outline-primary:hover {
+   background: linear-gradient(135deg, #0078AE 0%, #0063b2 100%);
+      border-color: transparent;
+    transform: translateY(-1px);
+    }
+    
+    .user-story-card .btn-outline-danger:hover {
+      background: linear-gradient(135deg, #EC1D24 0%, #C41E3A 100%);
+        border-color: transparent;
+     transform: translateY(-1px);
+    }
+
+    /* Drag and Drop Styles */
+    .user-story-card {
+        cursor: pointer !important;
+    }
+  
+    .user-story-card:active:not(.card-actions *) {
+        cursor: grabbing !important;
+    }
+    
+    .user-story-card.dragging {
+        opacity: 0.5;
+        transform: rotate(2deg);
+cursor: grabbing !important;
+    }
+    
+    .kanban-column {
+        transition: background-color 0.2s ease;
+    }
+    
+    .kanban-column.drag-over {
+        background-color: rgba(236, 29, 36, 0.05);
+   border: 2px dashed #EC1D24;
+    }
+ 
+    .drop-zone {
+   min-height: 400px;
+    border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+    
+    /* Card Actions - Prevent drag on buttons */
+    .card-actions {
+        z-index: 10;
+        position: relative;
+    }
+    
+    .card-actions a,
+    .card-actions button {
+        pointer-events: auto;
+    }
+</style>
+
+<!-- Project Status and Actions -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center gap-3">
+     <span class="badge @(Model.Project.Status == "On Track" ? "bg-success" : Model.Project.Status == "At Risk" ? "bg-warning" : "bg-danger") px-3 py-2">
+          @Model.Project.Status
+        </span>
+  <span class="text-muted">
+     <i class="bi bi-calendar3"></i> 
+    @Model.Project.StartDate.ToShortDateString() - @(Model.Project.EndDate?.ToShortDateString() ?? "TBD")
+ </span>
+    </div>
+    <div class="d-flex gap-2">
+     <a href="@Url.Action("Edit", "Projects", new { id = Model.Project.Id })" class="btn btn-outline-primary">
+<i class="bi bi-pencil me-2"></i>Edit Project
+        </a>
+  <form asp-controller="Projects" asp-action="Delete" asp-route-id="@Model.Project.Id" method="post" class="d-inline"
+        onsubmit="return confirm('Are you sure you want to delete this project?');">
+   <button type="submit" class="btn btn-outline-danger">
+       <i class="bi bi-trash me-2"></i>Delete
+   </button>
+ </form>
+ </div>
+</div>
+
+<!-- Tabs -->
+<ul class="nav nav-tabs mb-4" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab">
+      <i class="bi bi-info-circle me-2"></i>Overview
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+  <button class="nav-link" id="userstories-tab" data-bs-toggle="tab" data-bs-target="#userstories" type="button" role="tab">
+   <i class="bi bi-list-task me-2"></i>User Stories <span class="badge bg-secondary ms-1">@Model.UserStories.Count</span>
+</button>
+    </li>
+  <li class="nav-item" role="presentation">
+        <button class="nav-link" id="sprints-tab" data-bs-toggle="tab" data-bs-target="#sprints" type="button" role="tab">
+   <i class="bi bi-lightning me-2"></i>Sprints <span class="badge bg-secondary ms-1">@Model.Sprints.Count</span>
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+     <button class="nav-link" id="gantt-tab" data-bs-toggle="tab" data-bs-target="#gantt" type="button" role="tab">
+         <i class="bi bi-bar-chart-steps me-2"></i>Timeline
+  </button>
+    </li>
+    <li class="nav-item" role="presentation">
+ <button class="nav-link" id="comments-tab" data-bs-toggle="tab" data-bs-target="#comments" type="button" role="tab">
+   <i class="bi bi-chat-dots me-2"></i>Comments <span class="badge bg-secondary ms-1">@Model.Comments.Count</span>
+        </button>
+    </li>
+</ul>
+
+<!-- Tab Content -->
+<div class="tab-content">
+    <!-- Overview Tab -->
+    <div class="tab-pane fade show active" id="overview" role="tabpanel">
+ <div class="row g-4">
+  <!-- Project Statistics -->
+ <div class="col-md-3">
+        <div class="card">
+  <div class="card-body text-center">
+     <i class="bi bi-list-task display-4 text-primary mb-3"></i>
+    <h3 class="fw-bold mb-1">@Model.UserStories.Count</h3>
+         <p class="text-muted mb-0">Total Stories</p>
+    </div>
+                </div>
+                </div>
+    <div class="col-md-3">
+          <div class="card">
+     <div class="card-body text-center">
+        <i class="bi bi-check-circle display-4 text-success mb-3"></i>
+                <h3 class="fw-bold mb-1">@Model.UserStories.Count(us => us.Status == "Done")</h3>
+        <p class="text-muted mb-0">Completed</p>
+ </div>
+              </div>
+   </div>
+      <div class="col-md-3">
+          <div class="card">
+        <div class="card-body text-center">
+<i class="bi bi-lightning display-4 text-warning mb-3"></i>
+        <h3 class="fw-bold mb-1">@Model.Sprints.Count</h3>
+  <p class="text-muted mb-0">Sprints</p>
+        </div>
+   </div>
+      </div>
+         <div class="col-md-3">
+      <div class="card">
+   <div class="card-body text-center">
+       <i class="bi bi-star display-4 text-info mb-3"></i>
+   <h3 class="fw-bold mb-1">@Model.UserStories.Sum(us => us.StoryPoints ?? 0)</h3>
+    <p class="text-muted mb-0">Story Points</p>
+       </div>
+     </div>
+     </div>
+   </div>
+
+  <!-- Progress Chart -->
+        <div class="card mt-4">
+        <div class="card-header bg-white">
+      <h5 class="mb-0 fw-bold"><i class="bi bi-pie-chart me-2"></i>Progress Overview</h5>
+  </div>
+    <div class="card-body">
+ @{
+   var todoCount = Model.UserStories.Count(us => us.Status == "To Do");
+  var inProgressCount = Model.UserStories.Count(us => us.Status == "In Progress");
+        var doneCount = Model.UserStories.Count(us => us.Status == "Done");
+          var total = Model.UserStories.Count;
+           var todoPercent = total > 0 ? (todoCount * 100.0 / total) : 0;
+   var inProgressPercent = total > 0 ? (inProgressCount * 100.0 / total) : 0;
+   var donePercent = total > 0 ? (doneCount * 100.0 / total) : 0;
+}
+     <div class="progress" style="height: 40px;">
+    <div class="progress-bar bg-secondary" role="progressbar" style="width: @todoPercent%" title="To Do: @todoCount">
+    @if (todoPercent > 10) { <span>To Do: @todoCount</span> }
+       </div>
+       <div class="progress-bar bg-primary" role="progressbar" style="width: @inProgressPercent%" title="In Progress: @inProgressCount">
+@if (inProgressPercent > 10) { <span>In Progress: @inProgressCount</span> }
+ </div>
+                <div class="progress-bar bg-success" role="progressbar" style="width: @donePercent%" title="Done: @doneCount">
+                @if (donePercent > 10) { <span>Done: @doneCount</span> }
+     </div>
+          </div>
+          <div class="d-flex justify-content-around mt-3">
+     <div><span class="badge bg-secondary">To Do: @todoCount</span></div>
+    <div><span class="badge bg-primary">In Progress: @inProgressCount</span></div>
+ <div><span class="badge bg-success">Done: @doneCount</span></div>
+        </div>
+     </div>
+        </div>
+    </div>
+
+    <!-- User Stories Tab -->
+    <div class="tab-pane fade" id="userstories" role="tabpanel">
+ <div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">User Stories</h4>
+   <a href="@Url.Action("Create", "UserStories", new { projectId = Model.Project.Id })" class="btn btn-primary">
+          <i class="bi bi-plus-lg me-2"></i>Add User Story
+    </a>
+        </div>
+
+        <!-- Kanban Board -->
+   <div class="row g-3">
+@foreach (var status in new[] { "To Do", "In Progress", "Done" })
+ {
+  var stories = Model.UserStories.Where(s => s.Status == status).ToList();
+   var bgClass = status == "To Do" ? "bg-secondary" : status == "In Progress" ? "bg-primary" : "bg-success";
+ 
+     <div class="col-md-4">
+<div class="card kanban-column">
+<div class="card-header @bgClass text-white">
+  <h5 class="mb-0">
+ @status
+   <span class="badge bg-white text-dark ms-2">@stories.Count</span>
+  </h5>
+   </div>
+    <div class="card-body drop-zone" data-status="@status" style="min-height: 400px; max-height: 600px; overflow-y: auto;">
+       @if (stories.Any())
+   {
+  @foreach (var story in stories)
+     {
+   var priorityColor = story.MoscowPriority == "Must Have" ? "danger" : 
+     story.MoscowPriority == "Should Have" ? "warning" :
+   story.MoscowPriority == "Could Have" ? "info" : "secondary";
+         
+       var priorityClass = story.MoscowPriority == "Must Have" ? "priority-must-have" : 
+    story.MoscowPriority == "Should Have" ? "priority-should-have" :
+    story.MoscowPriority == "Could Have" ? "priority-could-have" : "priority-wont-have";
+   
+     <div class="card mb-3 user-story-card @priorityClass" 
+   draggable="true"
+     data-story-id="@story.Id"
+   data-story-status="@story.Status">
+  <div class="card-body">
+  <div class="d-flex justify-content-between align-items-start mb-2">
+ <h6 class="fw-bold mb-0 story-title">@story.Title</h6>
+@if (story.StoryPoints.HasValue)
+  {
+  <span class="badge bg-light text-dark" title="Story Points">@story.StoryPoints SP</span>
+    }
+     </div>
+     @if (!string.IsNullOrEmpty(story.Description))
+   {
+<p class="small text-muted mb-2">@(story.Description.Length > 80 ? story.Description.Substring(0, 80) + "..." : story.Description)</p>
+ }
+  <div class="d-flex justify-content-between align-items-center">
+<div>
+     <span class="badge bg-@priorityColor">@story.MoscowPriority</span>
+   @if (story.AssignedToUser != null)
+    {
+     <span class="badge bg-secondary ms-1">
+<i class="bi bi-person"></i> @story.AssignedToUser.FirstName
+</span>
+}
+  </div>
+   <div class="card-actions">
+   <a href="@Url.Action("Edit", "UserStories", new { id = story.Id })" class="btn btn-sm btn-outline-primary">
+ <i class="bi bi-pencil"></i>
+    </a>
+<form asp-controller="UserStories" asp-action="Delete" asp-route-id="@story.Id" method="post" class="d-inline"
+  onsubmit="return confirm('Delete this user story?');">
+ <button type="submit" class="btn btn-sm btn-outline-danger">
+     <i class="bi bi-trash"></i>
+    </button>
+   </form>
+</div>
+ </div>
+     </div>
+     </div>
+ }
+     }
+   else
+        {
+  <div class="text-center py-5 text-muted">
+   <i class="bi bi-inbox display-4 mb-2"></i>
+  <p class="mb-0">No stories</p>
+      </div>
+     }
+            </div>
+  </div>
+   </div>
+    }
+  </div>
+    </div>
+
+    <!-- Sprints Tab -->
+    <div class="tab-pane fade" id="sprints" role="tabpanel">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+<h4 class="fw-bold mb-0"><i class="bi bi-lightning me-2"></i>Sprints</h4>
+<a href="@Url.Action("Create", "Sprints", new { projectId = Model.Project.Id })" class="btn btn-danger">
+   <i class="bi bi-plus-lg me-2"></i>Create Sprint
+    </a>
+        </div>
+
+@if (Model.Sprints.Any())
+   {
+         <div class="row g-4">
+   @foreach (var sprint in Model.Sprints.OrderByDescending(s => s.StartDate))
+        {
+      var statusColor = sprint.Status == "Active" ? "primary" : sprint.Status == "Completed" ? "success" : "secondary";
+       var statusBg = sprint.Status == "Active" ? "info" : sprint.Status == "Completed" ? "success" : "secondary";
+      var progress = sprint.TotalStoryPoints > 0 ? (sprint.CompletedStoryPoints * 100.0 / sprint.TotalStoryPoints) : 0;
+    
+ <div class="col-12">
+      <div class="card border-0 shadow-sm hover-card">
+    <div class="card-body p-4">
+     <div class="d-flex justify-content-between align-items-start mb-3">
+  <div class="flex-grow-1">
+   <div class="d-flex align-items-center gap-3 mb-2">
+          <h5 class="fw-bold mb-0">@sprint.Name</h5>
+     <span class="badge bg-@statusBg text-white px-3 py-2">@sprint.Status</span>
+   </div>
+<p class="text-muted mb-2">
+<i class="bi bi-calendar3 me-2"></i>
+   @sprint.StartDate.ToString("MMM dd") - @sprint.EndDate.ToString("MMM dd, yyyy")
+     </p>
+      @if (!string.IsNullOrEmpty(sprint.Goal))
+     {
+ <p class="text-muted small mb-0"><strong>Goal:</strong> @sprint.Goal</p>
+ }
+  </div>
+    <div class="d-flex gap-2">
+<a href="@Url.Action("Details", "Sprints", new { id = sprint.Id })" class="btn btn-sm btn-outline-primary">
+     <i class="bi bi-eye"></i> View
+      </a>
+ <a href="@Url.Action("Edit", "Sprints", new { id = sprint.Id })" class="btn btn-sm btn-outline-secondary">
+  <i class="bi bi-pencil"></i>
+   </a>
+     </div>
+ </div>
+           
+       <!-- Sprint Metrics -->
+       <div class="row g-3 mb-3">
+  <div class="col-md-3 text-center">
+     <div class="metric-card p-3 bg-light rounded">
+     <div class="display-6 fw-bold text-primary">@sprint.WorkingDays</div>
+  <small class="text-muted">Working Days</small>
+       </div>
+     </div>
+           <div class="col-md-3 text-center">
+        <div class="metric-card p-3 bg-light rounded">
+        <div class="display-6 fw-bold text-info">@sprint.UserStories.Count</div>
+     <small class="text-muted">Stories</small>
+  </div>
+       </div>
+     <div class="col-md-3 text-center">
+      <div class="metric-card p-3 bg-light rounded">
+      <div class="display-6 fw-bold text-success">@sprint.CompletedStoryPoints</div>
+  <small class="text-muted">Completed Points</small>
+       </div>
+      </div>
+        <div class="col-md-3 text-center">
+       <div class="metric-card p-3 bg-light rounded">
+    <div class="display-6 fw-bold text-warning">@sprint.TotalStoryPoints</div>
+          <small class="text-muted">Total Points</small>
+     </div>
+   </div>
+ </div>
+   
+         @if (sprint.TotalStoryPoints > 0)
+   {
+  <div class="mb-2">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+    <small class="text-muted fw-bold">Sprint Progress</small>
+    <small class="text-muted">@sprint.CompletedStoryPoints / @sprint.TotalStoryPoints Points (@string.Format("{0:0}%", progress))</small>
+ </div>
+    <div class="progress" style="height: 12px;">
+   <div class="progress-bar bg-success progress-bar-striped progress-bar-animated" 
+ role="progressbar" 
+       style="width: @progress%" 
+       aria-valuenow="@progress" 
+     aria-valuemin="0" 
+        aria-valuemax="100">
+       </div>
+        </div>
+    </div>
+  }
+    </div>
+   </div>
+        </div>
+          }
+    </div>
+        }
+        else
+        {
+        <div class="card border-0 shadow-sm">
+    <div class="card-body text-center py-5">
+     <i class="bi bi-lightning display-1 text-muted mb-3"></i>
+  <h5 class="text-muted mb-3">No sprints yet</h5>
+        <p class="text-muted mb-4">Create your first sprint to start planning!</p>
+           <a href="@Url.Action("Create", "Sprints", new { projectId = Model.Project.Id })" class="btn btn-danger">
+   <i class="bi bi-plus-lg me-2"></i>Create Sprint
+      </a>
+     </div>
+</div>
+        }
+ </div>
+
+    <!-- Gantt Chart Tab -->
+    <div class="tab-pane fade" id="gantt" role="tabpanel">
+<div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+           <h5 class="mb-0 fw-bold"><i class="bi bi-bar-chart-steps me-2"></i>User Stories Timeline</h5>
+          <div class="btn-group btn-group-sm" role="group">
+         <button type="button" class="btn btn-outline-primary active" id="btn-daily" onclick="changeProjectGanttView('daily')">Daily</button>
+           <button type="button" class="btn btn-outline-primary" id="btn-weekly" onclick="changeProjectGanttView('weekly')">Weekly</button>
+      <button type="button" class="btn btn-outline-primary" id="btn-monthly" onclick="changeProjectGanttView('monthly')">Monthly</button>
+   </div>
+     </div>
+  <div class="card-body">
+  <div id="projectGanttChart" style="overflow-x: auto; min-height: 400px;">
+     <div class="text-center py-5">
+   <div class="spinner-border text-primary" role="status">
+         <span class="visually-hidden">Loading...</span>
+        </div>
+     <p class="mt-3 text-muted">Loading user stories timeline...</p>
+     </div>
+            </div>
+   </div>
+        </div>
+    </div>
+
+    <!-- Comments Tab -->
+    <div class="tab-pane fade" id="comments" role="tabpanel">
+        <div class="card">
+  <div class="card-header bg-white">
+    <h5 class="mb-0 fw-bold"><i class="bi bi-chat-left-text me-2"></i>Comments & Updates</h5>
+   </div>
+   <div class="card-body">
+       <!-- Add Comment Form -->
+    <form asp-action="AddComment" method="post" class="mb-4">
+     <input type="hidden" name="projectId" value="@Model.Project.Id" />
+    <div class="mb-3">
+    <textarea name="content" class="form-control" rows="3" placeholder="Add a comment or update..." required></textarea>
+      </div>
+       <button type="submit" class="btn btn-primary">
+      <i class="bi bi-send me-2"></i>Post Comment
+ </button>
+  </form>
+
+    <!-- Comments List -->
+    @if (Model.Comments.Any())
+     {
+        <div class="border-top pt-3">
+      @foreach (var comment in Model.Comments)
+     {
+        <div class="d-flex gap-3 mb-3 pb-3 border-bottom">
+         <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
+    style="width: 40px; height: 40px; flex-shrink: 0;">
+        @comment.User.FirstName.Substring(0, 1)@comment.User.LastName.Substring(0, 1)
+        </div>
+       <div class="flex-fill">
+         <div class="d-flex justify-content-between align-items-start mb-1">
+     <div>
+    <strong>@comment.User.FullName</strong>
+        <span class="text-muted small ms-2">
+        @comment.CreatedDate.ToString("MMM dd, yyyy 'at' hh:mm tt")
+       </span>
+    </div>
+       </div>
+         <p class="mb-0">@comment.Content</p>
+   </div>
+       </div>
+     }
+      </div>
+    }
+    else
+        {
+        <div class="text-center py-4 text-muted">
+      <i class="bi bi-chat-square-dots fs-1 mb-2"></i>
+      <p class="mb-0">No comments yet. Be the first to comment!</p>
+   </div>
+    }
+   </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <!-- Quick Stats -->
+        <div class="card mb-4">
+   <div class="card-header bg-white">
+      <h6 class="mb-0 fw-bold"><i class="bi bi-bar-chart me-2"></i>Quick Stats</h6>
+   </div>
+   <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+       <div>
+      <div class="text-muted small">Total Stories</div>
+      <div class="fs-4 fw-bold">@Model.UserStories.Count</div>
+     </div>
+     <i class="bi bi-list-task fs-1 text-primary opacity-25"></i>
+     </div>
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+    <div>
+      <div class="text-muted small">Active Sprints</div>
+      <div class="fs-4 fw-bold">@Model.Sprints.Count(s => s.Status == "Active")</div>
+   </div>
+       <i class="bi bi-lightning fs-1 text-warning opacity-25"></i>
+    </div>
+       <div class="d-flex justify-content-between align-items-center">
+    <div>
+       <div class="text-muted small">Comments</div>
+   <div class="fs-4 fw-bold">@Model.Comments.Count</div>
+      </div>
+     <i class="bi bi-chat-dots fs-1 text-info opacity-25"></i>
+    </div>
+   </div>
+        </div>
+
+      <!-- Sprints -->
+      <div class="card">
+        <div class="card-header bg-white">
+       <h6 class="mb-0 fw-bold"><i class="bi bi-lightning me-2"></i>Sprints</h6>
+   </div>
+ <div class="card-body">
+    @if (Model.Sprints.Any())
+    {
+      @foreach (var sprint in Model.Sprints)
+   {
+    <div class="mb-3 p-3 bg-light rounded">
+       <div class="d-flex justify-content-between align-items-start mb-2">
+         <h6 class="fw-bold mb-0">@sprint.Name</h6>
+    <span class="badge @(sprint.Status == "Active" ? "bg-success" : "bg-secondary")">@sprint.Status</span>
+     </div>
+        <div class="small text-muted">
+     <i class="bi bi-calendar me-1"></i>
+      @sprint.StartDate.ToString("MMM dd") - @sprint.EndDate.ToString("MMM dd, yyyy")
+     </div>
+        @if (sprint.TotalStoryPoints.HasValue)
+     {
+      <div class="small mt-2">
+       <i class="bi bi-graph-up me-1"></i>
+       @sprint.CompletedStoryPoints/@sprint.TotalStoryPoints SP
+        </div>
+        }
+     </div>
+       }
+    }
+   else
+    {
+      <p class="text-muted text-center mb-0">No sprints yet</p>
+     }
+   </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/gantt-chart.js"></script>
+    <script>
+  let projectGanttChart = null;
+        let currentProjectGanttView = 'monthly';
+
+        // Gantt chart view switching
+  function changeProjectGanttView(view) {
+         console.log('Switching to ' + view + ' view');
+     currentProjectGanttView = view;
+     
+   // Update active button
+       document.querySelectorAll('#gantt .btn-group button').forEach(btn => btn.classList.remove('active'));
+ document.getElementById('btn-' + view).classList.add('active');
+     
+  // Re-render gantt chart with new view
+            if (projectGanttChart) {
+  projectGanttChart.updateView(view);
+   }
+        }
+
+      // Load gantt chart when tab is shown
+      const ganttTab = document.getElementById('gantt-tab');
+  if (ganttTab) {
+    ganttTab.addEventListener('shown.bs.tab', function() {
+  console.log('Gantt tab shown');
+  if (!projectGanttChart) {
+ loadProjectGantt();
+        }
+    });
+      }
+   
+   // Also load on page load if gantt tab is active or hash points to it
+      document.addEventListener('DOMContentLoaded', function() {
+       console.log('DOM loaded, checking for gantt tab');
+    
+  // Check URL hash
+      const hash = window.location.hash;
+ if (hash === '#gantt') {
+       console.log('Hash is #gantt, loading gantt chart');
+      // Trigger tab
+    const ganttTabButton = document.getElementById('gantt-tab');
+    if (ganttTabButton) {
+      const tab = new bootstrap.Tab(ganttTabButton);
+        tab.show();
+        }
+   loadProjectGantt();
+  }
+   
+  // Check if gantt tab is already active
+    const ganttPane = document.getElementById('gantt');
+    if (ganttPane && ganttPane.classList.contains('active')) {
+    console.log('Gantt pane is active, loading chart');
+    loadProjectGantt();
+            }
+            
+            // Initialize drag and drop for Kanban board
+    initializeDragAndDrop();
+   });
+     
+        function loadProjectGantt() {
+console.log('loadProjectGantt called');
+  
+        // Get user stories data
+       const userStories = [
+@foreach (var story in Model.UserStories.Where(s => s.StartDate.HasValue && s.EndDate.HasValue))
+      {
+   var storyStatus = story.Status == "Done" ? "On Track" : story.Status == "In Progress" ? "At Risk" : "Delayed";
+   <text>
+ {
+ name: @Json.Serialize(story.Title),
+       startDate: '@story.StartDate.Value.ToString("yyyy-MM-dd")',
+        endDate: '@story.EndDate.Value.ToString("yyyy-MM-dd")',
+      status: '@storyStatus'
+  },
+ </text>
+     }
+     ];
+      
+    console.log('User stories for gantt:', userStories);
+  console.log('Number of stories with dates:', userStories.length);
+  
+    if (userStories.length > 0) {
+        try {
+     console.log('Initializing gantt chart...');
+      projectGanttChart = window.initializeGanttChart(userStories, currentProjectGanttView);
+            console.log('Gantt chart initialized successfully');
+      } catch (error) {
+      console.error('Error initializing gantt chart:', error);
+     document.getElementById('projectGanttChart').innerHTML = 
+      '<div class="alert alert-danger m-3">' +
+        '<i class="bi bi-exclamation-triangle me-2"></i>' +
+     'Error loading timeline: ' + error.message +
+   '</div>';
+        }
+         } else {
+  document.getElementById('projectGanttChart').innerHTML = 
+  '<div class="text-center py-5 text-muted">' +
+'<i class="bi bi-calendar-x display-3 mb-3 d-block"></i>' +
+   '<h5 class="text-muted">No Timeline Data</h5>' +
+     '<p>User stories need start and end dates to appear in the timeline.</p>' +
+     '<p class="small text-muted">Add dates to your user stories to visualize them here.</p>' +
+ '<a href="@Url.Action("Create", "UserStories", new { projectId = Model.Project.Id })" class="btn btn-primary mt-2">' +
+         '<i class="bi bi-plus-lg me-2"></i>Add User Story with Dates</a>' +
+   '</div>';
+   console.log('No user stories with dates found');
+            }
+     }
+        
+        // Drag and Drop Functionality
+  function initializeDragAndDrop() {
+  const cards = document.querySelectorAll('.user-story-card[draggable="true"]');
+ const dropZones = document.querySelectorAll('.drop-zone');
+            
+     let draggedCard = null;
+          let isDragging = false;
+   let dragStartTime = 0;
+    let hasDragged = false;
+   
+      // Card drag events
+            cards.forEach(card => {
+          card.addEventListener('dragstart', function(e) {
+        isDragging = true;
+   hasDragged = true;
+   dragStartTime = Date.now();
+         draggedCard = this;
+       this.classList.add('dragging');
+     e.dataTransfer.effectAllowed = 'move';
+           e.dataTransfer.setData('text/html', this.innerHTML);
+          });
+  
+        card.addEventListener('dragend', function(e) {
+         this.classList.remove('dragging');
+      dropZones.forEach(zone => zone.closest('.kanban-column').classList.remove('drag-over'));
+   
+ // Small delay to ensure drag completes before allowing clicks
+        setTimeout(() => {
+       isDragging = false;
+             hasDragged = false;
+       }, 150);
+     });
+        
+     // Handle click - navigate to details
+      card.addEventListener('click', function(e) {
+     // Don't navigate if clicked on action buttons/forms
+   const clickedAction = e.target.closest('.card-actions, .card-actions *');
+      
+   // Don't navigate if we just finished dragging
+      if (hasDragged || clickedAction) {
+ return;
+    }
+  
+        // Navigate to user story details
+       const storyId = this.dataset.storyId;
+    if (storyId) {
+   window.location.href = '/UserStories/Details/' + storyId;
+   }
+ });
+         
+     // Prevent text selection during drag
+     card.addEventListener('mousedown', function(e) {
+        // Don't interfere with button clicks
+         if (e.target.closest('.card-actions, .card-actions *')) {
+  return;
+              }
+   dragStartTime = Date.now();
+    });
+    });
+        
+ // Drop zone events
+         dropZones.forEach(zone => {
+  zone.addEventListener('dragover', function(e) {
+ e.preventDefault();
+   e.dataTransfer.dropEffect = 'move';
+   this.closest('.kanban-column').classList.add('drag-over');
+      });
+
+   zone.addEventListener('dragleave', function(e) {
+    if (e.target === this) {
+     this.closest('.kanban-column').classList.remove('drag-over');
+      }
+       });
+    
+      zone.addEventListener('drop', function(e) {
+    e.preventDefault();
+this.closest('.kanban-column').classList.remove('drag-over');
+   
+     if (draggedCard) {
+   const newStatus = this.dataset.status;
+     const oldStatus = draggedCard.dataset.storyStatus;
+     const storyId = draggedCard.dataset.storyId;
+      
+ if (newStatus !== oldStatus) {
+  updateUserStoryStatus(storyId, newStatus, draggedCard, this);
+}
+        }
+       });
+     });
+        }
+
+        // Update user story status via AJAX
+        function updateUserStoryStatus(storyId, newStatus, cardElement, dropZone) {
+ // Show loading indicator
+       const originalCard = cardElement.cloneNode(true);
+        cardElement.style.opacity = '0.5';
+            cardElement.style.pointerEvents = 'none';
+    
+     fetch('@Url.Action("UpdateStatus", "UserStories")', {
+             method: 'POST',
+    headers: {
+       'Content-Type': 'application/json',
+   'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+           },
+          body: JSON.stringify({
+   id: parseInt(storyId),
+        status: newStatus
+  })
+        })
+     .then(response => response.json())
+            .then(data => {
+   if (data.success) {
+         // Move card to new column
+          cardElement.dataset.storyStatus = newStatus;
+           cardElement.style.opacity = '1';
+    cardElement.style.pointerEvents = 'auto';
+        dropZone.insertBefore(cardElement, dropZone.firstChild);
+    
+       // Update badge counts
+      updateStatusCounts();
+        
+         // Show success message
+   showToast('Success', 'User story status updated successfully!', 'success');
+    
+         // Re-initialize drag and drop for the moved card
+ initializeDragAndDrop();
+     } else {
+     // Revert on failure
+      cardElement.style.opacity = '1';
+           cardElement.style.pointerEvents = 'auto';
+               showToast('Error', data.message || 'Failed to update status', 'danger');
+     }
+   })
+      .catch(error => {
+       console.error('Error updating status:', error);
+       cardElement.style.opacity = '1';
+     cardElement.style.pointerEvents = 'auto';
+          showToast('Error', 'An error occurred while updating the status', 'danger');
+            });
+        }
+  
+        // Update status badge counts
+  function updateStatusCounts() {
+            document.querySelectorAll('.drop-zone').forEach(zone => {
+      const status = zone.dataset.status;
+       const count = zone.querySelectorAll('.user-story-card').length;
+    const badge = zone.closest('.card').querySelector('.card-header .badge');
+          if (badge) {
+   badge.textContent = count;
+        }
+       });
+        }
+        
+        // Show toast notification
+        function showToast(title, message, type) {
+            const toastHtml = `
+           <div class="toast align-items-center text-white bg-${type} border-0" role="alert" aria-live="assertive" aria-atomic="true">
+     <div class="d-flex">
+           <div class="toast-body">
+  <strong>${title}:</strong> ${message}
+    </div>
+                 <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+   </div>
+  `;
+            
+    // Create toast container if it doesn't exist
+   let toastContainer = document.querySelector('.toast-container');
+            if (!toastContainer) {
+      toastContainer = document.createElement('div');
+       toastContainer.className = 'toast-container position-fixed top-0 end-0 p-3';
+     toastContainer.style.zIndex = '9999';
+        document.body.appendChild(toastContainer);
+            }
+ 
+   const toastElement = document.createElement('div');
+            toastElement.innerHTML = toastHtml;
+     toastContainer.appendChild(toastElement.firstElementChild);
+            
+ const toast = new bootstrap.Toast(toastElement.firstElementChild, { delay: 3000 });
+      toast.show();
+   
+       toastElement.firstElementChild.addEventListener('hidden.bs.toast', function() {
+       this.remove();
+    });
+        }
+    </script>
+
+  <!-- ==================== ANTI-GRAVITY EFFECT ==================== -->
+  <script>
+        (function() {
+   const canvas = document.getElementById('antigravityCanvas');
+            if (!canvas) return;
+     
+         const ctx = canvas.getContext('2d');
+      let particles = [];
+            let mouse = { x: null, y: null, radius: 150 };
+  let animationFrameId;
+    
+       // Resize canvas
+            function resizeCanvas() {
+     canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+  }
+    resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+       
+     // Mouse tracking
+          canvas.parentElement.addEventListener('mousemove', function(e) {
+             const rect = canvas.getBoundingClientRect();
+          mouse.x = e.clientX - rect.left;
+         mouse.y = e.clientY - rect.top;
+       });
+       
+     canvas.parentElement.addEventListener('mouseleave', function() {
+   mouse.x = null;
+     mouse.y = null;
+  });
+          
+      // Particle class with anti-gravity physics
+     class Particle {
+    constructor() {
+             this.x = Math.random() * canvas.width;
+         this.y = Math.random() * canvas.height;
+    this.size = Math.random() * 3 + 1;
+          this.baseSize = this.size;
+            this.speedX = (Math.random() - 0.5) * 1;
+ this.speedY = (Math.random() - 0.5) * 1;
+this.color = `rgba(255, 255, 255, ${Math.random() * 0.5 + 0.3})`;
+ 
+           // Physics properties
+     this.vx = this.speedX;
+             this.vy = this.speedY;
+       this.mass = this.size * 2;
+      this.friction = 0.95;
+    }
+  
+     update() {
+                 // Anti-gravity repulsion from mouse
+      if (mouse.x != null && mouse.y != null) {
+     let dx = this.x - mouse.x;
+       let dy = this.y - mouse.y;
+          let distance = Math.sqrt(dx * dx + dy * dy);
+    
+          if (distance < mouse.radius) {
+          // Calculate repulsion force (inverse square law)
+   let force = (mouse.radius - distance) / mouse.radius;
+ let forceDirectionX = dx / distance;
+    let forceDirectionY = dy / distance;
+          
+      // Apply force with acceleration
+ let acceleration = force * 2;
+     this.vx += forceDirectionX * acceleration;
+  this.vy += forceDirectionY * acceleration;
+   
+               // Visual feedback - particles grow when pushed
+          this.size = this.baseSize * (1 + force * 0.5);
+        } else {
+         this.size = this.baseSize;
+}
+      }
+      
+        // Apply friction
+      this.vx *= this.friction;
+          this.vy *= this.friction;
+     
+         // Gentle drift back to original movement
+          this.vx += (this.speedX - this.vx) * 0.01;
+          this.vy += (this.speedY - this.vy) * 0.01;
+ 
+      // Update position
+            this.x += this.vx;
+        this.y += this.vy;
+        
+             // Bounce off edges with damping
+     if (this.x + this.size > canvas.width || this.x - this.size < 0) {
+         this.vx *= -0.8;
+    this.x = Math.max(this.size, Math.min(canvas.width - this.size, this.x));
+      }
+ 
+       if (this.y + this.size > canvas.height || this.y - this.size < 0) {
+            this.vy *= -0.8;
+      this.y = Math.max(this.size, Math.min(canvas.height - this.size, this.y));
+              }
+    }
+         
+      draw() {
+      ctx.fillStyle = this.color;
+              ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+                
+                // Glow effect
+        ctx.shadowBlur = 10;
+    ctx.shadowColor = this.color;
+     }
+   }
+            
+    // Initialize particles
+  function initParticles() {
+            particles = [];
+       const numberOfParticles = Math.floor((canvas.width * canvas.height) / 15000);
+for (let i = 0; i < numberOfParticles; i++) {
+        particles.push(new Particle());
+    }
+      }
+            
+       // Animation loop
+            function animate() {
+   ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+                // Draw connecting lines between nearby particles
+for (let i = 0; i < particles.length; i++) {
+             for (let j = i + 1; j < particles.length; j++) {
+        let dx = particles[i].x - particles[j].x;
+     let dy = particles[i].y - particles[j].y;
+        let distance = Math.sqrt(dx * dx + dy * dy);
+    
+         if (distance < 100) {
+         ctx.strokeStyle = `rgba(255, 255, 255, ${0.2 * (1 - distance / 100)})`;
+ ctx.lineWidth = 0.5;
+                ctx.beginPath();
+         ctx.moveTo(particles[i].x, particles[i].y);
+     ctx.lineTo(particles[j].x, particles[j].y);
+     ctx.stroke();
+     }
+           }
+    }
+             
+  // Update and draw particles
+     particles.forEach(particle => {
+      particle.update();
+          particle.draw();
+                });
+     
+                // Draw mouse interaction circle
+        if (mouse.x != null && mouse.y != null) {
+       ctx.beginPath();
+        ctx.arc(mouse.x, mouse.y, mouse.radius, 0, Math.PI * 2);
+           ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+          ctx.lineWidth = 2;
+ ctx.stroke();
+         }
+                
+ animationFrameId = requestAnimationFrame(animate);
+       }
+ 
+        // Start animation
+       initParticles();
+            animate();
+     
+      // Reinitialize on window resize
+      window.addEventListener('resize', function() {
+             resizeCanvas();
+     initParticles();
+         });
+         
+   // Cleanup
+            window.addEventListener('beforeunload', function() {
+    if (animationFrameId) {
+       cancelAnimationFrame(animationFrameId);
+          }
+            });
+})();
+    </script>
+}

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compass Design System Reference</title>
+    <link rel="stylesheet" href="/css/colors.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 { color: var(--cardinal-red); margin-bottom: 2rem; }
+        h2 { margin-top: 3rem; border-bottom: 2px solid var(--cardinal-red); padding-bottom: 0.5rem; }
+        
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .color-swatch {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .swatch-color {
+            height: 120px;
+        }
+        
+        .swatch-info {
+            padding: 1rem;
+            background: white;
+        }
+        
+        .swatch-name {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .swatch-value {
+            font-family: monospace;
+            font-size: 0.875rem;
+            color: #666;
+        }
+        
+        .component-demo {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin: 2rem 0;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 200ms;
+        }
+        
+        .btn-primary {
+            background: var(--cardinal-red);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            box-shadow: 0 0 20px var(--cardinal-red-glow);
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+        
+        .sample-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 8px var(--shadow-color);
+            transition: all 250ms;
+        }
+        
+        .sample-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px var(--shadow-hover);
+            border-color: rgba(234, 32, 53, 0.2);
+        }
+        
+        .progress-demo {
+            width: 300px;
+            height: 8px;
+            background: var(--warm-gray-1);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--cardinal-red-dark), var(--cardinal-red));
+            width: 75%;
+        }
+        
+        code {
+            background: #f5f5f5;
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>?? Compass Design System Reference</h1>
+    <p>Quick reference guide for designers and developers</p>
+
+    <h2>Color Palette</h2>
+    
+    <h3>Primary Colors</h3>
+    <div class="color-grid">
+        <div class="color-swatch">
+            <div class="swatch-color" style="background: #ea2035;"></div>
+            <div class="swatch-info">
+                <div class="swatch-name">Cardinal Red</div>
+                <div class="swatch-value">#ea2035</div>
+                <div class="swatch-value">--cardinal-red</div>
+            </div>
+        </div>
+        
+        <div class="color-swatch">
+            <div class="swatch-color" style="background: #e11635;"></div>
+            <div class="swatch-info">
+                <div class="swatch-name">Cardinal Red Light</div>
+                <div class="swatch-value">#e11635</div>
+                <div class="swatch-value">--cardinal-red-light</div>
+            </div>
+        </div>
+        
+        <div class="color-swatch">
+            <div class="swatch-color" style="background: #ca2035;"></div>
+            <div class="swatch-info">
+                <div class="swatch-name">Cardinal Red Dark</div>
+                <div class="swatch-value">#ca2035</div>
+                <div class="swatch-value">--cardinal-red-dark</div>
+            </div>
+        </div>
+    </div>
+
+    <h3>Neutral Colors</h3>
+    <div class="color-grid">
+        <div class="color-swatch">
+            <div class="swatch-color" style="background: #404041;"></div>
+            <div class="swatch-info">
+                <div class="swatch-name">Black Base</div>
+                <div class="swatch-value">#404041</div>
+                <div class="swatch-value">--black-base</div>
+            </div>
+        </div>
+        
+        <div class="color-swatch">
+            <div class="swatch-color" style="background: #ffffff; border: 1px solid #ddd;"></div>
+            <div class="swatch-info">
+                <div class="swatch-name">White Base</div>
+                <div class="swatch-value">#ffffff</div>
+                <div class="swatch-value">--white-base</div>
+            </div>
+        </div>
+        
+        <div class="color-swatch">
+            <div class="swatch-color" style="background: #948a85;"></div>
+            <div class="swatch-info">
+                <div class="swatch-name">Warm Gray 7</div>
+                <div class="swatch-value">#948a85</div>
+                <div class="swatch-value">--warm-gray-7</div>
+            </div>
+        </div>
+        
+        <div class="color-swatch">
+            <div class="swatch-color" style="background: #e6e6ef;"></div>
+            <div class="swatch-info">
+                <div class="swatch-name">Warm Gray 1</div>
+                <div class="swatch-value">#e6e6ef</div>
+                <div class="swatch-value">--warm-gray-1</div>
+            </div>
+        </div>
+    </div>
+
+    <h2>Typography</h2>
+    <div style="margin: 2rem 0;">
+        <h1 style="margin: 0.5rem 0;">Heading 1 - 2.5rem (40px)</h1>
+        <h2 style="margin: 0.5rem 0;">Heading 2 - 2rem (32px)</h2>
+        <h3 style="margin: 0.5rem 0;">Heading 3 - 1.75rem (28px)</h3>
+        <h4 style="margin: 0.5rem 0;">Heading 4 - 1.5rem (24px)</h4>
+        <p>Body text - 1rem (16px) - System font stack</p>
+        <small style="display: block; color: #948a85;">Small text - 0.875rem (14px)</small>
+    </div>
+
+    <h2>Components</h2>
+    
+    <h3>Buttons</h3>
+    <div class="component-demo">
+        <button class="btn btn-primary">Primary Button</button>
+        <button class="btn btn-secondary">Secondary Button</button>
+    </div>
+    <pre><code>&lt;button class="btn btn-primary"&gt;Primary Button&lt;/button&gt;</code></pre>
+
+    <h3>Cards</h3>
+    <div class="sample-card" style="max-width: 400px;">
+        <h4 style="margin-top: 0;">Sample Card</h4>
+        <p style="margin-bottom: 0;">Hover over me to see the lift effect!</p>
+    </div>
+    <pre style="margin-top: 1rem;"><code>&lt;div class="card"&gt;...&lt;/div&gt;</code></pre>
+
+    <h3>Progress Bar</h3>
+    <div class="progress-demo">
+        <div class="progress-fill"></div>
+    </div>
+    <p style="margin-top: 0.5rem; color: #666;">75% Complete</p>
+    <pre><code>&lt;div class="progress-container"&gt;
+    &lt;div class="progress-bar" style="width: 75%"&gt;&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+
+    <h2>Spacing Scale</h2>
+    <table style="width: 100%; border-collapse: collapse; margin: 2rem 0;">
+        <tr style="border-bottom: 2px solid #ddd;">
+            <th style="text-align: left; padding: 0.5rem;">Token</th>
+            <th style="text-align: left; padding: 0.5rem;">Value</th>
+            <th style="text-align: left; padding: 0.5rem;">Usage</th>
+        </tr>
+        <tr style="border-bottom: 1px solid #eee;">
+            <td style="padding: 0.5rem;"><code>0.5rem</code></td>
+            <td style="padding: 0.5rem;">8px</td>
+            <td style="padding: 0.5rem;">Tight spacing</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #eee;">
+            <td style="padding: 0.5rem;"><code>1rem</code></td>
+            <td style="padding: 0.5rem;">16px</td>
+            <td style="padding: 0.5rem;">Default spacing</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #eee;">
+            <td style="padding: 0.5rem;"><code>1.5rem</code></td>
+            <td style="padding: 0.5rem;">24px</td>
+            <td style="padding: 0.5rem;">Component padding</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #eee;">
+            <td style="padding: 0.5rem;"><code>2rem</code></td>
+            <td style="padding: 0.5rem;">32px</td>
+            <td style="padding: 0.5rem;">Section spacing</td>
+        </tr>
+    </table>
+
+    <h2>Border Radius</h2>
+    <div style="display: flex; gap: 2rem; margin: 2rem 0;">
+        <div>
+            <div style="width: 100px; height: 100px; background: var(--cardinal-red); border-radius: 4px;"></div>
+            <p style="text-align: center; margin-top: 0.5rem;"><code>4px</code><br>Small</p>
+        </div>
+        <div>
+            <div style="width: 100px; height: 100px; background: var(--cardinal-red); border-radius: 6px;"></div>
+            <p style="text-align: center; margin-top: 0.5rem;"><code>6px</code><br>Buttons</p>
+        </div>
+        <div>
+            <div style="width: 100px; height: 100px; background: var(--cardinal-red); border-radius: 8px;"></div>
+            <p style="text-align: center; margin-top: 0.5rem;"><code>8px</code><br>Cards</p>
+        </div>
+        <div>
+            <div style="width: 100px; height: 100px; background: var(--cardinal-red); border-radius: 12px;"></div>
+            <p style="text-align: center; margin-top: 0.5rem;"><code>12px</code><br>Modals</p>
+        </div>
+    </div>
+
+    <h2>Shadows</h2>
+    <div style="display: flex; gap: 2rem; margin: 2rem 0; flex-wrap: wrap;">
+        <div style="width: 150px; height: 100px; background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.04); display: flex; align-items: center; justify-content: center; border-radius: 8px;">
+            <strong>Subtle</strong>
+        </div>
+        <div style="width: 150px; height: 100px; background: white; box-shadow: 0 8px 24px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: center; border-radius: 8px;">
+            <strong>Hover</strong>
+        </div>
+        <div style="width: 150px; height: 100px; background: white; box-shadow: 0 20px 60px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; border-radius: 8px;">
+            <strong>Modal</strong>
+        </div>
+    </div>
+
+    <h2>Animation Timing</h2>
+    <table style="width: 100%; border-collapse: collapse; margin: 2rem 0;">
+        <tr style="border-bottom: 2px solid #ddd;">
+            <th style="text-align: left; padding: 0.5rem;">Duration</th>
+            <th style="text-align: left; padding: 0.5rem;">Easing</th>
+            <th style="text-align: left; padding: 0.5rem;">Usage</th>
+        </tr>
+        <tr style="border-bottom: 1px solid #eee;">
+            <td style="padding: 0.5rem;">200ms</td>
+            <td style="padding: 0.5rem;">ease-out</td>
+            <td style="padding: 0.5rem;">Button hover, color changes</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #eee;">
+            <td style="padding: 0.5rem;">250ms</td>
+            <td style="padding: 0.5rem;">cubic-bezier(0.4, 0, 0.2, 1)</td>
+            <td style="padding: 0.5rem;">Card hover, transforms</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #eee;">
+            <td style="padding: 0.5rem;">300ms</td>
+            <td style="padding: 0.5rem;">ease-in-out</td>
+            <td style="padding: 0.5rem;">Modal open/close</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #eee;">
+            <td style="padding: 0.5rem;">400ms</td>
+            <td style="padding: 0.5rem;">cubic-bezier(0.4, 0, 0.2, 1)</td>
+            <td style="padding: 0.5rem;">Progress bars</td>
+        </tr>
+    </table>
+
+    <h2>Quick Copy CSS Variables</h2>
+    <pre style="background: #f5f5f5; padding: 1.5rem; border-radius: 8px; overflow-x: auto;"><code>/* Colors */
+var(--cardinal-red)           /* #ea2035 */
+var(--text-primary)           /* #404041 */
+var(--text-secondary)         /* #948a85 */
+var(--background-primary)     /* #ffffff */
+var(--background-secondary)   /* #eee9e3 */
+var(--border-color)           /* #d6d6d5 */
+var(--shadow-color)           /* rgba(0, 0, 0, 0.04) */
+var(--shadow-hover)           /* rgba(0, 0, 0, 0.08) */</code></pre>
+
+    <footer style="margin-top: 4rem; padding-top: 2rem; border-top: 1px solid #ddd; color: #666; text-align: center;">
+        <p>Compass Task Tracker Design System v1.0 - Cardinal Health</p>
+    </footer>
+</body>
+</html>

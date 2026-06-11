@@ -1,0 +1,82 @@
+@page
+@model Sample_Application.Pages.Bookings.DetailsModel
+@{
+    ViewData["Title"] = "Booking Details";
+}
+
+<h1>Booking Details</h1>
+
+<div>
+    <hr />
+    @if (Model.Booking != null)
+    {
+  <div class="card">
+<div class="card-header bg-primary text-white">
+     <h4 class="mb-0">@Model.Booking.MeetingTitle</h4>
+   </div>
+         <div class="card-body">
+       <dl class="row">
+     <dt class="col-sm-3">Meeting Room</dt>
+  <dd class="col-sm-9">@Model.Booking.MeetingRoom?.Name</dd>
+
+     <dt class="col-sm-3">Description</dt>
+       <dd class="col-sm-9">@Model.Booking.Description</dd>
+
+      <dt class="col-sm-3">Booked By</dt>
+    <dd class="col-sm-9">@Model.Booking.BookedBy</dd>
+
+   <dt class="col-sm-3">Email</dt>
+    <dd class="col-sm-9">@Model.Booking.Email</dd>
+
+    <dt class="col-sm-3">Start Time</dt>
+     <dd class="col-sm-9">@Model.Booking.StartTime.ToString("dddd, MMMM dd, yyyy hh:mm tt")</dd>
+
+    <dt class="col-sm-3">End Time</dt>
+ <dd class="col-sm-9">@Model.Booking.EndTime.ToString("dddd, MMMM dd, yyyy hh:mm tt")</dd>
+
+     <dt class="col-sm-3">Duration</dt>
+     <dd class="col-sm-9">@((Model.Booking.EndTime - Model.Booking.StartTime).TotalHours.ToString("0.0")) hours</dd>
+
+          <dt class="col-sm-3">Number of Attendees</dt>
+  <dd class="col-sm-9">@Model.Booking.AttendeeCount</dd>
+
+        <dt class="col-sm-3">Status</dt>
+      <dd class="col-sm-9">
+     @switch (Model.Booking.Status)
+          {
+       case Sample_Application.Models.BookingStatus.Confirmed:
+     <span class="badge bg-success">Confirmed</span>
+      break;
+   case Sample_Application.Models.BookingStatus.Cancelled:
+     <span class="badge bg-danger">Cancelled</span>
+          break;
+   case Sample_Application.Models.BookingStatus.Completed:
+      <span class="badge bg-secondary">Completed</span>
+      break;
+      }
+</dd>
+
+      <dt class="col-sm-3">Created At</dt>
+  <dd class="col-sm-9">@Model.Booking.CreatedAt.ToString("MM/dd/yyyy hh:mm tt")</dd>
+      </dl>
+      </div>
+     <div class="card-footer">
+     @if (Model.Booking.Status == Sample_Application.Models.BookingStatus.Confirmed)
+   {
+   <a asp-page="./Edit" asp-route-id="@Model.Booking.Id" class="btn btn-warning">Edit</a>
+        <form method="post" style="display: inline;">
+      <button type="submit" class="btn btn-danger" 
+       onclick="return confirm('Are you sure you want to cancel this booking?');">
+     Cancel Booking
+       </button>
+       </form>
+     }
+          <a asp-page="./Index" class="btn btn-secondary">Back to List</a>
+   </div>
+        </div>
+    }
+    else
+  {
+ <div class="alert alert-warning">Booking not found.</div>
+    }
+</div>

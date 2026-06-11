@@ -1,0 +1,92 @@
+/* Cardinal Health Brand Colors */
+:root {
+    /* Core Palette - Cardinal Red */
+    --cardinal-red: #ea2035;
+    --cardinal-red-light: #ef6479;
+    --cardinal-red-med: #e43851;
+    --cardinal-red-dark: #b71929;
+    --cardinal-red-transparent: rgba(234, 32, 53, 0.1);
+    --cardinal-red-glow: rgba(234, 32, 53, 0.4);
+
+    /* Core Palette - Black */
+    --black-base: #404041;
+    --black-light: #585858;
+    --black-dark: #272523;
+
+    /* Core Palette - White */
+    --white-base: #ffffff;
+    --white-med: #eeeef0;
+    --white-dark: #d6d6d5;
+
+    /* Core Palette - Warm Gray 7 */
+    --warm-gray-7: #948a85;
+    --warm-gray-7-light: #a99f9d;
+    --warm-gray-7-dark: #7b6d68;
+
+    /* Core Palette - Warm Gray 1 */
+    --warm-gray-1: #e6e6ef;
+    --warm-gray-1-light: #eee9e3;
+    --warm-gray-1-dark: #cbc7c0;
+
+    /* Extended Palette - Canary (Yellow) */
+    --canary: #fdd762;
+    --canary-light: #fee7b3;
+    --canary-dark: #e5c154;
+
+    /* Extended Palette - Duckbill (Orange) */
+    --duckbill: #ff9d6c;
+    --duckbill-light: #ffc3aa;
+    --duckbill-dark: #d98c60;
+
+    /* Extended Palette - Flamingo (Pink) */
+    --flamingo: #da869c;
+    --flamingo-light: #e9b3c1;
+    --flamingo-dark: #b8717b;
+
+    /* Extended Palette - Grasshopper (Green) */
+    --grasshopper: #6dba93;
+    --grasshopper-light: #a3d0b7;
+    --grasshopper-dark: #4e9876;
+
+    /* Extended Palette - Robin's Egg Blue */
+    --robin-egg: #7fd2ee;
+    --robin-egg-light: #b2e3f5;
+    --robin-egg-dark: #60acce;
+
+    /* Extended Palette - Sky Blue */
+    --sky-blue: #b3d9e8;
+    --sky-blue-light: #d4e9f4;
+    --sky-blue-dark: #8fc2d9;
+
+    /* Extended Palette - Blue Jay */
+    --blue-jay: #6798be;
+    --blue-jay-light: #99bad6;
+    --blue-jay-dark: #5480a4;
+
+    /* Extended Palette - Papillon (Purple) */
+    --papillon: #aa86b8;
+    --papillon-light: #c6acd1;
+    --papillon-dark: #8b6c96;
+
+    /* Extended Palette - Dragonwing (Dark Purple) */
+    --dragonwing: #866a98;
+    --dragonwing-light: #ab96b9;
+    --dragonwing-dark: #6a5479;
+
+    /* Functional Colors */
+    --background-primary: var(--white-base);
+    --background-secondary: var(--warm-gray-1-light);
+    --text-primary: var(--black-base);
+    --text-secondary: var(--warm-gray-7);
+    --border-color: var(--white-dark);
+    --shadow-color: rgba(0, 0, 0, 0.04);
+    --shadow-hover: rgba(0, 0, 0, 0.08);
+
+    /* Category Colors */
+    --category-attendance: var(--blue-jay);
+    --category-business: var(--grasshopper);
+    --category-people: var(--flamingo);
+    --category-operations: var(--papillon);
+    --category-administrative: var(--duckbill);
+}
+

@@ -1,0 +1,134 @@
+@model UserManagementViewModel
+@{
+    ViewData["Title"] = "Edit User";
+}
+
+<!-- Hero Banner -->
+<div class="hero-banner">
+ <div class="hero-content">
+  <div class="hero-icon">??</div>
+        <h1 class="hero-title">Edit User</h1>
+  <p class="hero-subtitle">Update user information and manage roles</p>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="mb-3">
+     <a asp-action="Index" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-2"></i>Back to User Management
+     </a>
+        </div>
+
+<div class="card">
+   <div class="card-body p-4">
+       <form asp-action="Edit" method="post" id="editUserForm">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+   <div class="row mb-4">
+    <div class="col-md-6">
+     <label asp-for="FirstName" class="form-label">
+<i class="bi bi-person me-2"></i>First Name <span class="text-danger">*</span>
+  </label>
+      <input asp-for="FirstName" class="form-control" placeholder="Enter first name" required maxlength="100" />
+    <span asp-validation-for="FirstName" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+   <label asp-for="LastName" class="form-label">
+        <i class="bi bi-person me-2"></i>Last Name <span class="text-danger">*</span>
+        </label>
+     <input asp-for="LastName" class="form-control" placeholder="Enter last name" required maxlength="100" />
+     <span asp-validation-for="LastName" class="text-danger small"></span>
+    </div>
+       </div>
+
+        <div class="mb-4">
+ <label asp-for="Email" class="form-label">
+        <i class="bi bi-envelope me-2"></i>Email <span class="text-danger">*</span>
+    </label>
+         <input asp-for="Email" class="form-control" placeholder="Enter email address" required type="email" />
+      <span asp-validation-for="Email" class="text-danger small"></span>
+     </div>
+
+     <div class="row mb-4">
+    <div class="col-md-6">
+ <label asp-for="Role" class="form-label">
+      <i class="bi bi-shield me-2"></i>Role <span class="text-danger">*</span>
+    </label>
+   <select asp-for="Role" class="form-select" required>
+      <option value="User">User</option>
+    <option value="Admin">Admin</option>
+      </select>
+  <span asp-validation-for="Role" class="text-danger small"></span>
+   <div class="form-text">
+  <i class="bi bi-info-circle me-1"></i>Admins have full system access
+    </div>
+     </div>
+
+  <div class="col-md-6">
+  <label asp-for="LocationPreference" class="form-label">
+      <i class="bi bi-geo-alt me-2"></i>Location Preference
+  </label>
+     <select asp-for="LocationPreference" class="form-select">
+<option value="">Select location</option>
+  <option value="Philippines">Philippines</option>
+<option value="US">United States</option>
+        <option value="Both">Both</option>
+        </select>
+     </div>
+  </div>
+
+  <div class="mb-4">
+  <div class="form-check form-switch">
+    <input asp-for="IsActive" class="form-check-input" role="switch" style="width: 3em; height: 1.5em;" />
+       <label asp-for="IsActive" class="form-check-label fw-bold">
+       <i class="bi bi-toggle-on me-2"></i>Account Active
+   </label>
+ <div class="form-text">
+       <i class="bi bi-info-circle me-1"></i>Inactive users cannot log in
+     </div>
+    </div>
+        </div>
+
+     @if (Model.LastLoginDate.HasValue)
+    {
+ <div class="alert alert-info">
+  <i class="bi bi-clock-history me-2"></i>
+      <strong>Last Login:</strong> @Model.LastLoginDate.Value.ToString("MMMM dd, yyyy 'at' hh:mm tt")
+   </div>
+     }
+
+      <div class="border-top pt-4 mt-4">
+   <div class="d-flex gap-2">
+     <button type="submit" class="btn btn-primary btn-lg">
+     <i class="bi bi-check-lg me-2"></i>Save Changes
+  </button>
+     <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+      <i class="bi bi-x-lg me-2"></i>Cancel
+     </a>
+         </div>
+   </div>
+   </form>
+      </div>
+  </div>
+
+        <!-- Warning Card -->
+        <div class="card border-warning mt-4">
+       <div class="card-body">
+   <h6 class="fw-bold mb-3"><i class="bi bi-exclamation-triangle text-warning me-2"></i>Important Notes</h6>
+   <ul class="mb-0 small">
+      <li class="mb-2">Changing a user's role will be logged in the audit trail</li>
+ <li class="mb-2">You cannot demote the last admin in the system</li>
+   <li class="mb-2">Deactivating a user will immediately prevent them from logging in</li>
+      <li>Role changes take effect immediately</li>
+   </ul>
+   </div>
+  </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

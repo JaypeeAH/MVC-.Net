@@ -1,0 +1,309 @@
+@model TestProject.Web.Models.GameState
+@{
+    ViewData["Title"] = "Military";
+}
+
+<div class="container mt-4">
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <div class="card bg-dark text-white">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col text-center">
+                            <h5>?? Coins</h5>
+                            <h3>@Model.Coins</h3>
+                        </div>
+                        <div class="col text-center">
+                            <h5>?? Food</h5>
+                            <h3>@Model.Food</h3>
+                        </div>
+                        <div class="col text-center">
+                            <h5>?? Attack Power</h5>
+                            <h3>@Model.GetTotalAttackPower()</h3>
+                        </div>
+                        <div class="col text-center">
+                            <h5>??? Defense Power</h5>
+                            <h3>@Model.GetTotalDefensePower()</h3>
+                        </div>
+                        <div class="col text-center">
+                            <h5>?? Total Soldiers</h5>
+                            <h3>@Model.Soldiers.Count(s => !s.IsTraining)</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!Model.Buildings.Any(b => b.Type == TestProject.Web.Models.Enums.BuildingType.Barracks))
+    {
+        <div class="alert alert-warning">
+            <h5>?? Barracks Required</h5>
+            <p>You need to build a <strong>Barracks</strong> before you can train soldiers!</p>
+            <a href="@Url.Action("Buildings", "Game")" class="btn btn-primary">Go to Buildings</a>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card mb-3">
+                    <div class="card-header bg-danger text-white">
+                        <h4>?? Train Soldiers</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            @foreach (var soldierConfig in TestProject.Web.Models.SoldierConfig.GetAllConfigs())
+                            {
+                                var canTrain = true;
+                                var requirement = "";
+
+                                if (soldierConfig.RequiredBuilding.HasValue)
+                                {
+                                    var hasBuilding = Model.Buildings.Any(b => b.Type == soldierConfig.RequiredBuilding.Value);
+                                    if (!hasBuilding)
+                                    {
+                                        canTrain = false;
+                                        requirement = $"Requires {soldierConfig.RequiredBuilding.Value}";
+                                    }
+                                }
+
+                                var canAfford = Model.CanAfford(
+                                    soldierConfig.CoinsCost,
+                                    soldierConfig.WoodCost,
+                                    0,
+                                    soldierConfig.IronCost,
+                                    soldierConfig.FoodCost
+                                );
+
+                                <div class="col-md-6">
+                                    <div class="card h-100 @(canTrain && canAfford ? "border-success" : "")">
+                                        <div class="card-body">
+                                            <h5>@soldierConfig.Icon @soldierConfig.Name</h5>
+                                            <div class="row mb-2">
+                                                <div class="col-6">
+                                                    <small class="text-muted">Attack:</small> <strong class="text-danger">@soldierConfig.Attack</strong>
+                                                </div>
+                                                <div class="col-6">
+                                                    <small class="text-muted">Defense:</small> <strong class="text-primary">@soldierConfig.Defense</strong>
+                                                </div>
+                                            </div>
+
+                                            <div class="mb-2">
+                                                <strong>Cost:</strong><br/>
+                                                <small>
+                                                    @if (soldierConfig.CoinsCost > 0)
+                                                    {
+                                                        <span class="@(Model.Coins >= soldierConfig.CoinsCost ? "text-success" : "text-danger")">
+                                                            ?? @soldierConfig.CoinsCost
+                                                        </span>
+                                                        <text> </text>
+                                                    }
+                                                    @if (soldierConfig.FoodCost > 0)
+                                                    {
+                                                        <span class="@(Model.Food >= soldierConfig.FoodCost ? "text-success" : "text-danger")">
+                                                            ?? @soldierConfig.FoodCost
+                                                        </span>
+                                                        <text> </text>
+                                                    }
+                                                    @if (soldierConfig.WoodCost > 0)
+                                                    {
+                                                        <span class="@(Model.Wood >= soldierConfig.WoodCost ? "text-success" : "text-danger")">
+                                                            ?? @soldierConfig.WoodCost
+                                                        </span>
+                                                        <text> </text>
+                                                    }
+                                                    @if (soldierConfig.IronCost > 0)
+                                                    {
+                                                        <span class="@(Model.Iron >= soldierConfig.IronCost ? "text-success" : "text-danger")">
+                                                            ?? @soldierConfig.IronCost
+                                                        </span>
+                                                    }
+                                                </small>
+                                            </div>
+
+                                            <small class="text-muted">Training Time: @soldierConfig.TrainingTimeSeconds sec</small>
+
+                                            @if (!string.IsNullOrEmpty(requirement))
+                                            {
+                                                <div class="alert alert-warning mt-2 py-1 small">@requirement</div>
+                                            }
+
+                                            <form method="post" asp-action="TrainSoldier" class="mt-2">
+                                                <input type="hidden" name="soldierType" value="@soldierConfig.Type" />
+                                                <button type="submit" 
+                                                        class="btn btn-danger btn-sm w-100" 
+                                                        @(canTrain && canAfford ? "" : "disabled")>
+                                                    Train
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5>??? Defensive Formation</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Current Formation: <strong>@Model.CurrentFormation</strong></p>
+                        
+                        <div class="row g-2">
+                            @foreach (var formation in Enum.GetValues<TestProject.Web.Models.Enums.DefensiveFormation>())
+                            {
+                                var description = formation switch
+                                {
+                                    TestProject.Web.Models.Enums.DefensiveFormation.WallDefense => "+20% defense, protect buildings first",
+                                    TestProject.Web.Models.Enums.DefensiveFormation.AmbushFormation => "+30% counter-attack damage",
+                                    TestProject.Web.Models.Enums.DefensiveFormation.BalancedGuard => "+10% defense, +10% attack",
+                                    TestProject.Web.Models.Enums.DefensiveFormation.ResourceProtection => "Hide 30% of resources from raiders",
+                                    _ => ""
+                                };
+
+                                <div class="col-md-6">
+                                    <div class="card @(Model.CurrentFormation == formation ? "border-success" : "")">
+                                        <div class="card-body">
+                                            <h6>@formation</h6>
+                                            <small class="text-muted">@description</small>
+                                            @if (Model.CurrentFormation == formation)
+                                            {
+                                                <span class="badge bg-success mt-2">Active</span>
+                                            }
+                                            else
+                                            {
+                                                <form method="post" asp-action="SetFormation" class="mt-2">
+                                                    <input type="hidden" name="formation" value="@formation" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-primary">Set Formation</button>
+                                                </form>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5>?? Your Army</h5>
+                    </div>
+                    <div class="card-body">
+                        @if (Model.Soldiers.Any())
+                        {
+                            var trainingCount = Model.Soldiers.Count(s => s.IsTraining);
+                            var readyCount = Model.Soldiers.Count(s => !s.IsTraining);
+
+                            <p><strong>Ready:</strong> @readyCount</p>
+                            <p><strong>Training:</strong> @trainingCount</p>
+
+                            <hr/>
+
+                            @foreach (var soldierGroup in Model.Soldiers.GroupBy(s => s.Type))
+                            {
+                                var config = TestProject.Web.Models.SoldierConfig.GetConfig(soldierGroup.Key);
+                                var ready = soldierGroup.Count(s => !s.IsTraining);
+                                var training = soldierGroup.Count(s => s.IsTraining);
+
+                                <div class="mb-2">
+                                    <strong>@config.Icon @config.Name</strong><br/>
+                                    <small>
+                                        Ready: @ready
+                                        @if (training > 0)
+                                        {
+                                            <span class="text-warning">| Training: @training</span>
+                                        }
+                                    </small>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p class="text-muted">No soldiers yet. Start training to build your army!</p>
+                        }
+                    </div>
+                </div>
+
+                <div class="card mt-3">
+                    <div class="card-header bg-warning text-dark">
+                        <h5>?? Military Stats</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Invasions Won:</strong> @Model.InvasionsWon</p>
+                        <p><strong>Invasions Lost:</strong> @Model.InvasionsLost</p>
+                        <p><strong>Defenses Successful:</strong> @Model.DefensesSuccessful</p>
+                        <p><strong>Total Soldiers Trained:</strong> @Model.TotalSoldiersTrained</p>
+                        
+                        @if (Model.IsUnderProtection())
+                        {
+                            <div class="alert alert-info mt-2 py-1 small">
+                                ??? Under Protection
+                            </div>
+                        }
+                        
+                        @if (Model.LastInvasionAt.HasValue)
+                        {
+                            var cooldown = Model.CanInvade() ? 0 : (int)(5 - (DateTime.UtcNow - Model.LastInvasionAt.Value).TotalMinutes);
+                            @if (cooldown > 0)
+                            {
+                                <div class="alert alert-warning mt-2 py-1 small">
+                                    ?? Invasion cooldown: @cooldown min
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+
+                <div class="card mt-3">
+                    <div class="card-header bg-info text-white">
+                        <h5>?? Military Tips</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="small">
+                            <li>Soldiers consume 1 food per hour</li>
+                            <li>Build <strong>Fortress</strong> for +20% defense</li>
+                            <li>Build <strong>Walls</strong> for +5% defense each</li>
+                            <li>Research military upgrades for stronger army</li>
+                            <li>Choose formation based on your strategy</li>
+                            <li>New players have 24h protection</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row mt-3">
+        <div class="col-md-12">
+            <a href="@Url.Action("Index", "Game")" class="btn btn-secondary">? Back to Dashboard</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Auto-refresh to update training status
+    setInterval(function() {
+        location.reload();
+    }, 10000); // Reload every 10 seconds
+</script>

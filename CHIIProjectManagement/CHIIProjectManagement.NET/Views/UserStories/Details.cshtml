@@ -1,0 +1,255 @@
+@model CHIIProjectManagement.NET.ViewModels.UserStoryDetailsViewModel
+@{
+    ViewData["Title"] = Model.UserStory.Title;
+}
+
+<!-- Hero Banner -->
+<div class="hero-banner" style="background: linear-gradient(135deg, #42A5B3 0%, #0078AE 100%); position: relative;">
+  <div class="ripple-container">
+ <div class="ripple"></div>
+        <div class="ripple"></div>
+    <div class="ripple"></div>
+    </div>
+    <div class="hero-content" style="position: relative; z-index: 1;">
+     <div style="display: flex; align-items: center; gap: 1rem;">
+  <a href="@Url.Action("Details", "Projects", new { id = Model.UserStory.ProjectId })" class="btn btn-light btn-sm">
+   <i class="bi bi-arrow-left"></i> Back to Project
+</a>
+  <div>
+      <h1 class="hero-title mb-2" style="color: white; text-shadow: 0 2px 4px rgba(0,0,0,0.1);">@Model.UserStory.Title</h1>
+  <p class="hero-subtitle mb-0" style="color: rgba(255,255,255,0.95);">@Model.Project.Name</p>
+   </div>
+  </div>
+    </div>
+</div>
+
+<style>
+    .ripple-container {
+      position: absolute;
+  inset: 0;
+     pointer-events: none;
+display: flex;
+     align-items: center;
+     justify-content: center;
+  z-index: 0;
+    }
+    
+    .ripple {
+      position: absolute;
+        width: 100px;
+ height: 100px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+border-radius: 50%;
+      animation: rippleEffect 4s ease-out infinite;
+    }
+    
+  .ripple:nth-child(2) { animation-delay: 1.3s; }
+    .ripple:nth-child(3) { animation-delay: 2.6s; }
+    
+    @@keyframes rippleEffect {
+      0% { width: 0; height: 0; opacity: 1; }
+    100% { width: 500px; height: 500px; opacity: 0; }
+    }
+</style>
+
+<div class="row">
+    <!-- Left Column - Story Details -->
+    <div class="col-lg-8">
+        <!-- Story Information -->
+        <div class="card mb-4">
+   <div class="card-header bg-white d-flex justify-content-between align-items-center">
+   <h5 class="mb-0 fw-bold"><i class="bi bi-info-circle me-2"></i>Story Details</h5>
+        <a href="@Url.Action("Edit", new { id = Model.UserStory.Id })" class="btn btn-sm btn-outline-primary">
+         <i class="bi bi-pencil me-2"></i>Edit
+        </a>
+            </div>
+            <div class="card-body">
+       @if (!string.IsNullOrEmpty(Model.UserStory.Description))
+                {
+ <div class="mb-3">
+      <label class="fw-bold text-muted small">Description</label>
+       <p class="mb-0">@Model.UserStory.Description</p>
+  </div>
+ }
+     
+    <div class="row g-3 mt-2">
+           <div class="col-md-6">
+            <label class="fw-bold text-muted small">Status</label>
+        <div>
+        @{
+        var statusColor = Model.UserStory.Status == "Done" ? "success" : 
+   Model.UserStory.Status == "In Progress" ? "primary" : "secondary";
+           }
+            <span class="badge bg-@statusColor">@Model.UserStory.Status</span>
+             </div>
+      </div>
+               <div class="col-md-6">
+     <label class="fw-bold text-muted small">MoSCoW Priority</label>
+  <div>
+            @{
+       var priorityColor = Model.UserStory.MoscowPriority == "Must Have" ? "danger" : 
+     Model.UserStory.MoscowPriority == "Should Have" ? "warning" :
+       Model.UserStory.MoscowPriority == "Could Have" ? "info" : "secondary";
+          }
+     <span class="badge bg-@priorityColor">@Model.UserStory.MoscowPriority</span>
+              </div>
+      </div>
+         <div class="col-md-6">
+      <label class="fw-bold text-muted small">Story Points</label>
+             <div>
+     @if (Model.UserStory.StoryPoints.HasValue)
+     {
+          <span class="badge bg-light text-dark">@Model.UserStory.StoryPoints SP</span>
+     }
+      else
+    {
+     <span class="text-muted">Not estimated</span>
+}
+  </div>
+    </div>
+              <div class="col-md-6">
+  <label class="fw-bold text-muted small">Priority Level</label>
+     <div>
+        <span class="badge bg-light text-dark">@Model.UserStory.PriorityLevel</span>
+            </div>
+ </div>
+                </div>
+            </div>
+        </div>
+
+     <!-- Comments Section -->
+  <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-chat-left-text me-2"></i>Comments</h5>
+ </div>
+            <div class="card-body">
+         <!-- Add Comment Form -->
+              <form asp-action="AddComment" asp-controller="UserStories" method="post" class="mb-4">
+         <input type="hidden" name="userStoryId" value="@Model.UserStory.Id" />
+   <div class="mb-3">
+   <textarea name="content" class="form-control" rows="3" placeholder="Add a comment..." required></textarea>
+      </div>
+         <button type="submit" class="btn btn-primary">
+         <i class="bi bi-send me-2"></i>Post Comment
+    </button>
+            </form>
+
+<!-- Comments List -->
+         @if (Model.Comments.Any())
+    {
+       <div class="border-top pt-3">
+     @foreach (var comment in Model.Comments.OrderByDescending(c => c.CreatedDate))
+          {
+ <div class="d-flex gap-3 mb-3 pb-3 border-bottom">
+         <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
+           style="width: 40px; height: 40px; flex-shrink: 0;">
+          @comment.User.FirstName.Substring(0, 1)@comment.User.LastName.Substring(0, 1)
+       </div>
+      <div class="flex-fill">
+    <div class="d-flex justify-content-between align-items-start mb-1">
+            <div>
+       <strong>@comment.User.FullName</strong>
+          <span class="text-muted small ms-2">
+    @comment.CreatedDate.ToString("MMM dd, yyyy 'at' hh:mm tt")
+       </span>
+   </div>
+                    </div>
+  <p class="mb-0">@comment.Content</p>
+        </div>
+     </div>
+   }
+       </div>
+   }
+       else
+ {
+     <div class="text-center py-4 text-muted border-top">
+                  <i class="bi bi-chat-square-dots fs-1 mb-2"></i>
+       <p class="mb-0">No comments yet. Be the first to comment!</p>
+       </div>
+                }
+     </div>
+        </div>
+    </div>
+
+    <!-- Right Column - Metadata -->
+    <div class="col-lg-4">
+        <!-- Metadata Card -->
+        <div class="card mb-3">
+         <div class="card-header bg-white">
+  <h6 class="mb-0 fw-bold">Details</h6>
+    </div>
+            <div class="card-body">
+     <div class="mb-3">
+    <label class="fw-bold text-muted small">Project</label>
+           <div>@Model.Project.Name</div>
+          </div>
+                
+                @if (Model.AssignedUser != null)
+      {
+        <div class="mb-3">
+  <label class="fw-bold text-muted small">Assigned To</label>
+     <div>
+               <span class="badge bg-secondary">
+           <i class="bi bi-person"></i> @Model.AssignedUser.FullName
+        </span>
+  </div>
+            </div>
+          }
+  
+         @if (Model.Sprint != null)
+         {
+             <div class="mb-3">
+            <label class="fw-bold text-muted small">Sprint</label>
+         <div>
+                <a href="@Url.Action("Details", "Sprints", new { id = Model.Sprint.Id })">
+    @Model.Sprint.Name
+         </a>
+            </div>
+          </div>
+                }
+         
+        @if (Model.UserStory.StartDate.HasValue)
+  {
+     <div class="mb-3">
+     <label class="fw-bold text-muted small">Start Date</label>
+            <div>@Model.UserStory.StartDate.Value.ToShortDateString()</div>
+        </div>
+         }
+   
+       @if (Model.UserStory.EndDate.HasValue)
+        {
+   <div class="mb-3">
+       <label class="fw-bold text-muted small">End Date</label>
+    <div>@Model.UserStory.EndDate.Value.ToShortDateString()</div>
+          </div>
+      }
+              
+    <div>
+     <label class="fw-bold text-muted small">Created</label>
+          <div class="small text-muted">@Model.UserStory.CreatedDate.ToString("MMM dd, yyyy")</div>
+      </div>
+            </div>
+        </div>
+
+        <!-- Actions Card -->
+        <div class="card">
+            <div class="card-header bg-white">
+           <h6 class="mb-0 fw-bold">Actions</h6>
+       </div>
+    <div class="card-body">
+                <div class="d-grid gap-2">
+         <a href="@Url.Action("Edit", new { id = Model.UserStory.Id })" class="btn btn-outline-primary">
+ <i class="bi bi-pencil me-2"></i>Edit Story
+     </a>
+          <form asp-action="Delete" asp-route-id="@Model.UserStory.Id" method="post"
+          onsubmit="return confirm('Are you sure you want to delete this user story?');">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-outline-danger w-100">
+       <i class="bi bi-trash me-2"></i>Delete Story
+     </button>
+   </form>
+     </div>
+   </div>
+        </div>
+    </div>
+</div>

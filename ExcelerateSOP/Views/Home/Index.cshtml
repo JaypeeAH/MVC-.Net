@@ -1,0 +1,324 @@
+@model HomeViewModel
+@{
+    ViewData["Title"] = "Home";
+
+    string TimeGreeting()
+    {
+        var h = DateTime.Now.Hour;
+        return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+    }
+
+    string TaskUrgencyClass(string due) => due switch
+    {
+        "Today"     => "urgent",
+        "This week" => "soon",
+        _           => "later"
+    };
+
+    string RelativeIcon(string category) => category switch
+    {
+        "Policy"   => "bi-shield-check",
+        "Learning" => "bi-mortarboard",
+        "How-To"   => "bi-journal-code",
+        "Folder"   => "bi-folder",
+        "PDF"      => "bi-file-earmark-pdf",
+        "DOCX"     => "bi-file-earmark-word",
+        _          => "bi-file-earmark-text"
+    };
+}
+
+<!-- ???????????????????????????????????????????????????????
+     ROW 1 — GREETING + SEARCH
+??????????????????????????????????????????????????????? -->
+<div class="chip-promo-card mb-4">
+    <div class="row align-items-center g-0">
+        <div class="col-lg-6">
+            <div style="font-size:0.72rem;font-weight:700;letter-spacing:1.2px;color:var(--ch-red-light);text-transform:uppercase;margin-bottom:6px;">
+                Welcome Back
+            </div>
+            <h1 style="font-size:1.65rem;font-weight:800;color:var(--text-primary);margin-bottom:6px;line-height:1.25;">
+                @TimeGreeting(), <span class="text-accent">@Model.UserDisplayName</span>! 
+            </h1>
+            <p style="color:var(--text-secondary);font-size:0.88rem;max-width:440px;margin-bottom:0;">
+                Your central hub for IT knowledge, SOPs, training, and policies —
+                everything your team needs, in one place.
+            </p>
+        </div>
+        <div class="col-lg-6 mt-3 mt-lg-0">
+            <!-- Search bar — submits to Knowledge search -->
+            <form asp-controller="Knowledge" asp-action="Search" method="post" id="homeSearchForm">
+                @Html.AntiForgeryToken()
+                <div class="chip-search-bar">
+                    <i class="bi bi-search search-icon"></i>
+                    <input type="text" name="query" id="globalSearch"
+                           placeholder="Search knowledge base, policies, SOPs…"
+                           autocomplete="off" />
+                    <button type="submit" class="btn-ch-primary"
+                            style="border-radius:var(--radius-xl);padding:7px 18px;">
+                        <i class="bi bi-robot"></i> Ask AI
+                    </button>
+                </div>
+            </form>
+            <!-- Quick suggestion chips -->
+            <div class="chip-suggestion-chips">
+                <span class="chip-suggestion" onclick="submitSearch('CS-JA-10')">CS-JA-10</span>
+                <span class="chip-suggestion" onclick="submitSearch('Submit a P1 ticket')">Submit a P1 ticket</span>
+                <span class="chip-suggestion" onclick="submitSearch('InfoSec policy update')">InfoSec policy update</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ???????????????????????????????????????????????????????
+     ROW 2 — EXPLORE BY TOPIC (4 cards full-width)
+??????????????????????????????????????????????????????? -->
+<div class="chip-section-header mb-3">
+    <span class="chip-section-title">Explore by Topic</span>
+    <a asp-controller="Knowledge" asp-action="Index" class="chip-view-all">Browse All ?</a>
+</div>
+<div class="row g-3 mb-4">
+    @foreach (var topic in Model.TopicCategories)
+    {
+        <div class="col-sm-6 col-xl-3">
+            <a asp-controller="@topic.ControllerName" asp-action="@topic.ActionName"
+               style="text-decoration:none;display:block;">
+                <div class="chip-topic-card h-100">
+                    <i class="bi @topic.Icon topic-icon"></i>
+                    <div class="topic-title">@topic.Name</div>
+                    <div class="topic-desc">@topic.Description</div>
+                    <div class="topic-arrow"><i class="bi bi-arrow-right"></i></div>
+                </div>
+            </a>
+        </div>
+    }
+</div>
+
+<!-- ???????????????????????????????????????????????????????
+     ROW 3 — THREE-COLUMN MAIN CONTENT
+??????????????????????????????????????????????????????? -->
+<div class="row g-3">
+
+    <!-- ?? LEFT COL: Your Workspace ??????????????????????????? -->
+    <div class="col-lg-4">
+
+        <!-- Continue Learning -->
+        <div class="chip-card mb-3">
+            <div class="chip-section-header">
+                <span class="chip-section-title">Continue Learning</span>
+                <a asp-controller="Home" asp-action="Learning" class="chip-view-all">My Courses ?</a>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+                <div class="chip-media-thumb">
+                    <i class="bi bi-mortarboard"></i>
+                </div>
+                <div style="flex:1;min-width:0;">
+                    <div style="font-size:0.83rem;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                        AZ-900: Azure Fundamentals
+                    </div>
+                    <div class="chip-doc-meta">Module 3 of 8 · 42% complete</div>
+                </div>
+            </div>
+            <div class="chip-progress">
+                <div class="chip-progress-bar" style="width:42%;"></div>
+            </div>
+            <div style="font-size:0.72rem;color:var(--text-muted);margin-top:6px;">~35 min remaining</div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="chip-card mb-3">
+            <div class="chip-section-header">
+                <span class="chip-section-title">Recent Activity</span>
+            </div>
+            @if (!Model.RecentActivity.Any())
+            {
+                <p style="font-size:0.8rem;color:var(--text-muted);margin:0;">No recent documents found.</p>
+            }
+            else
+            {
+                @foreach (var doc in Model.RecentActivity)
+                {
+                    <div class="chip-doc-item">
+                        <div class="chip-doc-icon">
+                            <i class="bi @RelativeIcon(doc.Category)"></i>
+                        </div>
+                        <div style="flex:1;min-width:0;">
+                            <div class="chip-doc-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                                <a href="@doc.WebUrl" target="_blank" style="color:var(--text-primary);">@doc.Name</a>
+                            </div>
+                            <div class="chip-doc-meta">
+                                @(doc.ModifiedDate.HasValue ? doc.ModifiedDate.Value.ToString("MMM d") : "")
+                                @(!string.IsNullOrEmpty(doc.Category) ? $"· {doc.Category}" : "")
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+
+        <!-- Bookmarked -->
+        <div class="chip-card">
+            <div class="chip-section-header">
+                <span class="chip-section-title">Bookmarked</span>
+                <span class="chip-view-all">Manage ?</span>
+            </div>
+            @foreach (var item in Model.BookmarkedItems)
+            {
+                <div class="chip-doc-item">
+                    <div class="chip-doc-icon">
+                        <i class="bi @RelativeIcon(item.Category)"></i>
+                    </div>
+                    <div style="flex:1;min-width:0;">
+                        <div class="chip-doc-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                            <a href="@item.WebUrl" style="color:var(--text-primary);">@item.Name</a>
+                        </div>
+                        <div class="chip-doc-meta">
+                            @(item.ModifiedDate.HasValue ? item.ModifiedDate.Value.ToString("MMM d") : "")
+                            @(!string.IsNullOrEmpty(item.Category) ? $"· {item.Category}" : "")
+                        </div>
+                    </div>
+                    <i class="bi bi-bookmark-fill chip-bookmark-icon"></i>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- ?? MIDDLE COL: Recommended ????????????????????????????? -->
+    <div class="col-lg-4">
+        <div class="chip-card h-100">
+            <div class="chip-section-header mb-3">
+                <span class="chip-section-title">Recommended For You</span>
+                <span class="chip-view-all">See All ?</span>
+            </div>
+            @foreach (var item in Model.Recommended)
+            {
+                <div class="chip-media-card">
+                    <div class="chip-media-thumb">
+                        <i class="bi @RelativeIcon(item.Category)"></i>
+                    </div>
+                    <div style="flex:1;min-width:0;">
+                        <span class="chip-badge chip-badge-red" style="margin-bottom:5px;display:inline-block;">
+                            @item.Category
+                        </span>
+                        <div class="chip-doc-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                            <a href="@item.WebUrl" style="color:var(--text-primary);">@item.Name</a>
+                        </div>
+                        <div class="chip-doc-meta" style="margin-top:2px;">
+                            @item.CreatedBy
+                            @if (item.ModifiedDate.HasValue)
+                            {
+                                <span> · @item.ModifiedDate.Value.ToString("MMM d")</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <div class="divider"></div>
+
+            <!-- AI Insight card -->
+            <div style="background:rgba(228,31,53,0.07);border:1px solid rgba(228,31,53,0.18);border-radius:var(--radius-md);padding:14px;">
+                <div style="font-size:0.78rem;font-weight:700;color:var(--ch-red-light);margin-bottom:6px;">
+                    <i class="bi bi-stars me-1"></i> AI Insight
+                </div>
+                <div style="font-size:0.8rem;color:var(--text-secondary);line-height:1.55;">
+                    Based on your recent activity, you may also be interested in the
+                    <a href="#" class="text-accent">Network Infrastructure SOP</a> and
+                    <a href="#" class="text-accent">Cloud Cost Optimization Guide</a>.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ?? RIGHT COL: Promo + Tasks + Expert + Updates ??????? -->
+    <div class="col-lg-4 d-flex flex-column gap-3">
+
+        <!-- What's New promo -->
+        <div class="chip-promo-card">
+            <div style="font-size:0.7rem;font-weight:700;letter-spacing:1px;color:var(--ch-red-light);text-transform:uppercase;margin-bottom:6px;">
+                New This Month
+            </div>
+            <div style="font-size:1rem;font-weight:700;color:var(--text-primary);margin-bottom:6px;">
+                CHIP Central v2.0 is here
+            </div>
+            <div style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:14px;">
+                Smarter search, integrated AI assistant, and a redesigned knowledge hub.
+            </div>
+            <a href="#" class="btn-ch-primary" style="font-size:0.8rem;padding:6px 16px;">
+                <i class="bi bi-arrow-right-circle"></i> What's New
+            </a>
+        </div>
+
+        <!-- My Tasks -->
+        <div class="chip-card">
+            <div class="chip-section-header">
+                <span class="chip-section-title">My Tasks</span>
+                <span class="chip-view-all">View All ?</span>
+            </div>
+            @foreach (var task in Model.MyTasks)
+            {
+                <div class="chip-task-item">
+                    <input type="checkbox" class="chip-task-check" @(task.IsCompleted ? "checked" : "") />
+                    <span class="chip-task-title"
+                          style="@(task.IsCompleted ? "text-decoration:line-through;opacity:0.5;" : "")">
+                        @task.Title
+                    </span>
+                    <span class="chip-task-due @TaskUrgencyClass(task.DueDate)">@task.DueDate</span>
+                </div>
+            }
+        </div>
+
+        <!-- Ask an Expert -->
+        <div class="chip-card"
+             style="background:linear-gradient(135deg,#1e1e1e 0%,#1a0a0d 100%);border-color:rgba(228,31,53,0.2);">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                <div class="chip-media-thumb">
+                    <i class="bi bi-person-lines-fill"></i>
+                </div>
+                <div>
+                    <div style="font-size:0.85rem;font-weight:700;color:var(--text-primary);">Ask an Expert</div>
+                    <div class="chip-doc-meta">Connect with a subject matter expert</div>
+                </div>
+            </div>
+            <div style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:12px;">
+                Not finding what you need? Reach out directly to an SME in your area.
+            </div>
+            <a href="#" class="btn-ch-secondary" style="font-size:0.8rem;padding:6px 14px;">
+                <i class="bi bi-people"></i> Browse Experts
+            </a>
+        </div>
+
+        <!-- Latest Updates -->
+        <div class="chip-card">
+            <div class="chip-section-header">
+                <span class="chip-section-title">Latest Updates</span>
+                <span class="chip-view-all">See All ?</span>
+            </div>
+            @foreach (var update in Model.LatestUpdates)
+            {
+                <div class="chip-update-item">
+                    <div class="chip-update-dot @(update.IsCompleted ? "gray" : "")"></div>
+                    <div style="flex:1;">
+                        <div style="font-size:0.83rem;font-weight:500;color:var(--text-primary);line-height:1.35;">
+                            @update.Title
+                        </div>
+                        <div class="chip-doc-meta mt-1">@update.DueDate</div>
+                    </div>
+                    @if (!update.IsCompleted)
+                    {
+                        <span class="chip-badge chip-badge-red">New</span>
+                    }
+                </div>
+            }
+        </div>
+
+    </div><!-- /right col -->
+</div><!-- /row 3 -->
+
+@section Scripts {
+<script>
+    function submitSearch(query) {
+        document.getElementById('globalSearch').value = query;
+        document.getElementById('homeSearchForm').submit();
+    }
+</script>
+}

@@ -1,0 +1,52 @@
+Id,Name,CapabilityId,Category,Description,Order
+1,Customer Inquiry Management,1,Customer Service,Handle inbound and outbound customer calls,1
+2,Order Management Support,1,Customer Service,Process customer email inquiries,2
+3,Billing & Payment Support,1,Customer Service,Real-time chat support for customers,3
+4,Returns & Refunds Processing,1,Customer Service,Medical record documentation services,4
+5,Customer Data Management Support,1,Customer Service,Coordinate patient care activities,5
+6,Customer Engagement Support,1,Customer Service,Full-cycle recruitment and hiring,6
+7,Medical Writing,2,Clinical Services,Employee onboarding and orientation,1
+8,Clinical Research Support,2,Clinical Services,Manage employee benefits programs,2
+9,Regulatory Affairs Support,2,Clinical Services,Manage inventory and stock levels,3
+10,Data Abstraction,2,Clinical Services,Handle procurement activities,4
+11,Revenue Cycle Management,2,Clinical Services,Technical support for IT issues,5
+12,Procure to Pay (P2P),6,Finance Services,Support business applications,1
+13,Quote to Cash (Q2C),6,Finance Services,Process vendor invoices and payments,2
+14,Record to Report (R2R),6,Finance Services,Manage customer invoicing and collections,3
+15,Finance Operations Services (FOS),6,Finance Services,Develop organizational policies,4
+16,Strategic Sourcing,8,Procurement Services,Monitor regulatory compliance,1
+17,Supplier Relationship Management,8,Procurement Services,Manage vendor relationships,2
+18,Contract Lifecycle Management,8,Procurement Services,Manage procurement contracts,3
+19,Purchase Requisition & Order Management,8,Procurement Services,Purchase Requisition & Order Management,4
+20,Spend Analysis & Reporting,8,Procurement Services,Spend Analysis & Reporting,5
+21,Invoice Processing & Payment Coordination,8,Procurement Services,Invoice Processing & Payment Coordination,6
+22,Procurement Compliance & Risk Management,8,Procurement Services,Procurement Compliance & Risk Management,7
+23,Category Management,8,Procurement Services,Category Management,8
+24,Continuous Process Improvement ,7,Enablement & Governance,Continuous Process Improvement ,1
+25,Workforce Management,7,Enablement & Governance,Workforce Management,2
+26,Knowledge Management,7,Enablement & Governance,Knowledge Management,3
+27,Quality Management,7,Enablement & Governance,Quality Management,4
+28,Risk & Controls,7,Enablement & Governance,Risk & Controls,5
+29,Vendor Management Office,7,Enablement & Governance,Vendor Management Office,6
+30,Performance & Process Intelligence,7,Enablement & Governance,Performance & Process Intelligence,7
+31,Recruitment & Talent Acquisition,3,Human Resource Services,Recruitment & Talent Acquisition,1
+32,Onboarding & Offboarding,3,Human Resource Services,Onboarding & Offboarding,2
+33,Payroll Processing,3,Human Resource Services,Payroll Processing,3
+34,Compensation & Benefits Administration,3,Human Resource Services,Compensation & Benefits Administration,4
+35,Time & Attendance Management,3,Human Resource Services,Time & Attendance Management,5
+36,HR Information Systems (HRIS) Management,3,Human Resource Services,HR Information Systems (HRIS) Management,6
+37,Employee Relations & Case Management,3,Human Resource Services,Employee Relations & Case Management,7
+38,Learning & Development,3,Human Resource Services,Learning & Development,8
+39,Employee Engagement & Experience Programs,3,Human Resource Services,Employee Engagement & Experience Programs,9
+40,HR Service Center,4,Employee Services,HR Service Center,1
+41,Regional Client Services,4,Employee Services,Regional Client Services,2
+42,Client System Management,4,Employee Services,Client System Management,3
+43,HR IT,4,Employee Services,HR IT,4
+44,IT Service Center,4,Employee Services,IT Service Center,5
+45,IT Asset Management,4,Employee Services,IT Asset Management,6
+46,IT Client System Management,5,Information Technology,IT Client System Management,1
+47,Cloud Engineering,5,Information Technology,Cloud Engineering,2
+48,Network & Telecommunication,5,Information Technology,Network & Telecommunication,3
+49,Application Development & Maintenance,5,Information Technology,Application Development & Maintenance,4
+50,Information Security & Risk,5,Information Technology,Information Security & Risk,5
+51,Service Restoration,5,Information Technology,Service Restoration,6

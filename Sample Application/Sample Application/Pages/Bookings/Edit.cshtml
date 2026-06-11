@@ -1,0 +1,90 @@
+@page
+@model Sample_Application.Pages.Bookings.EditModel
+@{
+    ViewData["Title"] = "Edit Booking";
+}
+
+<h1>Edit Booking</h1>
+
+<hr />
+<div class="row">
+    <div class="col-md-8">
+        <form method="post">
+   <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+   <input type="hidden" asp-for="Booking.Id" />
+   <input type="hidden" asp-for="Booking.CreatedAt" />
+   <input type="hidden" asp-for="Booking.Status" />
+            
+  <div class="mb-3">
+    <label asp-for="Booking.MeetingRoomId" class="form-label">Meeting Room</label>
+   <select asp-for="Booking.MeetingRoomId" class="form-select" asp-items="Model.MeetingRooms">
+ <option value="">-- Select a Meeting Room --</option>
+     </select>
+      <span asp-validation-for="Booking.MeetingRoomId" class="text-danger"></span>
+            </div>
+        
+   <div class="mb-3">
+       <label asp-for="Booking.MeetingTitle" class="form-label"></label>
+ <input asp-for="Booking.MeetingTitle" class="form-control" />
+    <span asp-validation-for="Booking.MeetingTitle" class="text-danger"></span>
+   </div>
+    
+       <div class="mb-3">
+       <label asp-for="Booking.Description" class="form-label"></label>
+  <textarea asp-for="Booking.Description" class="form-control" rows="3"></textarea>
+   <span asp-validation-for="Booking.Description" class="text-danger"></span>
+ </div>
+      
+    <div class="mb-3">
+<label asp-for="Booking.BookedBy" class="form-label"></label>
+      <input asp-for="Booking.BookedBy" class="form-control" />
+    <span asp-validation-for="Booking.BookedBy" class="text-danger"></span>
+</div>
+       
+   <div class="mb-3">
+       <label asp-for="Booking.Email" class="form-label"></label>
+  <input asp-for="Booking.Email" class="form-control" type="email" />
+   <span asp-validation-for="Booking.Email" class="text-danger"></span>
+</div>
+  
+   <div class="row">
+   <div class="col-md-6">
+   <div class="mb-3">
+     <label asp-for="Booking.StartTime" class="form-label"></label>
+ <input asp-for="Booking.StartTime" class="form-control" type="datetime-local" />
+         <span asp-validation-for="Booking.StartTime" class="text-danger"></span>
+     </div>
+  </div>
+     <div class="col-md-6">
+    <div class="mb-3">
+<label asp-for="Booking.EndTime" class="form-label"></label>
+   <input asp-for="Booking.EndTime" class="form-control" type="datetime-local" />
+       <span asp-validation-for="Booking.EndTime" class="text-danger"></span>
+     </div>
+       </div>
+     </div>
+      
+     <div class="mb-3">
+        <label asp-for="Booking.AttendeeCount" class="form-label"></label>
+             <input asp-for="Booking.AttendeeCount" class="form-control" type="number" min="1" />
+    <span asp-validation-for="Booking.AttendeeCount" class="text-danger"></span>
+</div>
+        
+  @if (Model.ErrorMessage != null)
+      {
+        <div class="alert alert-danger">
+    @Model.ErrorMessage
+  </div>
+   }
+            
+     <div class="mb-3">
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      <a asp-page="./Index" class="btn btn-secondary">Cancel</a>
+   </div>
+        </form>
+  </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

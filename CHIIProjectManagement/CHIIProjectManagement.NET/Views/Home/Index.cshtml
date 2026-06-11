@@ -1,0 +1,338 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<!-- Hero Banner with Anti-Gravity Particle Animation -->
+<div class="hero-home-banner" style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #EC1D24 0%, #C41E3A 100%); color: white; margin: -32px; padding: 32px; position: relative; overflow: hidden;">
+    <!-- Anti-Gravity Canvas -->
+    <canvas id="homeAntigravityCanvas" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1;"></canvas>
+    
+    <div style="position: relative; z-index: 2; text-align: center; max-width: 800px;">
+     <div style="font-size: 5rem; margin-bottom: 2rem; animation: float 3s ease-in-out infinite;">
+      <svg width="120" height="120" viewBox="0 0 24 24" fill="white">
+    <path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z"/>
+ </svg>
+  </div>
+    <h1 style="font-size: 3.5rem; font-weight: 700; margin-bottom: 1.5rem; line-height: 1.2;">
+    CHIP Project Management
+ </h1>
+   <p style="font-size: 1.5rem; margin-bottom: 3rem; opacity: 0.95;">
+      Comprehensive Scrum-Based Project Management for Modern Teams
+        </p>
+        
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+      <a asp-controller="Dashboard" asp-action="Index" class="btn btn-light btn-lg px-5 py-3" style="font-size: 1.2rem; border-radius: 50px; font-weight: 600; box-shadow: 0 8px 20px rgba(0,0,0,0.2);">
+    <i class="bi bi-grid me-2"></i>Go to Dashboard
+         </a>
+        }
+   else
+    {
+      <div style="display: flex; gap: 1rem; justify-content: center;">
+        <a asp-controller="Account" asp-action="Register" class="btn btn-light btn-lg px-5 py-3" style="font-size: 1.2rem; border-radius: 50px; font-weight: 600; box-shadow: 0 8px 20px rgba(0,0,0,0.2);">
+ <i class="bi bi-rocket-takeoff me-2"></i>Get Started
+  </a>
+        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-lg px-5 py-3" style="font-size: 1.2rem; border-radius: 50px; font-weight: 600; border-width: 2px;">
+   <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+      </a>
+ </div>
+        }
+    </div>
+</div>
+
+<style>
+    @@keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-20px); }
+    }
+    
+ .card:hover {
+        transform: translateY(-8px);
+    }
+</style>
+
+<!-- Features Section -->
+<div style="padding: 80px 32px; background: white;">
+    <div style="max-width: 1200px; margin: 0 auto;">
+        <div style="text-align: center; margin-bottom: 60px;">
+    <h2 style="font-size: 2.5rem; font-weight: 700; margin-bottom: 1rem; color: #242424;">
+ Powerful Features for Your Team
+            </h2>
+ <p style="font-size: 1.2rem; color: #8A8886; max-width: 600px; margin: 0 auto;">
+Everything you need to manage projects effectively with Scrum methodology
+  </p>
+     </div>
+
+     <div class="row g-4">
+        <div class="col-md-4">
+           <div class="card border-0 shadow-sm h-100" style="transition: transform 0.2s;">
+          <div class="card-body text-center p-4">
+          <div style="width: 80px; height: 80px; margin: 0 auto 24px; background: linear-gradient(135deg, #EC1D24 0%, #C41E3A 100%); border-radius: 16px; display: flex; align-items: center; justify-content: center;">
+    <i class="bi bi-folder fs-1 text-white"></i>
+          </div>
+      <h3 class="fw-bold mb-3" style="color: #242424;">Project Management</h3>
+           <p class="text-muted">Create and manage projects with full CRUD operations, MoSCoW prioritization, and custom columns.</p>
+               </div>
+          </div>
+            </div>
+
+<div class="col-md-4">
+             <div class="card border-0 shadow-sm h-100" style="transition: transform 0.2s;">
+   <div class="card-body text-center p-4">
+     <div style="width: 80px; height: 80px; margin: 0 auto 24px; background: linear-gradient(135deg, #EC1D24 0%, #C41E3A 100%); border-radius: 16px; display: flex; align-items: center; justify-content: center;">
+          <i class="bi bi-lightning fs-1 text-white"></i>
+</div>
+   <h3 class="fw-bold mb-3" style="color: #242424;">Scrum Integration</h3>
+    <p class="text-muted">Sprint planning, user story management with story points, and timeline visualization based on Scrum methodology.</p>
+                  </div>
+         </div>
+        </div>
+
+     <div class="col-md-4">
+    <div class="card border-0 shadow-sm h-100" style="transition: transform 0.2s;">
+        <div class="card-body text-center p-4">
+   <div style="width: 80px; height: 80px; margin: 0 auto 24px; background: linear-gradient(135deg, #EC1D24 0%, #C41E3A 100%); border-radius: 16px; display: flex; align-items: center; justify-content: center;">
+     <i class="bi bi-calendar-event fs-1 text-white"></i>
+        </div>
+         <h3 class="fw-bold mb-3" style="color: #242424;">Holiday Management</h3>
+     <p class="text-muted">Automatic exclusion of weekends and holidays from sprint calculations with support for Philippine and US holidays.</p>
+        </div>
+            </div>
+    </div>
+
+     <div class="col-md-4">
+          <div class="card border-0 shadow-sm h-100" style="transition: transform 0.2s;">
+    <div class="card-body text-center p-4">
+      <div style="width: 80px; height: 80px; margin: 0 auto 24px; background: linear-gradient(135deg, #EC1D24 0%, #C41E3A 100%); border-radius: 16px; display: flex; align-items: center; justify-content: center;">
+             <i class="bi bi-people fs-1 text-white"></i>
+            </div>
+            <h3 class="fw-bold mb-3" style="color: #242424;">User Management</h3>
+ <p class="text-muted">Role-based access control with Admin and User roles, comprehensive user management and audit trails.</p>
+        </div>
+  </div>
+       </div>
+
+    <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100" style="transition: transform 0.2s;">
+    <div class="card-body text-center p-4">
+          <div style="width: 80px; height: 80px; margin: 0 auto 24px; background: linear-gradient(135deg, #EC1D24 0%, #C41E3A 100%); border-radius: 16px; display: flex; align-items: center; justify-content: center;">
+       <i class="bi bi-chat-dots fs-1 text-white"></i>
+  </div>
+          <h3 class="fw-bold mb-3" style="color: #242424;">Comments & Updates</h3>
+        <p class="text-muted">Add comments and updates to projects and user stories with full history tracking and user attribution.</p>
+   </div>
+       </div>
+  </div>
+
+          <div class="col-md-4">
+     <div class="card border-0 shadow-sm h-100" style="transition: transform 0.2s;">
+    <div class="card-body text-center p-4">
+          <div style="width: 80px; height: 80px; margin: 0 auto 24px; background: linear-gradient(135deg, #EC1D24 0%, #C41E3A 100%); border-radius: 16px; display: flex; align-items: center; justify-content: center;">
+         <i class="bi bi-bar-chart fs-1 text-white"></i>
+      </div>
+             <h3 class="fw-bold mb-3" style="color: #242424;">Dashboard & Reports</h3>
+              <p class="text-muted">Visual dashboards with project status, sprint overview, team capacity, and upcoming holidays affecting schedules.</p>
+    </div>
+  </div>
+     </div>
+        </div>
+    </div>
+</div>
+
+@if (User.Identity?.IsAuthenticated != true)
+{
+  <!-- CTA Section -->
+  <div style="padding: 80px 32px; background: linear-gradient(135deg, #EC1D24 0%, #C41E3A 100%); color: white;">
+        <div style="max-width: 800px; margin: 0 auto; text-align: center;">
+            <h2 style="font-size: 2.5rem; font-weight: 700; margin-bottom: 1.5rem;">
+    Ready to Transform Your Project Management?
+   </h2>
+    <p style="font-size: 1.3rem; margin-bottom: 3rem; opacity: 0.95;">
+  Join CHIP Project Management today and experience streamlined collaboration.
+ </p>
+         <a asp-controller="Account" asp-action="Register" class="btn btn-light btn-lg px-5 py-3" style="font-size: 1.2rem; border-radius: 50px; font-weight: 600; box-shadow: 0 8px 20px rgba(0,0,0,0.3);">
+      <i class="bi bi-rocket-takeoff me-2"></i>Create Your Account
+            </a>
+      </div>
+ </div>
+}
+
+@section Scripts {
+    <!-- ==================== ANTI-GRAVITY EFFECT ==================== -->
+    <script>
+        (function() {
+            const canvas = document.getElementById('homeAntigravityCanvas');
+            if (!canvas) return;
+      
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            let mouse = { x: null, y: null, radius: 200 };
+     let animationFrameId;
+
+            // Resize canvas
+        function resizeCanvas() {
+ canvas.width = canvas.offsetWidth;
+         canvas.height = canvas.offsetHeight;
+      }
+            resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+     // Mouse tracking
+            canvas.parentElement.addEventListener('mousemove', function(e) {
+      const rect = canvas.getBoundingClientRect();
+    mouse.x = e.clientX - rect.left;
+      mouse.y = e.clientY - rect.top;
+      });
+        
+   canvas.parentElement.addEventListener('mouseleave', function() {
+          mouse.x = null;
+              mouse.y = null;
+        });
+      
+            // Particle class with enhanced anti-gravity physics
+ class Particle {
+  constructor() {
+          this.x = Math.random() * canvas.width;
+      this.y = Math.random() * canvas.height;
+ this.size = Math.random() * 4 + 2;
+                this.baseSize = this.size;
+        this.speedX = (Math.random() - 0.5) * 0.8;
+ this.speedY = (Math.random() - 0.5) * 0.8;
+          this.color = `rgba(255, 255, 255, ${Math.random() * 0.6 + 0.4})`;
+     
+  // Physics properties
+    this.vx = this.speedX;
+          this.vy = this.speedY;
+      this.mass = this.size * 2;
+                    this.friction = 0.96;
+           }
+   
+          update() {
+                    // Anti-gravity repulsion from mouse
+        if (mouse.x != null && mouse.y != null) {
+               let dx = this.x - mouse.x;
+   let dy = this.y - mouse.y;
+             let distance = Math.sqrt(dx * dx + dy * dy);
+          
+ if (distance < mouse.radius) {
+         // Calculate repulsion force (stronger than project details)
+    let force = (mouse.radius - distance) / mouse.radius;
+     let forceDirectionX = dx / distance;
+   let forceDirectionY = dy / distance;
+              
+        // Apply force with stronger acceleration
+          let acceleration = force * 3;
+   this.vx += forceDirectionX * acceleration;
+           this.vy += forceDirectionY * acceleration;
+      
+       // Visual feedback - particles grow more when pushed
+        this.size = this.baseSize * (1 + force * 0.8);
+       } else {
+               this.size = this.baseSize;
+      }
+                }
+       
+     // Apply friction
+      this.vx *= this.friction;
+             this.vy *= this.friction;
+       
+         // Gentle drift back to original movement
+ this.vx += (this.speedX - this.vx) * 0.008;
+       this.vy += (this.speedY - this.vy) * 0.008;
+      
+              // Update position
+            this.x += this.vx;
+   this.y += this.vy;
+         
+     // Bounce off edges with damping
+        if (this.x + this.size > canvas.width || this.x - this.size < 0) {
+this.vx *= -0.7;
+    this.x = Math.max(this.size, Math.min(canvas.width - this.size, this.x));
+       }
+   
+           if (this.y + this.size > canvas.height || this.y - this.size < 0) {
+               this.vy *= -0.7;
+         this.y = Math.max(this.size, Math.min(canvas.height - this.size, this.y));
+ }
+       }
+                
+                draw() {
+         ctx.fillStyle = this.color;
+    ctx.beginPath();
+ ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+       
+           // Stronger glow effect
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = this.color;
+    }
+      }
+       
+       // Initialize particles (more particles for home page)
+            function initParticles() {
+                particles = [];
+    const numberOfParticles = Math.floor((canvas.width * canvas.height) / 12000);
+    for (let i = 0; i < numberOfParticles; i++) {
+          particles.push(new Particle());
+            }
+}
+  
+            // Animation loop
+      function animate() {
+             ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+     // Draw connecting lines between nearby particles
+ for (let i = 0; i < particles.length; i++) {
+          for (let j = i + 1; j < particles.length; j++) {
+  let dx = particles[i].x - particles[j].x;
+    let dy = particles[i].y - particles[j].y;
+     let distance = Math.sqrt(dx * dx + dy * dy);
+ 
+         if (distance < 120) {
+   ctx.strokeStyle = `rgba(255, 255, 255, ${0.25 * (1 - distance / 120)})`;
+         ctx.lineWidth = 1;
+        ctx.beginPath();
+      ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.stroke();
+          }
+             }
+    }
+   
+     // Update and draw particles
+      particles.forEach(particle => {
+     particle.update();
+particle.draw();
+            });
+       
+          // Draw mouse interaction circle (larger for home page)
+    if (mouse.x != null && mouse.y != null) {
+      ctx.beginPath();
+    ctx.arc(mouse.x, mouse.y, mouse.radius, 0, Math.PI * 2);
+       ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+         ctx.lineWidth = 2;
+     ctx.stroke();
+       }
+     
+    animationFrameId = requestAnimationFrame(animate);
+         }
+   
+            // Start animation
+      initParticles();
+ animate();
+         
+  // Reinitialize on window resize
+  window.addEventListener('resize', function() {
+            resizeCanvas();
+          initParticles();
+   });
+            
+   // Cleanup
+        window.addEventListener('beforeunload', function() {
+        if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+    }
+            });
+        })();
+    </script>
+}

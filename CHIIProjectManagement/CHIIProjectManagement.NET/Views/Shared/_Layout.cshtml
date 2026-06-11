@@ -1,0 +1,819 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CHIP Project Management</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    
+    <!-- Fluent UI Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+    :root {
+      /* Cardinal Health Brand Colors */
+            --cardinal-red: #EC1D24;
+            --cardinal-red-light: #EF5350;
+         --cardinal-red-dark: #C41E3A;
+    --black: #3C3C3C;
+      --white: #FFFFFF;
+            --warm-gray-7: #736F6E;
+            --warm-gray-1: #E8E6E5;
+      
+            /* Extended Palette */
+            --canary: #FFCC33;
+       --duckbill: #FF9966;
+    --flamingo: #E84D8A;
+       --grasshopper: #66CC99;
+            --robin-egg-blue: #42A5B3;
+  --sky-blue: #99CCDD;
+       --blue-jay: #0078AE;
+   --papillon: #9966CC;
+            --dragonwing: #7755AA;
+       
+     /* Application Colors */
+          --primary-color: var(--cardinal-red);
+  --secondary-color: var(--cardinal-red-dark);
+            --sidebar-bg: #FAFAFA;
+        --sidebar-width: 260px;
+    --background-color: #F5F5F5;
+    --card-bg: var(--white);
+            --text-color: var(--black);
+  --border-color: var(--warm-gray-1);
+ --hover-bg: #F3F2F1;
+   --accent-color: var(--cardinal-red);
+        }
+
+        * {
+       margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+     }
+
+   body {
+       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--background-color);
+        color: var(--text-color);
+display: flex;
+        min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+    .sidebar {
+            width: var(--sidebar-width);
+      background-color: var(--sidebar-bg);
+ border-right: 1px solid var(--border-color);
+      position: fixed;
+            height: 100vh;
+      left: 0;
+    top: 0;
+            overflow-y: auto;
+      z-index: 1000;
+     transition: transform 0.3s ease;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+      border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-logo {
+         display: flex;
+     align-items: center;
+         gap: 12px;
+            font-size: 1.2rem;
+       font-weight: 600;
+            color: var(--cardinal-red);
+            text-decoration: none;
+      }
+
+        .sidebar-logo i {
+            font-size: 1.5rem;
+        }
+
+        .sidebar-section {
+       padding: 20px 0;
+      }
+
+ .sidebar-section-title {
+        padding: 0 20px 10px;
+            font-size: 0.75rem;
+  font-weight: 600;
+            text-transform: uppercase;
+        color: var(--warm-gray-7);
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-menu {
+      list-style: none;
+         padding: 0;
+        margin: 0;
+     }
+
+        .sidebar-menu-item {
+       margin: 2px 12px;
+}
+
+        .sidebar-menu-link {
+      display: flex;
+       align-items: center;
+          gap: 12px;
+            padding: 10px 16px;
+      color: var(--text-color);
+            text-decoration: none;
+         border-radius: 6px;
+       transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .sidebar-menu-link:hover {
+            background-color: var(--hover-bg);
+            color: var(--cardinal-red);
+        }
+
+  .sidebar-menu-link.active {
+ background-color: var(--cardinal-red);
+     color: white;
+        }
+
+     .sidebar-menu-link i {
+          font-size: 1.1rem;
+       width: 20px;
+        }
+
+  .sidebar-create-btn {
+     margin: 20px;
+    padding: 12px 20px;
+     background: linear-gradient(135deg, var(--cardinal-red) 0%, var(--cardinal-red-dark) 100%);
+            color: white;
+  border: none;
+          border-radius: 8px;
+font-weight: 600;
+      cursor: pointer;
+    transition: transform 0.2s;
+     width: calc(100% - 40px);
+            display: flex;
+            align-items: center;
+      justify-content: center;
+   gap: 8px;
+        }
+
+        .sidebar-create-btn:hover {
+            transform: translateY(-2px);
+       box-shadow: 0 4px 12px rgba(236, 29, 36, 0.3);
+        }
+
+     .sidebar-user {
+            position: absolute;
+          bottom: 0;
+   left: 0;
+  right: 0;
+  padding: 16px 20px;
+            border-top: 1px solid var(--border-color);
+            background-color: var(--sidebar-bg);
+    }
+
+     .sidebar-user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+      cursor: pointer;
+            padding: 8px;
+  border-radius: 6px;
+            transition: background-color 0.2s;
+     }
+
+        .sidebar-user-info:hover {
+            background-color: var(--hover-bg);
+    }
+
+     .sidebar-user-avatar {
+        width: 36px;
+            height: 36px;
+   border-radius: 50%;
+     background: linear-gradient(135deg, var(--cardinal-red) 0%, var(--cardinal-red-dark) 100%);
+ display: flex;
+            align-items: center;
+         justify-content: center;
+          color: white;
+          font-weight: 600;
+    font-size: 0.9rem;
+      }
+
+.sidebar-user-details {
+        flex: 1;
+        }
+
+        .sidebar-user-name {
+     font-weight: 600;
+            font-size: 0.9rem;
+     }
+
+  .sidebar-user-role {
+     font-size: 0.75rem;
+  color: var(--warm-gray-7);
+     }
+
+   /* Main Content */
+        .main-content {
+         margin-left: var(--sidebar-width);
+      flex: 1;
+            min-height: 100vh;
+            display: flex;
+       flex-direction: column;
+        }
+
+        .top-bar {
+background-color: white;
+       border-bottom: 1px solid var(--border-color);
+            padding: 16px 32px;
+  display: flex;
+            align-items: center;
+  justify-content: space-between;
+       position: sticky;
+            top: 0;
+  z-index: 100;
+      }
+
+        .top-bar-left {
+      display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+    .top-bar-search {
+       display: flex;
+            align-items: center;
+    gap: 8px;
+            background-color: var(--background-color);
+    padding: 8px 16px;
+            border-radius: 6px;
+     min-width: 300px;
+        }
+
+ .top-bar-search input {
+            border: none;
+            background: transparent;
+            outline: none;
+            flex: 1;
+      }
+
+  .top-bar-right {
+      display: flex;
+ align-items: center;
+       gap: 12px;
+      }
+
+        .top-bar-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+transition: background-color 0.2s;
+        }
+
+        .top-bar-icon:hover {
+      background-color: var(--hover-bg);
+        }
+
+        .dropdown-menu {
+  border-radius: 8px;
+  padding: 0;
+  margin: 0;
+  width: 220px;
+  top: 100%;
+  right: 0;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+}
+
+.dropdown-item {
+  padding: 12px 16px;
+  font-size: 0.9rem;
+  color: var(--text-color);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dropdown-item:hover {
+  background-color: var(--hover-bg);
+}
+
+.content-area {
+            padding: 32px;
+     flex: 1;
+    }
+
+        /* Animated Hero Banner */
+        .hero-banner {
+            background: linear-gradient(135deg, var(--cardinal-red) 0%, var(--cardinal-red-dark) 100%);
+            border-radius: 12px;
+        padding: 40px;
+            color: white;
+            margin-bottom: 32px;
+        position: relative;
+  overflow: hidden;
+   min-height: 200px;
+   }
+
+        /* Animated Background Shapes */
+    .hero-banner::before,
+        .hero-banner::after {
+            content: '';
+     position: absolute;
+   border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+     }
+
+     .hero-banner::before {
+      top: -20%;
+        right: -10%;
+            width: 400px;
+            height: 400px;
+          background: rgba(255, 255, 255, 0.1);
+        animation-delay: 0s;
+    }
+
+        .hero-banner::after {
+            bottom: -30%;
+      left: -5%;
+width: 300px;
+            height: 300px;
+      background: rgba(255, 255, 255, 0.05);
+            animation-delay: 3s;
+   }
+
+        /* Additional animated circles */
+    .hero-shapes {
+      position: absolute;
+   inset: 0;
+    pointer-events: none;
+  }
+
+        .hero-shape {
+    position: absolute;
+ border-radius: 50%;
+   background: rgba(255, 255, 255, 0.1);
+        animation: float 8s ease-in-out infinite;
+    }
+
+        .hero-shape:nth-child(1) {
+       width: 150px;
+  height: 150px;
+     top: 20%;
+      left: 10%;
+        animation-delay: 1s;
+        }
+
+        .hero-shape:nth-child(2) {
+            width: 100px;
+            height: 100px;
+            top: 60%;
+        right: 20%;
+            animation-delay: 2s;
+        }
+
+        .hero-shape:nth-child(3) {
+      width: 80px;
+            height: 80px;
+    bottom: 20%;
+       right: 10%;
+            animation-delay: 4s;
+        }
+
+        @@keyframes float {
+ 0%, 100% {
+                transform: translateY(0) translateX(0) scale(1);
+          }
+25% {
+  transform: translateY(-20px) translateX(10px) scale(1.05);
+      }
+   50% {
+                transform: translateY(-10px) translateX(-10px) scale(0.95);
+       }
+            75% {
+      transform: translateY(-30px) translateX(5px) scale(1.1);
+    }
+        }
+
+        .hero-content {
+ position: relative;
+            z-index: 1;
+        }
+
+        .hero-icon {
+    font-size: 3rem;
+            margin-bottom: 16px;
+        animation: bounce 2s ease-in-out infinite;
+    }
+
+        @@keyframes bounce {
+   0%, 100% {
+                transform: translateY(0);
+   }
+      50% {
+           transform: translateY(-10px);
+     }
+        }
+
+        .hero-title {
+            font-size: 2rem;
+ font-weight: 700;
+          margin-bottom: 8px;
+        }
+
+        .hero-subtitle {
+          font-size: 1.1rem;
+    opacity: 0.9;
+        }
+
+        /* View Toggle */
+ .view-toggle {
+      display: flex;
+            gap: 8px;
+   background-color: var(--background-color);
+    padding: 4px;
+            border-radius: 8px;
+      }
+
+  .view-toggle-btn {
+            padding: 8px 16px;
+      border: none;
+          background: transparent;
+ border-radius: 6px;
+        cursor: pointer;
+            transition: all 0.2s;
+    display: flex;
+  align-items: center;
+   gap: 6px;
+  }
+
+        .view-toggle-btn.active {
+     background-color: white;
+         box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+        /* Cards */
+    .card {
+     background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+       border-radius: 12px;
+   box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+   transition: all 0.2s;
+        }
+
+        .card:hover {
+     box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+   transform: translateY(-2px);
+   }
+
+    /* Grid View */
+        .grid-view {
+ display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+ gap: 20px;
+        }
+
+        /* List View */
+        .list-view {
+            display: flex;
+            flex-direction: column;
+ gap: 12px;
+        }
+
+      .list-item {
+            background-color: white;
+       border: 1px solid var(--border-color);
+            border-radius: 8px;
+   padding: 16px 20px;
+            display: flex;
+      align-items: center;
+            gap: 16px;
+   transition: all 0.2s;
+        }
+
+        .list-item:hover {
+         box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+ border-color: var(--cardinal-red);
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--cardinal-red) 0%, var(--cardinal-red-dark) 100%);
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+    font-weight: 600;
+         transition: all 0.2s;
+        }
+
+        .btn-primary:hover {
+   transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(236, 29, 36, 0.3);
+        }
+
+      /* Mobile Responsive */
+        @@media (max-width: 768px) {
+         .sidebar {
+    transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+       transform: translateX(0);
+}
+
+     .main-content {
+       margin-left: 0;
+            }
+
+     .mobile-menu-toggle {
+                display: block;
+       }
+        }
+
+    /* Alert Styles */
+  .alert {
+     border-radius: 8px;
+    border: none;
+         padding: 12px 16px;
+        }
+
+ .alert-success {
+            background-color: #DFF6DD;
+            color: #107C10;
+        }
+
+   .alert-danger {
+        background-color: #FDE7E9;
+          color: #C50F1F;
+        }
+
+    .alert-info {
+background-color: #F0F6FF;
+            color: #0078D4;
+        }
+
+        /* Form Controls */
+        .form-control, .form-select {
+   border-radius: 6px;
+  border: 1px solid var(--border-color);
+        padding: 10px 14px;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus, .form-select:focus {
+        border-color: var(--cardinal-red);
+            box-shadow: 0 0 0 3px rgba(236, 29, 36, 0.1);
+        }
+
+  .form-label {
+    font-weight: 600;
+          margin-bottom: 8px;
+ color: var(--text-color);
+   }
+
+        /* Badge Styles */
+        .badge {
+            border-radius: 6px;
+        padding: 4px 12px;
+        font-weight: 600;
+            font-size: 0.75rem;
+        }
+
+.bg-success {
+       background-color: var(--grasshopper) !important;
+        }
+
+        .bg-warning {
+            background-color: var(--canary) !important;
+color: var(--black) !important;
+        }
+
+    .bg-danger {
+       background-color: var(--cardinal-red) !important;
+        }
+
+        .bg-primary {
+         background-color: var(--blue-jay) !important;
+        }
+
+        .bg-secondary {
+            background-color: var(--warm-gray-7) !important;
+        }
+    </style>
+</head>
+<body>
+ @if (User.Identity?.IsAuthenticated == true)
+    {
+        var user = await UserManager.GetUserAsync(User);
+        var initials = user != null ? $"{user.FirstName.Substring(0, 1)}{user.LastName.Substring(0, 1)}" : "U";
+        
+        <!-- Sidebar -->
+   <aside class="sidebar">
+            <div class="sidebar-header">
+<a href="@Url.Action("Index", "Dashboard")" class="sidebar-logo">
+            <i class="bi bi-grid-3x3-gap-fill"></i>
+     <span>CHIP PMS</span>
+      </a>
+     </div>
+
+            <button class="sidebar-create-btn" onclick="window.location.href='@Url.Action("Create", "Projects")'">
+            <i class="bi bi-plus-lg"></i>
+         Create new
+            </button>
+
+         <div class="sidebar-section">
+<div class="sidebar-section-title">Navigation</div>
+          <ul class="sidebar-menu">
+    <li class="sidebar-menu-item">
+         <a href="@Url.Action("Index", "Dashboard")" class="sidebar-menu-link">
+     <i class="bi bi-house-door"></i>
+ <span>Dashboard</span>
+       </a>
+  </li>
+      <li class="sidebar-menu-item">
+     <a href="@Url.Action("Index", "Projects")" class="sidebar-menu-link">
+   <i class="bi bi-folder"></i>
+     <span>Projects</span>
+ </a>
+     </li>
+   <li class="sidebar-menu-item">
+     <a href="@Url.Action("Index", "Sprints")" class="sidebar-menu-link">
+          <i class="bi bi-lightning-charge"></i>
+         <span>Sprints</span>
+ </a>
+     </li>
+ <li class="sidebar-menu-item">
+         <a href="@Url.Action("Index", "Holidays")" class="sidebar-menu-link">
+<i class="bi bi-calendar-event"></i>
+  <span>Holidays</span>
+   </a>
+     </li>
+    @if (user?.Role == "Admin")
+    {
+ <li class="sidebar-menu-item">
+    <a href="@Url.Action("Index", "UserManagement")" class="sidebar-menu-link">
+ <i class="bi bi-people"></i>
+    <span>User Management</span>
+   </a>
+  </li>
+     <li class="sidebar-menu-item">
+  <a href="@Url.Action("Index", "CustomColumns")" class="sidebar-menu-link">
+ <i class="bi bi-columns-gap"></i>
+     <span>Custom Columns</span>
+</a>
+  </li>
+      }
+   </ul>
+  </div>
+
+   <div class="sidebar-section">
+   <div class="sidebar-section-title">Recent</div>
+    <ul class="sidebar-menu">
+           <li class="sidebar-menu-item">
+                  <a href="#" class="sidebar-menu-link">
+      <i class="bi bi-clock-history"></i>
+              <span>Recent Items</span>
+              </a>
+   </li>
+ </ul>
+  </div>
+
+ <div class="sidebar-user">
+           <div class="sidebar-user-info" onclick="toggleUserMenu()">
+     <div class="sidebar-user-avatar">@initials</div>
+          <div class="sidebar-user-details">
+            <div class="sidebar-user-name">@user?.FullName</div>
+      <div class="sidebar-user-role">@user?.Role</div>
+         </div>
+         <i class="bi bi-three-dots"></i>
+  </div>
+      <div id="userMenu" style="display: none; margin-top: 8px;">
+       <a href="@Url.Action("Profile", "Account")" class="sidebar-menu-link" style="font-size: 0.85rem;">
+        <i class="bi bi-person"></i>
+                 <span>Profile</span>
+    </a>
+              <a href="@Url.Action("ChangePassword", "Account")" class="sidebar-menu-link" style="font-size: 0.85rem;">
+      <i class="bi bi-key"></i>
+       <span>Change Password</span>
+             </a>
+         <form asp-controller="Account" asp-action="Logout" method="post" style="margin: 0;">
+   <button type="submit" class="sidebar-menu-link" style="width: 100%; text-align: left; background: none; border: none; font-size: 0.85rem;">
+         <i class="bi bi-box-arrow-right"></i>
+      <span>Logout</span>
+             </button>
+       </form>
+                </div>
+        </div>
+    </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+        <div class="top-bar">
+    <div class="top-bar-left">
+        <div class="top-bar-search">
+          <i class="bi bi-search"></i>
+  <input type="text" placeholder="Search..." />
+        </div>
+      </div>
+         <div class="top-bar-right">
+            <div class="top-bar-icon">
+     <i class="bi bi-star"></i>
+     </div>
+  <div class="top-bar-icon">
+          <i class="bi bi-bell"></i>
+          </div>
+         <div class="dropdown">
+           <button class="top-bar-icon dropdown-toggle" type="button" id="userMenuDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="border: none; background: transparent;">
+    <i class="bi bi-person-circle" style="font-size: 1.5rem;"></i>
+             </button>
+   <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenuDropdown">
+                <li><h6 class="dropdown-header">@user?.FullName</h6></li>
+  <li><span class="dropdown-item-text small text-muted">@user?.Email</span></li>
+              <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item" asp-controller="Account" asp-action="Profile"><i class="bi bi-person me-2"></i>Profile</a></li>
+        <li><a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword"><i class="bi bi-key me-2"></i>Change Password</a></li>
+   <li><hr class="dropdown-divider"></li>
+             <li>
+       <form asp-controller="Account" asp-action="Logout" method="post">
+             <button type="submit" class="dropdown-item text-danger">
+         <i class="bi bi-box-arrow-right me-2"></i>Sign Out
+     </button>
+ </form>
+      </li>
+   </ul>
+            </div>
+            </div>
+        </div>
+      <main class="content-area">
+  @if (TempData["SuccessMessage"] != null)
+                {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+  <i class="bi bi-check-circle me-2"></i>
+       @TempData["SuccessMessage"]
+       <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+             </div>
+       }
+         @if (TempData["ErrorMessage"] != null)
+          {
+   <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-circle me-2"></i>
+              @TempData["ErrorMessage"]
+  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+ </div>
+            }
+        @RenderBody()
+            </main>
+   </div>
+    }
+    else
+    {
+        <div class="main-content" style="margin-left: 0;">
+        <main class="content-area">
+       @RenderBody()
+        </main>
+        </div>
+    }
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+  <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    
+    <script>
+        function toggleUserMenu() {
+            const menu = document.getElementById('userMenu');
+   menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+        }
+
+    // Close user menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const userInfo = document.querySelector('.sidebar-user-info');
+   const userMenu = document.getElementById('userMenu');
+  if (userMenu && !userInfo.contains(event.target) && !userMenu.contains(event.target)) {
+       userMenu.style.display = 'none';
+            }
+        });
+
+        // Highlight active menu item
+        document.addEventListener('DOMContentLoaded', function() {
+        const currentPath = window.location.pathname;
+   const menuLinks = document.querySelectorAll('.sidebar-menu-link');
+          
+          menuLinks.forEach(link => {
+   if (link.getAttribute('href') === currentPath) {
+      link.classList.add('active');
+      }
+      });
+        });
+    </script>
+    
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

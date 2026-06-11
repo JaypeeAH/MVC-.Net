@@ -1,0 +1,151 @@
+/* Sidebar Navigation - Vercel Inspired */
+
+.sidebar {
+    width: 280px;
+    background: linear-gradient(180deg, #f0f8f8 0%, #e8f5f5 100%);
+    border-right: 1px solid var(--border-color);
+    padding: 2rem 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 10;
+}
+
+.sidebar-header {
+    padding: 0 1.5rem 2rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    margin-bottom: 1rem;
+}
+
+.sidebar-logo {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--cardinal-red);
+    margin-bottom: 0.25rem;
+}
+
+.sidebar-subtitle {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.sidebar-menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.menu-section-title {
+    padding: 1rem 1.5rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+}
+
+.menu-item {
+    margin: 0.25rem 0.75rem;
+}
+
+.menu-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--text-primary);
+    transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+}
+
+.menu-link::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 4px;
+    background-color: var(--cardinal-red);
+    border-radius: 0 4px 4px 0;
+    transform: scaleY(0);
+    transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.menu-item.active .menu-link {
+    background-color: rgba(234, 32, 53, 0.05);
+    color: var(--cardinal-red);
+    font-weight: 500;
+}
+
+.menu-item.active .menu-link::before {
+    transform: scaleY(1);
+}
+
+.menu-link:hover {
+    background-color: rgba(234, 32, 53, 0.08);
+    color: var(--cardinal-red);
+    transform: translateX(4px);
+}
+
+.menu-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
+    color: var(--text-secondary);
+}
+
+.menu-icon i {
+    font-size: 1.125rem;
+}
+
+.menu-item.active .menu-icon {
+    color: var(--cardinal-red);
+}
+
+.menu-link:hover .menu-icon {
+    transform: scale(1.1) rotate(5deg);
+    color: var(--cardinal-red);
+}
+
+.menu-item.active .menu-icon {
+    animation: bounce-icon 500ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes bounce-icon {
+    0%, 100% {
+        transform: scale(1) rotate(0deg);
+    }
+    50% {
+        transform: scale(1.2) rotate(10deg);
+    }
+}
+
+.menu-text {
+    flex: 1;
+    font-size: 0.9375rem;
+}
+
+/* Scrollbar Styling */
+.sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+    background: rgba(148, 138, 133, 0.3);
+    border-radius: 3px;
+}
+
+.sidebar::-webkit-scrollbar-thumb:hover {
+    background: rgba(148, 138, 133, 0.5);
+}

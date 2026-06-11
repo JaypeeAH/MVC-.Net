@@ -1,0 +1,24 @@
+<Window x:Class="CompassWpf.Views.ErrorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Error" Height="400" Width="600"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
+        Background="White">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+            <TextBlock x:Name="ErrorMessage" 
+                       TextWrapping="Wrap" 
+                       FontSize="12"
+                       FontFamily="Consolas"/>
+        </ScrollViewer>
+
+        <Button Grid.Row="1" Content="OK" Width="100" Height="35" 
+                HorizontalAlignment="Center" Margin="0,20,0,0"
+                Click="OK_Click" IsDefault="True"/>
+    </Grid>
+</Window>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Compass Task Tracker</title>
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    
+    <link rel="stylesheet" href="~/css/colors.css" />
+    <link rel="stylesheet" href="~/css/globals.css" />
+    <link rel="stylesheet" href="~/css/animations.css" />
+    <link rel="stylesheet" href="~/css/sidebar.css" />
+    
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <!-- Animated Background Effects -->
+    <div class="animated-gradient-bg" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;"></div>
+    
+    <div class="light-beams">
+        <div class="light-beam"></div>
+        <div class="light-beam"></div>
+    </div>
+    
+    <div class="particle-container" id="particleContainer"></div>
+    
+    <div class="abstract-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h2 class="sidebar-logo">Compass</h2>
+                <p class="sidebar-subtitle">Task Tracker</p>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li class="menu-item active">
+                    <a href="/" class="menu-link">
+                        <span class="menu-icon"><i class="fas fa-home"></i></span>
+                        <span class="menu-text">Home</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="/Dashboard" class="menu-link">
+                        <span class="menu-icon"><i class="fas fa-chart-line"></i></span>
+                        <span class="menu-text">Dashboard</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="/Calendar" class="menu-link">
+                        <span class="menu-icon"><i class="fas fa-calendar-alt"></i></span>
+                        <span class="menu-text">Outlook Calendar</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="/Summary" class="menu-link">
+                        <span class="menu-icon"><i class="fas fa-file-alt"></i></span>
+                        <span class="menu-text">Daily Summary</span>
+                    </a>
+                </li>
+                <li class="menu-section-title">Administration</li>
+                <li class="menu-item">
+                    <a href="/Admin/Tasks" class="menu-link">
+                        <span class="menu-icon"><i class="fas fa-tasks"></i></span>
+                        <span class="menu-text">Manage Tasks</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="/Admin/Users" class="menu-link">
+                        <span class="menu-icon"><i class="fas fa-users"></i></span>
+                        <span class="menu-text">Manage Users</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/js/particles.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

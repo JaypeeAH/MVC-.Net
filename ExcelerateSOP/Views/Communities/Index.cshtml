@@ -1,0 +1,124 @@
+@model List<CommunityGroup>
+@{
+    ViewData["Title"] = "Communities";
+}
+
+<!-- ?? Page header ????????????????????????????????????? -->
+<div class="chip-page-header">
+    <div>
+        <h1 class="chip-page-title"><i class="bi bi-people me-2 text-accent"></i>Communities</h1>
+        <p class="chip-page-subtitle">Connect, collaborate, and share knowledge with your IT peers.</p>
+    </div>
+    <span class="chip-badge chip-badge-gray">
+        <i class="bi bi-people me-1"></i>@Model.Count communities
+    </span>
+</div>
+
+<!-- ?? Community cards grid ???????????????????????????? -->
+<div class="row g-3">
+    @foreach (var group in Model)
+    {
+        <div class="col-sm-6 col-xl-4">
+            <div class="chip-card chip-community-card h-100">
+
+                <!-- Icon + category -->
+                <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;">
+                    <div class="chip-doc-icon"
+                         style="width:46px;height:46px;border-radius:var(--radius-md);flex-shrink:0;font-size:1.3rem;">
+                        <i class="bi @group.IconClass"></i>
+                    </div>
+                    <span class="chip-badge chip-badge-gray">@group.Category</span>
+                </div>
+
+                <!-- Name + description -->
+                <div style="font-size:0.95rem;font-weight:700;color:var(--text-primary);margin-bottom:6px;">
+                    @group.Name
+                </div>
+                <div style="font-size:0.8rem;color:var(--text-secondary);line-height:1.5;flex:1;">
+                    @group.Description
+                </div>
+
+                <!-- Member count + actions -->
+                <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--surface-border);
+                            display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                    <div class="chip-doc-meta" style="display:flex;align-items:center;gap:5px;">
+                        <i class="bi bi-people" style="color:var(--ch-red-base);"></i>
+                        @group.MemberCount member@(group.MemberCount != 1 ? "s" : "")
+                    </div>
+                    <div style="display:flex;gap:8px;">
+                        <a href="#" class="btn-ch-ghost" style="font-size:0.78rem;padding:5px 10px;">
+                            <i class="bi bi-eye"></i> View
+                        </a>
+                        <button type="button"
+                                class="btn-ch-primary"
+                                style="font-size:0.78rem;padding:5px 12px;"
+                                onclick="showAskModal('@Html.Raw(group.Name.Replace("'", "\\'"))')">
+                            <i class="bi bi-chat-dots"></i> Ask a Question
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- ?? Ask a Question modal (placeholder) ?????????????? -->
+<div class="modal fade" id="askModal" tabindex="-1" aria-labelledby="askModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content"
+             style="background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--radius-lg);">
+            <div class="modal-header"
+                 style="background:var(--ch-red-base);border-radius:var(--radius-lg) var(--radius-lg) 0 0;border:none;">
+                <h5 class="modal-title" id="askModalLabel" style="color:#fff;font-size:0.95rem;font-weight:700;">
+                    <i class="bi bi-chat-dots me-2"></i>Ask a Question
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="padding:20px;">
+                <p style="font-size:0.83rem;color:var(--text-secondary);margin-bottom:16px;">
+                    Posting to: <strong id="askCommunityName" style="color:var(--ch-red-light);"></strong>
+                </p>
+                <textarea class="chip-input"
+                          id="askQuestionText"
+                          rows="4"
+                          placeholder="Type your question here…"
+                          style="resize:vertical;"></textarea>
+            </div>
+            <div class="modal-footer"
+                 style="border-top:1px solid var(--surface-border);padding:12px 20px;gap:8px;">
+                <button type="button" class="btn-ch-ghost" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn-ch-primary" onclick="submitAskQuestion()">
+                    <i class="bi bi-send"></i> Post Question
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function showAskModal(communityName) {
+        document.getElementById('askCommunityName').textContent = communityName;
+        document.getElementById('askQuestionText').value = '';
+        new bootstrap.Modal(document.getElementById('askModal')).show();
+    }
+
+    function submitAskQuestion() {
+        const text = document.getElementById('askQuestionText').value.trim();
+        if (!text) { document.getElementById('askQuestionText').focus(); return; }
+        // Placeholder — wire to real API in a future phase
+        bootstrap.Modal.getInstance(document.getElementById('askModal')).hide();
+        showToast('Your question has been posted!');
+    }
+
+    function showToast(message) {
+        const t = document.createElement('div');
+        t.style.cssText = 'position:fixed;bottom:90px;right:28px;z-index:9999;background:var(--ch-red-base);'
+            + 'color:#fff;padding:10px 18px;border-radius:var(--radius-md);font-size:0.83rem;'
+            + 'font-weight:600;box-shadow:0 4px 16px rgba(228,31,53,0.4);transition:opacity 0.4s;';
+        t.textContent = message;
+        document.body.appendChild(t);
+        setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 400); }, 2500);
+    }
+</script>
+}

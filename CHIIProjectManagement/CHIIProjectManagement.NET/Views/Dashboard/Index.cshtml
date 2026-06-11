@@ -1,0 +1,409 @@
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<!-- Hero Banner with Wave Animation -->
+<div class="hero-banner" style="background: linear-gradient(135deg, #EC1D24 0%, #C41E3A 100%); position: relative; overflow: hidden;">
+    <div class="hero-shapes">
+        <div class="wave-shape"></div>
+        <div class="wave-shape" style="animation-delay: 2s;"></div>
+   <div class="wave-shape" style="animation-delay: 4s;"></div>
+    </div>
+    <div class="hero-content">
+        <div class="hero-icon">
+    <svg width="60" height="60" viewBox="0 0 24 24" fill="white" style="animation: pulse 2s ease-in-out infinite;">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+        </svg>
+        </div>
+      <h1 class="hero-title">Good Morning</h1>
+        <p class="hero-subtitle">Welcome back! Here's what's happening with your projects today.</p>
+    </div>
+</div>
+
+<style>
+    .wave-shape {
+  position: absolute;
+        width: 200%;
+        height: 200%;
+      background: rgba(255, 255, 255, 0.05);
+  border-radius: 45%;
+        animation: wave 8s ease-in-out infinite;
+    }
+    
+    @@keyframes wave {
+        0%, 100% { transform: translate(-50%, -75%) rotate(0deg); }
+     50% { transform: translate(-50%, -65%) rotate(180deg); }
+    }
+    
+    @@keyframes pulse {
+        0%, 100% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.1); opacity: 0.8; }
+    }
+</style>
+
+<!-- Gantt Chart Section -->
+<div class="card mb-4 shadow-sm">
+    <div class="card-header bg-white border-bottom-0">
+    <div class="d-flex justify-content-between align-items-center">
+    <h5 class="mb-0 fw-bold">
+  <i class="bi bi-bar-chart-steps me-2" style="font-size: 1.25rem;"></i>Project Timeline
+        </h5>
+     <div class="btn-group btn-group-sm" role="group">
+      <button type="button" class="btn btn-outline-primary active" onclick="changeGanttView('daily')">Daily</button>
+       <button type="button" class="btn btn-outline-primary" onclick="changeGanttView('weekly')">Weekly</button>
+      <button type="button" class="btn btn-outline-primary" onclick="changeGanttView('monthly')">Monthly</button>
+  </div>
+ </div>
+</div>
+    <div class="card-body p-0">
+        <div id="ganttChart" style="overflow-x: auto; min-height: 300px;">
+          <div class="gantt-container" id="ganttContainer">
+   <div class="text-center py-5">
+     <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+  <p class="mt-3 text-muted">Loading project timeline...</p>
+    </div>
+    </div>
+ </div>
+    </div>
+</div>
+
+<style>
+    .gantt-container {
+        background: white;
+        border-radius: 8px;
+}
+    
+    .gantt-table {
+        width: 100%;
+     margin: 0;
+    }
+    
+    .gantt-table thead th {
+   background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+     color: #495057;
+        font-weight: 600;
+     padding: 12px;
+ border: 1px solid #dee2e6;
+        white-space: nowrap;
+        font-size: 0.875rem;
+    }
+    
+    .gantt-table tbody td {
+        padding: 8px 12px;
+        border: 1px solid #dee2e6;
+        vertical-align: middle;
+    }
+    
+    .gantt-bar {
+    border-radius: 6px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+  display: flex;
+        align-items: center;
+padding: 4px 8px;
+    }
+    
+    .gantt-bar:hover {
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        transform: translateY(-2px);
+    }
+    
+    .gantt-bar.bg-success {
+        background: linear-gradient(135deg, #66CC99 0%, #52b788 100%) !important;
+    }
+
+    .gantt-bar.bg-warning {
+        background: linear-gradient(135deg, #FFCC33 0%, #ffc300 100%) !important;
+    }
+    
+    .gantt-bar.bg-danger {
+        background: linear-gradient(135deg, #EC1D24 0%, #C41E3A 100%) !important;
+    }
+</style>
+
+<!-- Statistics Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+  <div class="card shadow-sm border-0 h-100">
+    <div class="card-body d-flex align-items-center">
+          <div class="flex-shrink-0 me-3">
+       <div class="rounded-circle d-flex align-items-center justify-content-center" 
+     style="width: 56px; height: 56px; background: linear-gradient(135deg, #0078AE 0%, #005a87 100%);">
+     <i class="bi bi-folder text-white" style="font-size: 1.5rem;"></i>
+         </div>
+        </div>
+      <div class="flex-grow-1">
+      <h6 class="text-muted mb-1 small">Total Projects</h6>
+    <h3 class="mb-0 fw-bold">@ViewBag.TotalProjects</h3>
+    </div>
+          </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+  <div class="card shadow-sm border-0 h-100">
+        <div class="card-body d-flex align-items-center">
+                <div class="flex-shrink-0 me-3">
+      <div class="rounded-circle d-flex align-items-center justify-content-center" 
+         style="width: 56px; height: 56px; background: linear-gradient(135deg, #66CC99 0%, #52b788 100%);">
+    <i class="bi bi-check-circle text-white" style="font-size: 1.5rem;"></i>
+     </div>
+ </div>
+  <div class="flex-grow-1">
+           <h6 class="text-muted mb-1 small">On Track</h6>
+    <h3 class="mb-0 fw-bold text-success">@ViewBag.OnTrackProjects</h3>
+ </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body d-flex align-items-center">
+ <div class="flex-shrink-0 me-3">
+         <div class="rounded-circle d-flex align-items-center justify-content-center" 
+           style="width: 56px; height: 56px; background: linear-gradient(135deg, #FFCC33 0%, #ffc300 100%);">
+             <i class="bi bi-exclamation-triangle text-white" style="font-size: 1.5rem;"></i>
+    </div>
+   </div>
+      <div class="flex-grow-1">
+       <h6 class="text-muted mb-1 small">At Risk</h6>
+    <h3 class="mb-0 fw-bold text-warning">@ViewBag.AtRiskProjects</h3>
+        </div>
+    </div>
+  </div>
+    </div>
+
+ <div class="col-md-3">
+     <div class="card shadow-sm border-0 h-100">
+   <div class="card-body d-flex align-items-center">
+         <div class="flex-shrink-0 me-3">
+    <div class="rounded-circle d-flex align-items-center justify-content-center" 
+           style="width: 56px; height: 56px; background: linear-gradient(135deg, #EC1D24 0%, #C41E3A 100%);">
+      <i class="bi bi-x-circle text-white" style="font-size: 1.5rem;"></i>
+       </div>
+        </div>
+   <div class="flex-grow-1">
+  <h6 class="text-muted mb-1 small">Delayed</h6>
+     <h3 class="mb-0 fw-bold text-danger">@ViewBag.DelayedProjects</h3>
+           </div>
+  </div>
+        </div>
+  </div>
+</div>
+
+<!-- User Story Status -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100">
+     <div class="card-body d-flex align-items-center">
+    <div class="flex-shrink-0 me-3">
+       <div class="rounded-circle d-flex align-items-center justify-content-center" 
+        style="width: 56px; height: 56px; background: linear-gradient(135deg, #736F6E 0%, #5a5858 100%);">
+      <i class="bi bi-circle text-white" style="font-size: 1.5rem;"></i>
+      </div>
+    </div>
+    <div class="flex-grow-1">
+       <h6 class="text-muted mb-1 small">To Do</h6>
+      <h3 class="mb-0 fw-bold">@ViewBag.ToDoCount</h3>
+    </div>
+       </div>
+        </div>
+  </div>
+
+    <div class="col-md-4">
+   <div class="card shadow-sm border-0 h-100">
+  <div class="card-body d-flex align-items-center">
+                <div class="flex-shrink-0 me-3">
+        <div class="rounded-circle d-flex align-items-center justify-content-center" 
+              style="width: 56px; height: 56px; background: linear-gradient(135deg, #0078AE 0%, #005a87 100%);">
+         <i class="bi bi-arrow-repeat text-white" style="font-size: 1.5rem;"></i>
+ </div>
+    </div>
+ <div class="flex-grow-1">
+    <h6 class="text-muted mb-1 small">In Progress</h6>
+     <h3 class="mb-0 fw-bold text-primary">@ViewBag.InProgressCount</h3>
+    </div>
+  </div>
+  </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body d-flex align-items-center">
+     <div class="flex-shrink-0 me-3">
+     <div class="rounded-circle d-flex align-items-center justify-content-center" 
+       style="width: 56px; height: 56px; background: linear-gradient(135deg, #66CC99 0%, #52b788 100%);">
+   <i class="bi bi-check-circle-fill text-white" style="font-size: 1.5rem;"></i>
+              </div>
+    </div>
+ <div class="flex-grow-1">
+             <h6 class="text-muted mb-1 small">Done</h6>
+       <h3 class="mb-0 fw-bold text-success">@ViewBag.DoneCount</h3>
+      </div>
+  </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Projects and Active Sprints -->
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-folder me-2"></i>Recent Projects</h5>
+            </div>
+            <div class="card-body">
+                @if (ViewBag.RecentProjects != null && ViewBag.RecentProjects.Count > 0)
+                {
+                <div class="list-group list-group-flush">
+                    @foreach (var project in ViewBag.RecentProjects)
+                    {
+                    <a href="@Url.Action("Details", "Projects", new { id = project.Id })" class="list-group-item list-group-item-action border-0 rounded mb-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center gap-3">
+                                <i class="bi bi-folder fs-4 text-primary"></i>
+                                <div>
+                                    <h6 class="mb-1 fw-bold">@project.Name</h6>
+                                    <p class="mb-0 text-muted small">@project.Description</p>
+                                </div>
+                            </div>
+                            <span class="badge @(project.Status == "On Track" ? "bg-success" : project.Status == "At Risk" ? "bg-warning" : "bg-danger")">
+                                @project.Status
+                            </span>
+                        </div>
+                    </a>
+                    }
+                </div>
+                }
+                else
+                {
+                <div class="text-center py-5">
+                    <i class="bi bi-folder-x display-4 text-muted mb-3"></i>
+                    <p class="text-muted mb-3">No projects yet.</p>
+                    <a href="@Url.Action("Create", "Projects")" class="btn btn-primary">
+                        <i class="bi bi-plus-lg me-2"></i>Create your first project
+                    </a>
+                </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Active Sprints -->
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-white border-bottom">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-lightning me-2"></i>Active Sprints</h5>
+            </div>
+            <div class="card-body">
+                @if (ViewBag.ActiveSprints != null && ViewBag.ActiveSprints.Count > 0)
+                {
+                @foreach (var sprint in ViewBag.ActiveSprints)
+                {
+                <div class="mb-3 p-3 bg-light rounded">
+                    <h6 class="fw-bold mb-1">@sprint.Name</h6>
+                    <p class="small text-muted mb-2">@sprint.Project.Name</p>
+                    <div class="d-flex align-items-center gap-2 small">
+                        <i class="bi bi-calendar-event text-primary"></i>
+                        <span>@sprint.EndDate.ToString("MMM dd, yyyy")</span>
+                    </div>
+                </div>
+                }
+                }
+                else
+                {
+                <div class="text-center py-4">
+                    <i class="bi bi-lightning fs-1 text-muted mb-2"></i>
+                    <p class="text-muted mb-0 small">No active sprints</p>
+                </div>
+                }
+            </div>
+        </div>
+
+        <!-- Upcoming Holidays -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-calendar-event me-2"></i>Upcoming Holidays</h5>
+            </div>
+            <div class="card-body">
+                @if (ViewBag.UpcomingHolidays != null && ViewBag.UpcomingHolidays.Count > 0)
+                {
+                @foreach (var holiday in ViewBag.UpcomingHolidays)
+                {
+                <div class="mb-3 p-2 border-start border-primary border-4 bg-light rounded">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="fw-bold mb-0">@holiday.Name</h6>
+                            <small class="text-muted">@holiday.Date.ToString("MMMM dd, yyyy")</small>
+                        </div>
+                        <span class="badge bg-secondary">@holiday.Country</span>
+                    </div>
+                </div>
+                }
+                }
+                else
+                {
+                <div class="text-center py-4">
+                    <i class="bi bi-calendar-x fs-1 text-muted mb-2"></i>
+                    <p class="text-muted mb-0 small">No upcoming holidays</p>
+                </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/gantt-chart.js"></script>
+    <script>
+let ganttChart = null;
+    let currentGanttView = 'monthly';
+  
+  // Initialize gantt chart when page loads
+document.addEventListener('DOMContentLoaded', function() {
+   loadGanttChart();
+ });
+
+      function loadGanttChart() {
+   // Get projects data
+ const projects = [
+    @foreach (var project in ViewBag.RecentProjects)
+  {
+      <text>
+  {
+name: @Json.Serialize(project.Name),
+   startDate: '@project.StartDate.ToString("yyyy-MM-dd")',
+     endDate: '@project.EndDate.ToString("yyyy-MM-dd")',
+            status: '@project.Status'
+       },
+   </text>
+      }
+];
+
+ if (projects.length > 0) {
+   ganttChart = window.initializeGanttChart(projects, currentGanttView);
+    } else {
+       document.getElementById('ganttContainer').innerHTML = 
+'<div class="text-center py-5 text-muted"><i class="bi bi-inbox display-3 mb-3 d-block"></i><p>No projects to display</p></div>';
+   }
+        }
+
+ function changeGanttView(view) {
+   currentGanttView = view;
+    if (ganttChart) {
+ ganttChart.updateView(view);
+  }
+      
+   // Update active button
+     document.querySelectorAll('.btn-group button').forEach(btn => {
+  btn.classList.remove('active');
+if (btn.textContent.toLowerCase().includes(view.toLowerCase())) {
+      btn.classList.add('active');
+   }
+     });
+ }
+    </script>
+}

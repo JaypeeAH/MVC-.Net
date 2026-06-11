@@ -1,0 +1,192 @@
+@model TestProject.Web.Models.GameState
+@{
+    ViewData["Title"] = "Farm";
+}
+
+<div class="container mt-4">
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <div class="card bg-dark text-white">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col text-center">
+                            <h5>?? Coins</h5>
+                            <h3>@Model.Coins</h3>
+                        </div>
+                        <div class="col text-center">
+                            <h5>?? Food</h5>
+                            <h3>@Model.Food / @Model.MaxFood</h3>
+                        </div>
+                        <div class="col text-center">
+                            <h5>?? Total Harvests</h5>
+                            <h3>@Model.TotalHarvests</h3>
+                        </div>
+                        <div class="col text-center">
+                            <h5>?? Available Plots</h5>
+                            <h3>@Model.GetAvailableFarmPlots() / @Model.MaxFarmPlots</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4>?? Your Farm</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        @for (int i = 0; i < Model.MaxFarmPlots; i++)
+                        {
+                            var crop = Model.Crops.FirstOrDefault(c => c.PlotIndex == i && !c.IsHarvested);
+                            
+                            <div class="col-md-3 col-sm-6">
+                                <div class="card h-100 @(crop != null ? "border-success" : "border-secondary")">
+                                    <div class="card-body text-center">
+                                        @if (crop != null)
+                                        {
+                                            var config = TestProject.Web.Models.CropConfig.GetConfig(crop.Type);
+                                            var isReady = crop.IsReadyToHarvest(Model);
+                                            
+                                            <h1>@config.Icon</h1>
+                                            <h6>@config.Name</h6>
+                                            
+                                            @if (isReady)
+                                            {
+                                                <span class="badge bg-success">Ready!</span>
+                                                <form method="post" asp-action="HarvestCrop" class="mt-2">
+                                                    <input type="hidden" name="cropId" value="@crop.Id" />
+                                                    <button type="submit" class="btn btn-sm btn-success w-100">
+                                                        Harvest (+@config.CoinsEarned??)
+                                                    </button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-warning text-dark">Growing...</span>
+                                                <small class="d-block mt-2 crop-timer" data-crop-id="@crop.Id" data-planted="@crop.PlantedAt.ToString("o")" data-growth-time="@config.GrowthTimeSeconds">
+                                                    Calculating...
+                                                </small>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <h1>??</h1>
+                                            <h6>Empty Plot</h6>
+                                            <small class="text-muted">Plant a crop</small>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4>?? Plant Crops</h4>
+                </div>
+                <div class="card-body">
+                    @if (Model.GetAvailableFarmPlots() > 0)
+                    {
+                        @foreach (var cropConfig in TestProject.Web.Models.CropConfig.GetAvailableCrops())
+                        {
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h5>@cropConfig.Icon @cropConfig.Name</h5>
+                                            <small class="text-muted">
+                                                Time: @cropConfig.GrowthTimeSeconds sec<br/>
+                                                Earns: @cropConfig.CoinsEarned ??
+                                            </small>
+                                        </div>
+                                        <form method="post" asp-action="PlantCrop">
+                                            <input type="hidden" name="cropType" value="@cropConfig.Type" />
+                                            <button type="submit" class="btn btn-success">Plant</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning">
+                            <strong>No available plots!</strong><br/>
+                            Wait for crops to grow or build a Barn to expand your farm.
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header bg-info text-white">
+                    <h5>?? Farming Tips</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="small">
+                        <li>Build a <strong>Windmill</strong> to reduce growing time by 10%</li>
+                        <li>Build a <strong>Marketplace</strong> to earn 20% more coins</li>
+                        <li>Research <strong>Irrigation Systems</strong> for faster growth</li>
+                        <li>Each harvest produces 5 food for your soldiers</li>
+                        <li>Build <strong>Barns</strong> to unlock more farm plots</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-3">
+        <div class="col-md-12">
+            <a href="@Url.Action("Index", "Game")" class="btn btn-secondary">? Back to Dashboard</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateTimers() {
+        document.querySelectorAll('.crop-timer').forEach(function(timer) {
+            var plantedAt = new Date(timer.dataset.planted);
+            var growthTime = parseInt(timer.dataset.growthTime) * 1000;
+            var readyAt = new Date(plantedAt.getTime() + growthTime);
+            var now = new Date();
+            
+            var remaining = readyAt - now;
+            
+            if (remaining <= 0) {
+                location.reload();
+            } else {
+                var seconds = Math.floor(remaining / 1000);
+                var minutes = Math.floor(seconds / 60);
+                seconds = seconds % 60;
+                
+                timer.textContent = minutes + 'm ' + seconds + 's remaining';
+            }
+        });
+    }
+    
+    setInterval(updateTimers, 1000);
+    updateTimers();
+</script>

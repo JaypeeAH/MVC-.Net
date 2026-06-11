@@ -1,0 +1,199 @@
+/* Animated Background Effects */
+
+/* 1. Soft Animated Gradient */
+@keyframes gradient-shift {
+    0%, 100% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+}
+
+.animated-gradient-bg {
+    background: linear-gradient(135deg, 
+        rgba(234, 32, 53, 0.03) 0%, 
+        rgba(255, 255, 255, 0) 50%, 
+        rgba(148, 138, 133, 0.02) 100%);
+    background-size: 200% 200%;
+    animation: gradient-shift 15s ease infinite;
+}
+
+/* 2. Light Beam Effect */
+@keyframes beam-sweep {
+    0% {
+        transform: translateX(-100%) rotate(45deg);
+    }
+    100% {
+        transform: translateX(200%) rotate(45deg);
+    }
+}
+
+.light-beams {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.light-beam {
+    position: absolute;
+    width: 100px;
+    height: 300%;
+    background: linear-gradient(90deg, 
+        transparent, 
+        rgba(234, 32, 53, 0.03), 
+        transparent);
+    animation: beam-sweep 25s ease-in-out infinite;
+    opacity: 0.5;
+}
+
+.light-beam:nth-child(2) {
+    animation-delay: 5s;
+    animation-duration: 30s;
+}
+
+/* 3. Particle Drift */
+@keyframes particle-drift {
+    0% {
+        transform: translateY(100vh) translateX(0);
+        opacity: 0;
+    }
+    10% {
+        opacity: 0.8;
+    }
+    90% {
+        opacity: 0.8;
+    }
+    100% {
+        transform: translateY(-100px) translateX(var(--drift-x));
+        opacity: 0;
+    }
+}
+
+.particle-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.particle {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background-color: var(--cardinal-red);
+    opacity: 0.1;
+    border-radius: 50%;
+    animation: particle-drift var(--duration) linear infinite;
+    animation-delay: var(--delay);
+}
+
+/* 4. Grid Shimmer */
+@keyframes shimmer-travel {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+.grid-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: 
+        linear-gradient(var(--warm-gray-1) 1px, transparent 1px),
+        linear-gradient(90deg, var(--warm-gray-1) 1px, transparent 1px);
+    background-size: 50px 50px;
+    opacity: 0.3;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.grid-shimmer {
+    position: absolute;
+    width: 200%;
+    height: 100%;
+    background: linear-gradient(90deg, 
+        transparent, 
+        rgba(255, 255, 255, 0.3), 
+        transparent);
+    animation: shimmer-travel 20s ease-in-out infinite;
+}
+
+/* 5. Abstract Shapes Parallax */
+@keyframes float-shape {
+    0%, 100% {
+        transform: translate(0, 0) scale(1);
+    }
+    50% {
+        transform: translate(var(--float-x), var(--float-y)) scale(1.05);
+    }
+}
+
+.abstract-shapes {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.shape {
+    position: absolute;
+    border-radius: 50%;
+    animation: float-shape var(--duration) ease-in-out infinite;
+    animation-delay: var(--delay);
+}
+
+.shape-1 {
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, var(--cardinal-red-transparent) 0%, transparent 70%);
+    top: -10%;
+    right: -10%;
+    --duration: 25s;
+    --delay: 0s;
+    --float-x: -30px;
+    --float-y: 20px;
+}
+
+.shape-2 {
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(148, 138, 133, 0.05) 0%, transparent 70%);
+    bottom: -5%;
+    left: -5%;
+    --duration: 30s;
+    --delay: 5s;
+    --float-x: 40px;
+    --float-y: -25px;
+}
+
+.shape-3 {
+    width: 250px;
+    height: 250px;
+    border-radius: 30%;
+    background: linear-gradient(135deg, rgba(234, 32, 53, 0.02), transparent);
+    top: 30%;
+    left: 20%;
+    --duration: 35s;
+    --delay: 10s;
+    --float-x: -20px;
+    --float-y: 30px;
+}

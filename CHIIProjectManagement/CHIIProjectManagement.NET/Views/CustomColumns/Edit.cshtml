@@ -1,0 +1,229 @@
+@model CHIIProjectManagement.NET.Models.CustomColumn
+@{
+    ViewData["Title"] = "Edit Custom Column";
+}
+
+<!-- Hero Banner -->
+<div class="hero-banner" style="background: linear-gradient(135deg, #9966CC 0%, #7755AA 100%);">
+    <div class="hero-content">
+<h1 class="hero-title">Edit Custom Column</h1>
+        <p class="hero-subtitle">Update @Model.Name settings</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+   <div class="card">
+      <div class="card-header bg-white">
+  <h5 class="mb-0 fw-bold">
+        <i class="bi bi-pencil me-2 text-primary"></i>Column Details
+ </h5>
+    </div>
+       <div class="card-body">
+        <form asp-action="Edit" method="post">
+   @Html.AntiForgeryToken()
+       <input type="hidden" asp-for="Id" />
+
+   <div class="row g-3">
+    <!-- Entity Type -->
+    <div class="col-md-6">
+   <label asp-for="EntityType" class="form-label">
+   <i class="bi bi-tag me-1"></i>Apply To
+         <span class="text-danger">*</span>
+  </label>
+   <select asp-for="EntityType" class="form-select" id="entityTypeSelect">
+    @foreach (var type in ViewBag.EntityTypes)
+      {
+     <option value="@type">@type</option>
+       }
+    </select>
+       <span asp-validation-for="EntityType" class="text-danger"></span>
+     <small class="form-text text-muted">
+       Choose whether this column applies to Projects or User Stories
+ </small>
+    </div>
+
+ <!-- Column Name -->
+   <div class="col-md-6">
+     <label asp-for="Name" class="form-label">
+  <i class="bi bi-pencil me-1"></i>Column Name
+   <span class="text-danger">*</span>
+    </label>
+   <input asp-for="Name" class="form-control" placeholder="e.g., Budget, Client Name" />
+   <span asp-validation-for="Name" class="text-danger"></span>
+ <small class="form-text text-muted">
+       Display name shown in forms
+  </small>
+       </div>
+
+  <!-- Data Type -->
+ <div class="col-md-6">
+     <label asp-for="DataType" class="form-label">
+   <i class="bi bi-list me-1"></i>Data Type
+    <span class="text-danger">*</span>
+     </label>
+ <select asp-for="DataType" class="form-select" id="dataTypeSelect">
+        @foreach (var type in ViewBag.DataTypes)
+      {
+   <option value="@type">@type</option>
+     }
+   </select>
+ <span asp-validation-for="DataType" class="text-danger"></span>
+ <small class="form-text text-muted">
+    Type of data this column will store
+  </small>
+      </div>
+
+     <!-- Display Order -->
+   <div class="col-md-6">
+   <label asp-for="DisplayOrder" class="form-label">
+<i class="bi bi-sort-numeric-down me-1"></i>Display Order
+   <span class="text-danger">*</span>
+  </label>
+     <input asp-for="DisplayOrder" type="number" class="form-control" min="1" />
+    <span asp-validation-for="DisplayOrder" class="text-danger"></span>
+  <small class="form-text text-muted">
+    Order in which this column appears
+ </small>
+     </div>
+
+   <!-- Dropdown Options -->
+       <div class="col-12" id="dropdownOptionsContainer" style="display: none;">
+    <label for="dropdownOptionsText" class="form-label">
+   <i class="bi bi-menu-button-wide me-1"></i>Dropdown Options
+  <span class="text-danger">*</span>
+      </label>
+    <textarea name="dropdownOptionsText" id="dropdownOptionsText" class="form-control" rows="5"
+     placeholder="Enter each option on a new line">@ViewBag.DropdownOptionsText</textarea>
+    <small class="form-text text-muted">
+  Enter each option on a separate line
+      </small>
+       </div>
+
+    <!-- Default Value -->
+ <div class="col-12">
+        <label asp-for="DefaultValue" class="form-label">
+  <i class="bi bi-star me-1"></i>Default Value
+     </label>
+        <input asp-for="DefaultValue" class="form-control" placeholder="Optional default value" />
+   <span asp-validation-for="DefaultValue" class="text-danger"></span>
+   <small class="form-text text-muted">
+   Optional default value when creating new records
+  </small>
+ </div>
+
+    <!-- Is Required -->
+ <div class="col-md-6">
+  <div class="form-check">
+        <input asp-for="IsRequired" type="checkbox" class="form-check-input" />
+       <label asp-for="IsRequired" class="form-check-label">
+   <i class="bi bi-exclamation-triangle me-1"></i>Required Field
+ </label>
+ </div>
+ <small class="form-text text-muted">
+       Make this field mandatory
+       </small>
+      </div>
+
+     <!-- Is Active -->
+       <div class="col-md-6">
+  <div class="form-check">
+      <input asp-for="IsActive" type="checkbox" class="form-check-input" />
+        <label asp-for="IsActive" class="form-check-label">
+  <i class="bi bi-toggle-on me-1"></i>Active
+       </label>
+</div>
+  <small class="form-text text-muted">
+       Active columns appear in forms
+  </small>
+     </div>
+  </div>
+
+      <div class="mt-4 d-flex gap-2">
+      <button type="submit" class="btn btn-primary">
+      <i class="bi bi-check-lg me-2"></i>Save Changes
+     </button>
+     <a href="@Url.Action("Index", new { entityType = Model.EntityType })" class="btn btn-outline-secondary">
+     <i class="bi bi-x-lg me-2"></i>Cancel
+    </a>
+     </div>
+    </form>
+   </div>
+ </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Column Info -->
+   <div class="card mb-3 border-info">
+  <div class="card-header bg-info text-white">
+   <h6 class="mb-0 fw-bold">
+   <i class="bi bi-info-circle me-2"></i>Column Information
+   </h6>
+      </div>
+ <div class="card-body">
+      <div class="mb-2">
+      <small class="text-muted">Created:</small>
+      <div class="fw-bold">@Model.CreatedDate.ToString("MMM dd, yyyy")</div>
+ </div>
+      @if (Model.ModifiedDate.HasValue)
+       {
+   <div class="mb-2">
+       <small class="text-muted">Last Modified:</small>
+     <div class="fw-bold">@Model.ModifiedDate.Value.ToString("MMM dd, yyyy")</div>
+     </div>
+      }
+       <div>
+  <small class="text-muted">Status:</small>
+   <div>
+      @if (Model.IsActive)
+     {
+   <span class="badge bg-success">Active</span>
+         }
+      else
+   {
+         <span class="badge bg-secondary">Inactive</span>
+       }
+        </div>
+  </div>
+   </div>
+ </div>
+
+  <!-- Warning Card -->
+ <div class="card border-warning">
+   <div class="card-body">
+      <h6 class="fw-bold mb-3">
+  <i class="bi bi-exclamation-triangle text-warning me-2"></i>Important Notes
+   </h6>
+       <ul class="mb-0 small">
+    <li class="mb-2"><strong>Changing data type</strong> may cause data loss or conversion errors</li>
+   <li class="mb-2"><strong>Making field required</strong> will affect existing records</li>
+  <li><strong>Deactivating</strong> hides the column but preserves data</li>
+       </ul>
+ </div>
+ </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        // Show/hide dropdown options based on data type
+const dataTypeSelect = document.getElementById('dataTypeSelect');
+        const dropdownContainer = document.getElementById('dropdownOptionsContainer');
+const dropdownTextarea = document.getElementById('dropdownOptionsText');
+
+        function toggleDropdownOptions() {
+ if (dataTypeSelect.value === 'Dropdown') {
+     dropdownContainer.style.display = 'block';
+  dropdownTextarea.setAttribute('required', 'required');
+       } else {
+     dropdownContainer.style.display = 'none';
+      dropdownTextarea.removeAttribute('required');
+     }
+        }
+
+  dataTypeSelect.addEventListener('change', toggleDropdownOptions);
+  toggleDropdownOptions(); // Initial check
+    </script>
+}

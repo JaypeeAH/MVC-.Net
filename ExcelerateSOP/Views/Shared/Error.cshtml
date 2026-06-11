@@ -1,0 +1,54 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+    var is404 = ViewData["StatusCode"] is int code && code == 404;
+}
+
+<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;text-align:center;padding:40px 20px;">
+
+    <!-- Icon -->
+    <div style="font-size:4rem;margin-bottom:20px;color:var(--ch-red-base);opacity:0.6;">
+        <i class="bi @(is404 ? "bi-file-earmark-x" : "bi-exclamation-triangle")"></i>
+    </div>
+
+    <!-- Code -->
+    <div style="font-size:5rem;font-weight:900;line-height:1;color:var(--ch-red-base);letter-spacing:-2px;margin-bottom:12px;">
+        @(is404 ? "404" : "500")
+    </div>
+
+    <!-- Headline -->
+    <h1 style="font-size:1.4rem;font-weight:700;color:var(--text-primary);margin-bottom:8px;">
+        @(is404 ? "Page Not Found" : "Something went wrong")
+    </h1>
+
+    <!-- Subtext -->
+    <p style="font-size:0.88rem;color:var(--text-secondary);max-width:420px;line-height:1.6;margin-bottom:28px;">
+        @if (is404)
+        {
+            <span>The page you're looking for doesn't exist or has been moved.</span>
+        }
+        else
+        {
+            <span>An unexpected error occurred while processing your request. Please try again or contact the Service Center if the problem persists.</span>
+        }
+    </p>
+
+    <!-- Actions -->
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+        <a asp-controller="Home" asp-action="Index" class="btn-ch-primary">
+            <i class="bi bi-house-door"></i> Go Home
+        </a>
+        <a href="javascript:history.back()" class="btn-ch-secondary">
+            <i class="bi bi-arrow-left"></i> Go Back
+        </a>
+    </div>
+
+    <!-- Request ID (dev use only) -->
+    @if (Model?.ShowRequestId == true)
+    {
+        <div style="margin-top:32px;padding:10px 16px;background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--radius-sm);font-size:0.75rem;color:var(--text-muted);">
+            <strong style="color:var(--text-secondary);">Request ID:</strong>
+            <code style="color:var(--ch-red-light);margin-left:6px;">@Model.RequestId</code>
+        </div>
+    }
+</div>

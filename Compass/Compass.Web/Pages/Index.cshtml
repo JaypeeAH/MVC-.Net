@@ -1,0 +1,493 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Daily Supervisor Checklist";
+}
+
+<!-- Debug Info (Remove in production) -->
+@if (Model.TasksByCategory != null)
+{
+    <!-- Tasks loaded: @Model.TotalCount, Categories: @Model.TasksByCategory.Count -->
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/task-checklist.css" />
+}
+
+<div class="checklist-container">
+    <!-- Hero Header Section with Parallax -->
+    <div class="checklist-hero">
+        <div class="hero-beam"></div>
+        <div class="header-content">
+            <div class="check-icon-shimmer">
+                <i class="fas fa-clipboard-check"></i>
+            </div>
+            <div class="header-info">
+                <h1 class="animated-gradient-text">Daily Supervisor Checklist</h1>
+                <div class="header-meta">
+                    <span class="meta-badge">
+                        <i class="far fa-calendar"></i>
+                        @DateTime.Today.ToString("dddd, MMMM dd, yyyy")
+                    </span>
+                    <span class="meta-badge">
+                        <i class="far fa-clock"></i>
+                        @DateTime.Now.ToString("hh:mm tt")
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="hero-stats">
+            <div class="stat-card">
+                <div class="stat-value">@Model.CompletedCount</div>
+                <div class="stat-label">Completed</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-card">
+                <div class="stat-value">@Model.TotalCount</div>
+                <div class="stat-label">Total Tasks</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Progress Card -->
+    <div class="floating-progress-card">
+        <div class="progress-content">
+            <div class="progress-info">
+                <span class="progress-title">Today's Progress</span>
+                <span class="progress-value">@Model.CompletionPercentage.ToString("F0")%</span>
+            </div>
+            <div class="progress-bar-modern">
+                <div class="progress-fill" style="width: @Model.CompletionPercentage%" data-progress="@Model.CompletionPercentage"></div>
+                <div class="progress-glow" style="left: @Model.CompletionPercentage%"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Sections -->
+    @if (Model.TasksByCategory.Any())
+    {
+        @foreach (var category in Model.TasksByCategory)
+        {
+            var stats = Model.CategoryStats[category.Key];
+            var iconClass = category.Key switch
+            {
+                "Attendance" => "fa-user-check",
+                "Business Performance" => "fa-chart-line",
+                "People Performance" => "fa-star",
+                "Operations" => "fa-cogs",
+                "Administrative" => "fa-clipboard-list",
+                _ => "fa-tasks"
+            };
+            var colorClass = category.Key.Replace(" ", "-").ToLower();
+
+            <div class="category-section" data-category="@category.Key">
+                <div class="category-header category-@colorClass">
+                    <div class="category-header-left">
+                        <div class="category-icon">
+                            <i class="fas @iconClass"></i>
+                        </div>
+                        <div class="category-info">
+                            <h2>@category.Key</h2>
+                            <span class="category-stats">@stats.Completed / @stats.Total completed (@stats.Percentage.ToString("F0")%)</span>
+                        </div>
+                    </div>
+                    <div class="category-progress-ring">
+                        <svg viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="40" class="ring-background"/>
+                            <circle cx="50" cy="50" r="40" class="ring-progress" 
+                                    stroke-dasharray="@(stats.Percentage * 2.51) 251.2"
+                                    transform="rotate(-90 50 50)"/>
+                        </svg>
+                        <span class="ring-text">@stats.Percentage.ToString("F0")%</span>
+                    </div>
+                </div>
+
+                <div class="tasks-grid-category tasks-grid-3col">
+                    @foreach (var task in category.Value)
+                    {
+                        var isCompleted = task.LswIsCompleted == "Yes" || task.LswIsCompleted == "True";
+                        var hasIncompleteReason = !string.IsNullOrEmpty(task.LswIncReason);
+                        
+                        <div class="task-card-datacard @(isCompleted ? "completed" : "") @(hasIncompleteReason ? "has-incomplete-reason" : "")" data-task-id="@task.LswChecklistId">
+                            <!-- Card Header -->
+                            <div class="datacard-header">
+                                <div class="task-icon-category">
+                                    <i class="fas @(category.Key switch
+                                    {
+                                        "Attendance" => "fa-user-check",
+                                        "Business Performance" => "fa-chart-line",
+                                        "People Performance" => "fa-star",
+                                        "Operations" => "fa-cogs",
+                                        "Administrative" => "fa-clipboard-list",
+                                        _ => "fa-tasks"
+                                    })"></i>
+                                </div>
+                                <div class="task-checkbox-actions">
+                                    <div class="checkbox-container-new @(isCompleted ? "checked" : "")" onclick="toggleTaskCompletion(@task.LswChecklistId, this)">
+                                        @if (isCompleted)
+                                        {
+                                            <i class="fas fa-check"></i>
+                                        }
+                                    </div>
+                                    @if (!isCompleted)
+                                    {
+                                        <button class="incomplete-icon-btn" onclick="openIncompleteModal(@task.LswChecklistId, '@task.TaskName')" title="Mark as Incomplete">
+                                            <i class="fas fa-exclamation-circle"></i>
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+
+                            <!-- Card Body -->
+                            <div class="datacard-body">
+                                <h3 class="datacard-title">@task.TaskName</h3>
+                                @if (!string.IsNullOrEmpty(task.TaskDescription))
+                                {
+                                    <p class="datacard-description">@task.TaskDescription</p>
+                                }
+                            </div>
+
+                            <!-- Card Footer -->
+                            <div class="datacard-footer">
+                                @if (isCompleted && task.LswCompletedAt.HasValue)
+                                {
+                                    <div class="status-badge status-completed">
+                                        <i class="fas fa-check-circle"></i>
+                                        <span>@task.LswCompletedAt.Value.ToString("hh:mm tt")</span>
+                                    </div>
+                                }
+                                else if (hasIncompleteReason)
+                                {
+                                    <div class="status-badge status-incomplete" title="@task.LswIncReason">
+                                        <i class="fas fa-times-circle"></i>
+                                        <span>@task.LswIncReason</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="status-badge status-pending">
+                                        <i class="fas fa-clock"></i>
+                                        <span>Pending</span>
+                                    </div>
+                                }
+                                <button class="details-btn" onclick="viewTaskDetails(@task.LswChecklistId)" title="View Details">
+                                    <i class="fas fa-info-circle"></i>
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="empty-state-hero">
+            <div class="empty-icon-animated">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h2>All Set for Today!</h2>
+            <p>Your daily tasks have been automatically loaded</p>
+            <div class="pulse-ring"></div>
+        </div>
+    }
+
+    <!-- Floating Action Button with Menu -->
+    <div class="fab-container">
+        <button class="fab" id="fabBtn" title="Add Task">
+            <i class="fas fa-plus"></i>
+        </button>
+        <div class="fab-menu" id="fabMenu" style="display: none;">
+            <button class="fab-menu-item" onclick="openModal('loadTaskModal')">
+                <i class="fas fa-tasks"></i>
+                <span>Load Template</span>
+            </button>
+            <button class="fab-menu-item" onclick="openModal('customTaskModal')">
+                <i class="fas fa-edit"></i>
+                <span>Create Custom</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Load Task Modal with Modern Design -->
+<div class="modal-backdrop-modern" id="loadTaskModal" style="display: none;">
+    <div class="modal-container-modern">
+        <button class="modal-close-modern" onclick="closeModal('loadTaskModal')">
+            <i class="fas fa-times"></i>
+        </button>
+        
+        <div class="modal-header-modern">
+            <div class="modal-icon">
+                <i class="fas fa-plus-circle"></i>
+            </div>
+            <h3>Load Additional Task</h3>
+            <p>Select a task template to add to today's checklist</p>
+        </div>
+        
+        <div class="modal-body-modern">
+            <div class="form-group-modern">
+                <label class="form-label-modern">
+                    <i class="fas fa-tasks"></i>
+                    Task Template
+                </label>
+                <select class="form-select-modern" id="taskTemplateSelect">
+                    <option value="">Choose a task...</option>
+                    @{
+                        var dailyTasks = Model.TaskTemplates.Where(t => t.LswTaskType == "Daily").ToList();
+                        var loadableTasks = Model.TaskTemplates.Where(t => t.LswTaskType == "Loadable").ToList();
+                    }
+                    
+                    @if (dailyTasks.Any())
+                    {
+                        <optgroup label="Daily Tasks">
+                            @foreach (var template in dailyTasks)
+                            {
+                                <option value="@template.LswTaskId" 
+                                        data-description="@template.LswDescription" 
+                                        data-category="@template.LswCategory"
+                                        data-type="@template.LswTaskType">
+                                    @template.TaskName
+                                </option>
+                            }
+                        </optgroup>
+                    }
+                    
+                    @if (loadableTasks.Any())
+                    {
+                        <optgroup label="Additional Tasks (Loadable)">
+                            @foreach (var template in loadableTasks)
+                            {
+                                <option value="@template.LswTaskId" 
+                                        data-description="@template.LswDescription" 
+                                        data-category="@template.LswCategory"
+                                        data-type="@template.LswTaskType">
+                                    @template.TaskName
+                                </option>
+                            }
+                        </optgroup>
+                    }
+                </select>
+            </div>
+            
+            <div class="template-preview" id="templateDetails" style="display: none;">
+                <div class="preview-section">
+                    <label class="preview-label">Description</label>
+                    <p class="preview-text" id="templateDescription"></p>
+                </div>
+                <div class="preview-section">
+                    <label class="preview-label">Category</label>
+                    <span class="preview-badge" id="templateCategory"></span>
+                </div>
+            </div>
+            
+            <div class="modal-actions-modern">
+                <button class="btn-modern btn-secondary-modern" onclick="closeModal('loadTaskModal')">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </button>
+                <button class="btn-modern btn-primary-modern" onclick="loadSelectedTask()">
+                    <i class="fas fa-check"></i>
+                    Load Task
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Incomplete Task Modal -->
+<div class="modal-backdrop-modern" id="incompleteModal" style="display: none;">
+    <div class="modal-container-modern">
+        <button class="modal-close-modern" onclick="closeModal('incompleteModal')">
+            <i class="fas fa-times"></i>
+        </button>
+        
+        <div class="modal-header-modern modal-header-warning">
+            <div class="modal-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h3>Mark Task as Incomplete</h3>
+            <p id="incompleteTaskName" class="incomplete-task-name"></p>
+        </div>
+        
+        <div class="modal-body-modern">
+            <div class="form-group-modern">
+                <label class="form-label-modern">
+                    <i class="fas fa-list"></i>
+                    Reason for Not Completing
+                </label>
+                <select class="form-select-modern" id="incompleteReasonSelect" required>
+                    <option value="">Select a reason...</option>
+                    <option value="No Time">No Time</option>
+                    <option value="Resource Unavailable">Resource Unavailable</option>
+                    <option value="Technical Issue">Technical Issue</option>
+                    <option value="Waiting on Others">Waiting on Others</option>
+                    <option value="Unclear Requirements">Unclear Requirements</option>
+                    <option value="Emergency/Priority Change">Emergency/Priority Change</option>
+                    <option value="Personal/Medical">Personal/Medical</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            
+            <div class="form-group-modern">
+                <label class="form-label-modern">
+                    <i class="fas fa-comment"></i>
+                    Additional Comments
+                </label>
+                <textarea class="form-textarea-modern" id="incompleteComments" rows="4" 
+                          placeholder="Please provide additional details about why this task couldn't be completed..."></textarea>
+            </div>
+            
+            <div class="modal-actions-modern">
+                <button class="btn-modern btn-secondary-modern" onclick="closeModal('incompleteModal')">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </button>
+                <button class="btn-modern btn-warning-modern" onclick="submitIncompleteTask()">
+                    <i class="fas fa-save"></i>
+                    Submit
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Task Modal -->
+<div class="modal-backdrop-modern" id="customTaskModal" style="display: none;">
+    <div class="modal-container-modern">
+        <button class="modal-close-modern" onclick="closeModal('customTaskModal')">
+            <i class="fas fa-times"></i>
+        </button>
+        
+        <div class="modal-header-modern">
+            <div class="modal-icon">
+                <i class="fas fa-edit"></i>
+            </div>
+            <h3>Create Custom Task</h3>
+            <p>Add a one-time task to today's checklist</p>
+        </div>
+        
+        <div class="modal-body-modern">
+            <div class="form-group-modern">
+                <label class="form-label-modern">
+                    <i class="fas fa-heading"></i>
+                    Task Name *
+                </label>
+                <input type="text" class="form-select-modern" id="customTaskName" 
+                       placeholder="Enter task name..." required>
+            </div>
+            
+            <div class="form-group-modern">
+                <label class="form-label-modern">
+                    <i class="fas fa-align-left"></i>
+                    Description
+                </label>
+                <textarea class="form-textarea-modern" id="customTaskDescription" rows="3" 
+                          placeholder="Enter task description (optional)..."></textarea>
+            </div>
+            
+            <div class="form-group-modern">
+                <label class="form-label-modern">
+                    <i class="fas fa-folder"></i>
+                    Category
+                </label>
+                <select class="form-select-modern" id="customTaskCategory">
+                    <option value="Custom">Custom</option>
+                    <option value="Attendance">Attendance</option>
+                    <option value="Business Performance">Business Performance</option>
+                    <option value="People Performance">People Performance</option>
+                    <option value="Operations">Operations</option>
+                    <option value="Administrative">Administrative</option>
+                </select>
+            </div>
+            
+            <div class="modal-actions-modern">
+                <button class="btn-modern btn-secondary-modern" onclick="closeModal('customTaskModal')">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </button>
+                <button class="btn-modern btn-primary-modern" onclick="createCustomTask()">
+                    <i class="fas fa-plus"></i>
+                    Create Task
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script src="~/js/particles.js"></script>
+<script src="~/js/task-checklist.js"></script>
+<script>
+    console.log('Page loaded - checking for tasks');
+    console.log('Task count:', document.querySelectorAll('.task-card-datacard').length);
+    console.log('Categories:', document.querySelectorAll('.category-section').length);
+    
+    // Animate progress on load
+    document.addEventListener('DOMContentLoaded', () => {
+        console.log('DOMContentLoaded - initializing animations');
+        
+        const progressFill = document.querySelector('.progress-fill');
+        if (progressFill) {
+            const targetWidth = progressFill.style.width;
+            progressFill.style.width = '0%';
+            setTimeout(() => {
+                progressFill.style.width = targetWidth;
+            }, 300);
+        }
+            
+        // Animate category sections with stagger
+        document.querySelectorAll('.category-section').forEach((section, index) => {
+            section.style.animationDelay = `${index * 0.1}s`;
+            section.classList.add('fade-in-up');
+        });
+        
+        console.log('Animations initialized');
+        
+        // FAB menu toggle
+        const fabBtn = document.getElementById('fabBtn');
+        const fabMenu = document.getElementById('fabMenu');
+        
+        if (fabBtn && fabMenu) {
+            fabBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isVisible = fabMenu.style.display === 'flex';
+                fabMenu.style.display = isVisible ? 'none' : 'flex';
+                fabBtn.classList.toggle('active');
+            });
+            
+            // Close menu when clicking outside
+            document.addEventListener('click', () => {
+                fabMenu.style.display = 'none';
+                fabBtn.classList.remove('active');
+            });
+        }
+    });
+        
+        // Enhanced modal handling
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.style.display = 'none';
+        }
+        
+        document.getElementById('loadTaskBtn')?.addEventListener('click', () => {
+            document.getElementById('loadTaskModal').style.display = 'flex';
+        });
+        
+        // Template select handler
+        document.getElementById('taskTemplateSelect')?.addEventListener('change', function() {
+            const selected = this.options[this.selectedIndex];
+            const details = document.getElementById('templateDetails');
+            
+            if (this.value) {
+                document.getElementById('templateDescription').textContent = selected.dataset.description;
+                document.getElementById('templateCategory').textContent = selected.dataset.category;
+                details.style.display = 'block';
+            } else {
+                details.style.display = 'none';
+            }
+        });
+    </script>
+}
+
+

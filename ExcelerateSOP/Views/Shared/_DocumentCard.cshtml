@@ -1,0 +1,113 @@
+@model ExcelerateSOP.Models.DocumentItem
+
+@{
+    string IconClass(string category) => category switch
+    {
+        "PDF"    => "bi-file-earmark-pdf",
+        "DOCX"   => "bi-file-earmark-word",
+        "XLSX"   => "bi-file-earmark-spreadsheet",
+        "PPTX"   => "bi-file-earmark-slides",
+        "Folder" => "bi-folder",
+        _        => "bi-file-earmark-text"
+    };
+
+    string FormatSize(long? bytes)
+    {
+        if (bytes is null or 0) return string.Empty;
+        if (bytes < 1024) return $"{bytes} B";
+        if (bytes < 1024 * 1024) return $"{bytes / 1024:0} KB";
+        return $"{bytes / (1024.0 * 1024):0.#} MB";
+    }
+}
+
+<div class="chip-card chip-doc-card h-100">
+    <!-- Icon + category badge -->
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;">
+        <div class="chip-doc-icon" style="width:42px;height:42px;border-radius:var(--radius-md);flex-shrink:0;">
+            <i class="bi @IconClass(Model.Category)" style="font-size:1.2rem;"></i>
+        </div>
+        @if (!string.IsNullOrEmpty(Model.Category))
+        {
+            <span class="chip-badge chip-badge-red">@Model.Category</span>
+        }
+    </div>
+
+    <!-- Title -->
+    <div style="flex:1;min-width:0;">
+        @if (Model.Category != "Folder" && !string.IsNullOrEmpty(Model.Id))
+        {
+            <button type="button"
+                    class="chip-doc-card-title"
+                    style="background:none;border:none;padding:0;text-align:left;cursor:pointer;width:100%;"
+                    title="@Model.Name"
+                    data-doc-name="@Model.Name"
+                    data-doc-category="@Model.Category"
+                    data-doc-item-id="@Model.Id"
+                    data-doc-drive-id="@Model.DriveId"
+                    onclick="previewDoc(this)">
+                @Model.Name
+            </button>
+        }
+        else
+        {
+            <a href="@Model.WebUrl"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="chip-doc-card-title"
+               title="@Model.Name">
+                @Model.Name
+            </a>
+        }
+    </div>
+
+    <!-- Meta row -->
+    <div style="margin-top:12px;display:flex;flex-direction:column;gap:4px;">
+        @if (!string.IsNullOrEmpty(Model.CreatedBy))
+        {
+            <div class="chip-doc-meta" style="display:flex;align-items:center;gap:5px;">
+                <i class="bi bi-person" style="color:var(--ch-red-base);font-size:0.75rem;"></i>
+                @Model.CreatedBy
+            </div>
+        }
+        @if (Model.ModifiedDate.HasValue)
+        {
+            <div class="chip-doc-meta" style="display:flex;align-items:center;gap:5px;">
+                <i class="bi bi-clock" style="color:var(--ch-red-base);font-size:0.75rem;"></i>
+                Modified @Model.ModifiedDate.Value.ToString("MMM d, yyyy")
+            </div>
+        }
+        @if (Model.Size.HasValue && Model.Size > 0)
+        {
+            <div class="chip-doc-meta" style="display:flex;align-items:center;gap:5px;">
+                <i class="bi bi-hdd" style="color:var(--ch-red-base);font-size:0.75rem;"></i>
+                @FormatSize(Model.Size)
+            </div>
+        }
+    </div>
+
+    <!-- Open / Preview buttons -->
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--surface-border);display:flex;gap:8px;">
+
+        @if (Model.Category != "Folder" && !string.IsNullOrEmpty(Model.Id))
+        {
+            <button type="button"
+                    class="btn-ch-ghost"
+                    style="flex:1;font-size:0.78rem;padding:5px 10px;justify-content:center;"
+                    data-doc-name="@Model.Name"
+                    data-doc-category="@Model.Category"
+                    data-doc-item-id="@Model.Id"
+                    data-doc-drive-id="@Model.DriveId"
+                    onclick="previewDoc(this)">
+                <i class="bi bi-eye"></i> Preview
+            </button>
+        }
+
+        <a href="@Model.WebUrl"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="btn-ch-secondary"
+           style="flex:1;font-size:0.78rem;padding:5px 10px;justify-content:center;">
+            <i class="bi bi-box-arrow-up-right"></i> Open
+        </a>
+    </div>
+</div>

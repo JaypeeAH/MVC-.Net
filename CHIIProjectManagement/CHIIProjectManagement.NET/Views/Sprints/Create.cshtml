@@ -1,0 +1,165 @@
+@model CHIIProjectManagement.NET.ViewModels.SprintViewModel
+@{
+    ViewData["Title"] = "Create Sprint";
+ var projects = ViewBag.Projects as SelectList;
+}
+
+<!-- Hero Banner -->
+<div class="hero-banner" style="background: linear-gradient(135deg, #E84D8A 0%, #EC1D24 100%);">
+    <div style="position: absolute; inset: 0; overflow: hidden;">
+      <div style="position: absolute; width: 300px; height: 300px; background: rgba(255,255,255,0.1); border-radius: 50%; top: -100px; right: -100px; animation: pulse 3s ease-in-out infinite;"></div>
+        <div style="position: absolute; width: 200px; height: 200px; background: rgba(255,255,255,0.05); border-radius: 50%; bottom: -50px; left: -50px; animation: pulse 4s ease-in-out infinite 1s;"></div>
+    </div>
+    <div class="hero-content">
+   <div class="hero-icon">
+<svg width="60" height="60" viewBox="0 0 24 24" fill="white">
+  <path d="M7 2v11h3v9l7-12h-4l4-8z"/>
+   </svg>
+     </div>
+        <h1 class="hero-title">Create Sprint</h1>
+<p class="hero-subtitle">Plan a new agile sprint for your project</p>
+  </div>
+</div>
+
+<style>
+    @@keyframes pulse {
+     0%, 100% { transform: scale(1); opacity: 0.3; }
+        50% { transform: scale(1.1); opacity: 0.5; }
+    }
+</style>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+  <div class="card">
+      <div class="card-header bg-white">
+    <h5 class="mb-0 fw-bold"><i class="bi bi-plus-circle me-2"></i>New Sprint</h5>
+ </div>
+         <div class="card-body">
+          <form asp-action="Create" method="post">
+  
+         <div class="mb-3">
+      <label asp-for="Name" class="form-label"></label>
+  <input asp-for="Name" class="form-control" placeholder="e.g., Sprint 1, Week 1-2, etc." />
+    <span asp-validation-for="Name" class="text-danger"></span>
+     </div>
+
+      <div class="mb-3">
+   <label asp-for="Description" class="form-label"></label>
+          <textarea asp-for="Description" class="form-control" rows="3" placeholder="Brief description of sprint objectives..."></textarea>
+   <span asp-validation-for="Description" class="text-danger"></span>
+      </div>
+
+    <div class="mb-3">
+              <label asp-for="Goal" class="form-label"></label>
+          <textarea asp-for="Goal" class="form-control" rows="2" placeholder="What do you want to accomplish in this sprint?"></textarea>
+   <span asp-validation-for="Goal" class="text-danger"></span>
+      </div>
+
+         <div class="mb-3">
+       <label asp-for="ProjectId" class="form-label"></label>
+     @if (projects != null)
+            {
+                <select asp-for="ProjectId" class="form-select" asp-items="projects">
+          <option value="">Select a project</option>
+     </select>
+    }
+            else
+ {
+    <select asp-for="ProjectId" class="form-select">
+        <option value="">Select a project</option>
+   </select>
+   }
+ <span asp-validation-for="ProjectId" class="text-danger"></span>
+ </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+     <label asp-for="StartDate" class="form-label"></label>
+     <input asp-for="StartDate" type="date" class="form-control" id="startDate" />
+        <span asp-validation-for="StartDate" class="text-danger"></span>
+  </div>
+
+        <div class="col-md-6 mb-3">
+      <label asp-for="EndDate" class="form-label"></label>
+     <input asp-for="EndDate" type="date" class="form-control" id="endDate" />
+    <span asp-validation-for="EndDate" class="text-danger"></span>
+         </div>
+        </div>
+
+       <div class="alert alert-info" id="durationInfo">
+  <i class="bi bi-info-circle me-2"></i>
+   <span id="durationText">Select dates to calculate sprint duration</span>
+ </div>
+
+    <div class="mb-3">
+     <label asp-for="Status" class="form-label"></label>
+       <select asp-for="Status" class="form-select">
+  <option value="Planning" selected>Planning</option>
+     <option value="Active">Active</option>
+       </select>
+      <span asp-validation-for="Status" class="text-danger"></span>
+       <small class="text-muted">You can start the sprint later from the sprint details</small>
+ </div>
+
+    <div class="d-flex gap-2 mt-4">
+ <button type="submit" class="btn btn-primary btn-lg">
+    <i class="bi bi-check-lg me-2"></i>Create Sprint
+   </button>
+  <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+    <i class="bi bi-x-lg me-2"></i>Cancel
+        </a>
+  </div>
+   </form>
+         </div>
+      </div>
+
+ <!-- Tips Card -->
+    <div class="card mt-4 border-primary">
+    <div class="card-body">
+   <h6 class="fw-bold mb-3"><i class="bi bi-lightbulb text-warning me-2"></i>Sprint Planning Tips</h6>
+   <ul class="mb-0 small">
+    <li class="mb-2">Standard sprints are 1-4 weeks long</li>
+<li class="mb-2">Set a clear, achievable goal for each sprint</li>
+     <li class="mb-2">System will automatically exclude weekends and holidays</li>
+   <li>Review team capacity before committing to user stories</li>
+     </ul>
+        </div>
+      </div>
+ </div>
+</div>
+
+@section Scripts {
+ @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+ 
+    <script>
+       function calculateDuration() {
+     const startDate = document.getElementById('startDate').value;
+     const endDate = document.getElementById('endDate').value;
+     const durationText = document.getElementById('durationText');
+ 
+       if (startDate && endDate) {
+     const start = new Date(startDate);
+    const end = new Date(endDate);
+      const diffTime = Math.abs(end - start);
+     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+     
+   if (end < start) {
+durationText.textContent = '?? End date must be after start date';
+  durationText.parentElement.classList.remove('alert-info');
+      durationText.parentElement.classList.add('alert-danger');
+        } else {
+ durationText.textContent = `?? Sprint duration: ${diffDays} calendar days (working days will be calculated excluding weekends & holidays)`;
+     durationText.parentElement.classList.remove('alert-danger');
+ durationText.parentElement.classList.add('alert-info');
+      }
+       }
+        }
+
+   document.getElementById('startDate')?.addEventListener('change', calculateDuration);
+ document.getElementById('endDate')?.addEventListener('change', calculateDuration);
+  
+ // Set minimum start date to today
+   const today = new Date().toISOString().split('T')[0];
+      document.getElementById('startDate').setAttribute('min', today);
+    </script>
+}

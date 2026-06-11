@@ -1,0 +1,1178 @@
+@model List<RefDepartment>
+@{
+    ViewData["Title"] = "Departments";
+    ViewData["PageIcon"] = "building";
+    Layout = "~/Views/Shared/_ModernLayout.cshtml";
+}
+
+<style>
+    /* Departments Fancy Banner - Sky Blue Theme with Hexagons */
+    .fancy-hero-departments {
+        position: relative;
+        width: 100%;
+        height: 300px;
+        background: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 50%, #0ea5e9 100%);
+        border-radius: 20px;
+        margin-bottom: 40px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(56, 189, 248, 0.3);
+    }
+
+    /* Hexagon pattern */
+    .hexagon-pattern {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M14 16H9v-2h5V9h2v5h5v2h-5v5h-2v-5zM64 16H59v-2h5V9h2v5h5v2h-5v5h-2v-5z' fill='rgba(255,255,255,0.15)' /%3E%3C/svg%3E");
+        animation: hexMove 25s linear infinite;
+    }
+
+    @@keyframes hexMove {
+        0% {
+            transform: translate(0, 0);
+        }
+
+        100% {
+            transform: translate(80px, 80px);
+        }
+    }
+
+    /* Floating building icons */
+    .building-float {
+        position: absolute;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        border-radius: 12px;
+        padding: 15px;
+        font-size: 35px;
+        color: white;
+        animation: buildingFloat 7s ease-in-out infinite;
+    }
+
+    .building-1 {
+        top: 18%;
+        left: 12%;
+        animation-delay: 0s;
+    }
+
+    .building-2 {
+        top: 22%;
+        right: 15%;
+        animation-delay: 2s;
+    }
+
+    .building-3 {
+        bottom: 25%;
+        left: 18%;
+        animation-delay: 4s;
+    }
+
+    @@keyframes buildingFloat {
+        0%, 100% {
+            transform: translateY(0) rotate(0deg);
+        }
+
+        50% {
+            transform: translateY(-18px) rotate(3deg);
+        }
+    }
+
+    /* Hero content */
+    .hero-dept-content {
+        position: relative;
+        z-index: 10;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 40px;
+    }
+
+    /* Icon with expanding rings */
+    .dept-icon-container {
+        position: relative;
+        width: 130px;
+        height: 130px;
+        margin-bottom: 20px;
+    }
+
+    .expand-ring {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        border: 3px solid rgba(255, 255, 255, 0.6);
+        border-radius: 12px;
+        animation: expand 3s ease-out infinite;
+    }
+
+        .expand-ring:nth-child(1) {
+            width: 80%;
+            height: 80%;
+            animation-delay: 0s;
+        }
+
+        .expand-ring:nth-child(2) {
+            width: 90%;
+            height: 90%;
+            animation-delay: 1s;
+        }
+
+        .expand-ring:nth-child(3) {
+            width: 100%;
+            height: 100%;
+            animation-delay: 2s;
+        }
+
+    @@keyframes expand {
+        0% {
+            transform: translate(-50%, -50%) scale(0.8);
+            opacity: 1;
+        }
+
+        100% {
+            transform: translate(-50%, -50%) scale(1.2);
+            opacity: 0;
+        }
+    }
+
+    .dept-icon-bg {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 100px;
+        height: 100px;
+        background: rgba(255, 255, 255, 0.25);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .dept-icon-main {
+        font-size: 50px;
+        color: white;
+        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+        animation: iconBounce 2s ease-in-out infinite;
+    }
+
+    @@keyframes iconBounce {
+        0%, 100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+
+    .dept-title {
+        font-size: 36px;
+        font-weight: 800;
+        color: white;
+        margin-bottom: 12px;
+        text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        letter-spacing: -0.5px;
+        animation: fadeInUp 0.8s ease-out;
+    }
+
+    .dept-subtitle {
+        font-size: 17px;
+        color: rgba(255, 255, 255, 0.95);
+        font-weight: 500;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        animation: fadeInUp 0.8s ease-out 0.2s both;
+    }
+
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Fancy Department Cards */
+    .dept-cards-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 24px;
+        margin-top: 24px;
+    }
+
+    .dept-card {
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        border: 2px solid transparent;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .dept-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #7dd3fc 0%, #38bdf8 50%, #0ea5e9 100%);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .dept-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .dept-card:hover {
+            border-color: #38bdf8;
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(56, 189, 248, 0.2);
+        }
+
+    .dept-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+    }
+
+    .dept-card-icon {
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 100%);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        color: white;
+        box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+    }
+
+    .dept-card-id {
+        background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        color: #0369a1;
+        padding: 8px 16px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 14px;
+        border: 2px solid #bae6fd;
+    }
+
+    .dept-card-body {
+        margin-bottom: 20px;
+    }
+
+    .dept-card-name {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 8px;
+    }
+
+    .dept-card-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .dept-info-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        background: #f0f9ff;
+        color: #0369a1;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .dept-card-actions {
+        display: flex;
+        gap: 12px;
+        padding-top: 20px;
+        border-top: 2px solid #f1f5f9;
+    }
+
+    .dept-action-btn {
+        flex: 1;
+        padding: 12px 20px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+        border: 2px solid;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+        .dept-action-btn.edit {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            color: #92400e;
+            border-color: #fcd34d;
+        }
+
+            .dept-action-btn.edit:hover {
+                background: linear-gradient(135deg, #fde68a 0%, #fcd34d 100%);
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+            }
+
+        .dept-action-btn.delete {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            color: #991b1b;
+            border-color: #fca5a5;
+        }
+
+            .dept-action-btn.delete:hover {
+                background: linear-gradient(135deg, #fecaca 0%, #fca5a5 100%);
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+            }
+
+    /* Grid View Styles */
+    .dept-grid-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 20px;
+        margin-top: 24px;
+    }
+
+    .dept-grid-item {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        border: 2px solid transparent;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .dept-grid-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #7dd3fc 0%, #0ea5e9 100%);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .dept-grid-item:hover::before {
+            transform: scaleX(1);
+        }
+
+        .dept-grid-item:hover {
+            border-color: #38bdf8;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(56, 189, 248, 0.2);
+        }
+
+    .dept-grid-icon {
+        width: 56px;
+        height: 56px;
+        background: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        color: white;
+        margin: 0 auto 16px;
+        box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+    }
+
+    .dept-grid-name {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 8px;
+    }
+
+    .dept-grid-id {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-bottom: 16px;
+    }
+
+    .dept-grid-actions {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+    }
+
+    .dept-grid-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+        .dept-grid-btn.edit {
+            background: #fef3c7;
+            color: #92400e;
+            border-color: #fcd34d;
+        }
+
+            .dept-grid-btn.edit:hover {
+                background: #fde68a;
+                transform: scale(1.1);
+            }
+
+        .dept-grid-btn.delete {
+            background: #fee2e2;
+            color: #991b1b;
+            border-color: #fca5a5;
+        }
+
+            .dept-grid-btn.delete:hover {
+                background: #fecaca;
+                transform: scale(1.1);
+            }
+
+    /* List View Styles */
+    .dept-list-container {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin-top: 24px;
+    }
+
+    .dept-list-item {
+        background: white;
+        border-radius: 12px;
+        padding: 20px 24px;
+        border: 2px solid transparent;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .dept-list-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(180deg, #7dd3fc 0%, #0ea5e9 100%);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .dept-list-item:hover::before {
+            transform: scaleY(1);
+        }
+
+        .dept-list-item:hover {
+            border-color: #38bdf8;
+            transform: translateX(4px);
+            box-shadow: 0 4px 16px rgba(56, 189, 248, 0.2);
+        }
+
+    .dept-list-icon {
+        width: 56px;
+        height: 56px;
+        min-width: 56px;
+        background: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        color: white;
+        box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+    }
+
+    .dept-list-content {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+    }
+
+    .dept-list-info {
+        flex: 1;
+    }
+
+    .dept-list-name {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 6px;
+    }
+
+    .dept-list-meta {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .dept-list-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        background: #f0f9ff;
+        color: #0369a1;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .dept-list-id {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        color: #0369a1;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        border: 1px solid #bae6fd;
+    }
+
+    .dept-list-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .dept-list-btn {
+        padding: 10px 18px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        border: 2px solid;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+        .dept-list-btn.edit {
+            background: #fef3c7;
+            color: #92400e;
+            border-color: #fcd34d;
+        }
+
+            .dept-list-btn.edit:hover {
+                background: #fde68a;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 8px rgba(245, 158, 11, 0.3);
+            }
+
+        .dept-list-btn.delete {
+            background: #fee2e2;
+            color: #991b1b;
+            border-color: #fca5a5;
+        }
+
+            .dept-list-btn.delete:hover {
+                background: #fecaca;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 8px rgba(239, 68, 68, 0.3);
+            }
+
+    /* View Toggle Buttons */
+    .view-toggle {
+        display: inline-flex;
+        background: white;
+        border-radius: 10px;
+        padding: 4px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        border: 2px solid #e5e7eb;
+    }
+
+    .view-toggle-btn {
+        padding: 8px 16px;
+        border: none;
+        background: transparent;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+
+        .view-toggle-btn:hover {
+            background: #f3f4f6;
+            color: var(--text-primary);
+        }
+
+        .view-toggle-btn.active {
+            background: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 100%);
+            color: white;
+            box-shadow: 0 2px 8px rgba(56, 189, 248, 0.3);
+        }
+
+    /* Empty State */
+    .empty-state-fancy {
+        text-align: center;
+        padding: 80px 20px;
+        background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+        border-radius: 20px;
+        border: 2px dashed #38bdf8;
+    }
+
+    .empty-state-icon {
+        font-size: 100px;
+        color: #38bdf8;
+        margin-bottom: 24px;
+        animation: emptyFloat 3s ease-in-out infinite;
+    }
+
+    @@keyframes emptyFloat {
+        0%, 100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+
+    .empty-state-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: #0c4a6e;
+        margin-bottom: 12px;
+    }
+
+    .empty-state-text {
+        font-size: 16px;
+        color: #0369a1;
+        margin-bottom: 24px;
+    }
+
+    /* Fancy Stats Cards with Animations */
+    .fancy-stats-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 24px;
+        margin-bottom: 32px;
+    }
+
+    .fancy-stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        border: 2px solid transparent;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+        /* Animated background pattern for stat cards */
+        .fancy-stat-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            animation: patternMove 20s linear infinite;
+            pointer-events: none;
+        }
+
+    @@keyframes patternMove {
+        0% {
+            transform: translate(0, 0) rotate(0deg);
+        }
+
+        100% {
+            transform: translate(20px, 20px) rotate(360deg);
+        }
+    }
+
+    .fancy-stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 100%;
+        opacity: 0.05;
+        transition: opacity 0.3s ease;
+    }
+
+    .fancy-stat-card.blue::before {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    }
+
+    .fancy-stat-card.green::before {
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    }
+
+    .fancy-stat-card.yellow::before {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    }
+
+    .fancy-stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+    }
+
+        .fancy-stat-card:hover::before {
+            opacity: 0.1;
+        }
+
+    .fancy-stat-card.blue:hover {
+        border-color: #3b82f6;
+    }
+
+    .fancy-stat-card.green:hover {
+        border-color: #22c55e;
+    }
+
+    .fancy-stat-card.yellow:hover {
+        border-color: #f59e0b;
+    }
+
+    .fancy-stat-content {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .fancy-stat-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        color: white;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        animation: iconPulse 3s ease-in-out infinite;
+    }
+
+    @@keyframes iconPulse {
+        0%, 100% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.05);
+        }
+    }
+
+    .fancy-stat-card.blue .fancy-stat-icon {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    }
+
+    .fancy-stat-card.green .fancy-stat-icon {
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    }
+
+    .fancy-stat-card.yellow .fancy-stat-icon {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    }
+
+    .fancy-stat-info {
+        flex: 1;
+    }
+
+    .fancy-stat-value {
+        font-size: 32px;
+        font-weight: 800;
+        color: var(--text-primary);
+        line-height: 1;
+        margin-bottom: 8px;
+    }
+
+    .fancy-stat-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+</style>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="modern-alert success">
+        <i class="bi bi-check-circle-fill"></i>
+        <span>@TempData["SuccessMessage"]</span>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="modern-alert" style="background: #fee2e2; border: 1px solid #fca5a5; color: #991b1b;">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <span>@TempData["ErrorMessage"]</span>
+    </div>
+}
+
+<!-- Fancy Departments Hero Banner -->
+<div class="fancy-hero-departments">
+    <!-- Hexagon pattern -->
+    <div class="hexagon-pattern"></div>
+
+    <!-- Floating buildings -->
+    <div class="building-float building-1">
+        <i class="bi bi-buildings"></i>
+    </div>
+    <div class="building-float building-2">
+        <i class="bi bi-building-fill-gear"></i>
+    </div>
+    <div class="building-float building-3">
+        <i class="bi bi-building-fill"></i>
+    </div>
+
+    <!-- Hero content -->
+    <div class="hero-dept-content">
+        <div class="dept-icon-container">
+            <div class="expand-ring"></div>
+            <div class="expand-ring"></div>
+            <div class="expand-ring"></div>
+            <div class="dept-icon-bg">
+                <i class="bi bi-building dept-icon-main"></i>
+            </div>
+        </div>
+        <h1 class="dept-title">Department Management</h1>
+        <p class="dept-subtitle">Organize your teams and structure</p>
+    </div>
+</div>
+
+<!-- Page Header -->
+<div class="page-header">
+    <h1>Departments</h1>
+    <p class="page-subtitle">
+        <i class="bi bi-lightbulb"></i>
+        <span>Use this page to manage organization's departments</span>
+    </p>
+</div>
+
+<!-- Fancy Stats Row -->
+<div class="fancy-stats-row">
+    <div class="fancy-stat-card blue">
+        <div class="fancy-stat-content">
+            <div class="fancy-stat-icon">
+                <i class="bi bi-building"></i>
+            </div>
+            <div class="fancy-stat-info">
+                <div class="fancy-stat-value">@Model.Count</div>
+                <div class="fancy-stat-label">Total Departments</div>
+            </div>
+        </div>
+    </div>
+    <div class="fancy-stat-card green">
+        <div class="fancy-stat-content">
+            <div class="fancy-stat-icon">
+                <i class="bi bi-people"></i>
+            </div>
+            <div class="fancy-stat-info">
+                <div class="fancy-stat-value">@(ViewBag.TotalEmployees ?? 0)</div>
+                <div class="fancy-stat-label">Total Employees</div>
+            </div>
+        </div>
+    </div>
+    <div class="fancy-stat-card yellow">
+        <div class="fancy-stat-content">
+            <div class="fancy-stat-icon">
+                <i class="bi bi-graph-up"></i>
+            </div>
+            <div class="fancy-stat-info">
+                <div class="fancy-stat-value">-</div>
+                <div class="fancy-stat-label">Active Today</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Action Bar with View Toggle -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="mb-0" style="color: var(--text-primary); font-weight: 700; font-size: 20px;">
+            <i class="bi bi-grid-3x3-gap me-2" style="color: #38bdf8;"></i>Department List
+        </h5>
+        <p style="color: var(--text-muted); font-size: 14px; margin-top: 4px;">Manage your organization's departments</p>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+        <!-- View Toggle -->
+        <div class="view-toggle">
+            <button class="view-toggle-btn active" onclick="switchView('card')" id="cardViewBtn">
+                <i class="bi bi-grid-3x3-gap-fill"></i>
+                <span>Cards</span>
+            </button>
+            <button class="view-toggle-btn" onclick="switchView('list')" id="listViewBtn">
+                <i class="bi bi-list-ul"></i>
+                <span>List</span>
+            </button>
+        </div>
+
+        <!-- Add Button -->
+        <a asp-controller="Maintenance" asp-action="AddDepartment" class="btn-create-new">
+            <i class="bi bi-plus-circle"></i>
+            <span>Add Department</span>
+        </a>
+    </div>
+</div>
+
+<!-- Departments List -->
+@if (Model == null || Model.Count == 0)
+{
+    <div class="empty-state-fancy">
+        <div class="empty-state-icon">
+            <i class="bi bi-building"></i>
+        </div>
+        <h3 class="empty-state-title">No Departments Yet</h3>
+        <p class="empty-state-text">Get started by creating your first department to organize your teams.</p>
+        <a asp-controller="Maintenance" asp-action="AddDepartment" class="btn-create-new" style="width: auto; margin: 0;">
+            <i class="bi bi-plus-circle"></i>
+            <span>Create First Department</span>
+        </a>
+    </div>
+}
+else
+{
+    <!-- Card View -->
+    <div class="dept-cards-container" id="cardView">
+        @foreach (var dept in Model)
+        {
+            <div class="dept-card">
+                <div class="dept-card-header">
+                    <div class="dept-card-icon">
+                        <i class="bi bi-building-fill"></i>
+                    </div>
+                    <div class="dept-card-id">
+                        ID: @dept.DepartmentId
+                    </div>
+                </div>
+
+                <div class="dept-card-body">
+                    <div class="dept-card-name">
+                        @dept.DepartmentName
+                    </div>
+                    <div class="dept-card-info">
+                        <div class="dept-info-badge">
+                            <i class="bi bi-people-fill"></i>
+                            <span>@(ViewBag.EmployeeCounts != null && ViewBag.EmployeeCounts.ContainsKey(dept.DepartmentId) ? ViewBag.EmployeeCounts[dept.DepartmentId] : 0) Employees</span>
+                        </div>
+                        <div class="dept-info-badge">
+                            <i class="bi bi-calendar-check"></i>
+                            <span>Active</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dept-card-actions">
+                    <a asp-controller="Maintenance" asp-action="EditDepartment" asp-route-id="@dept.DepartmentId"
+                       class="dept-action-btn edit">
+                        <i class="bi bi-pencil-fill"></i>
+                        <span>Edit</span>
+                    </a>
+                    <button type="button" class="dept-action-btn delete"
+                            onclick="confirmDelete(@dept.DepartmentId, '@dept.DepartmentName')">
+                        <i class="bi bi-trash-fill"></i>
+                        <span>Delete</span>
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Grid View (Hidden by default) -->
+    <div class="dept-grid-container" id="gridView" style="display: none;">
+        @foreach (var dept in Model)
+        {
+            <div class="dept-grid-item">
+                <div class="dept-grid-icon">
+                    <i class="bi bi-building-fill"></i>
+                </div>
+                <div class="dept-grid-name">@dept.DepartmentName</div>
+                <div class="dept-grid-id">ID: @dept.DepartmentId</div>
+                <div class="dept-grid-actions">
+                    <a asp-controller="Maintenance" asp-action="EditDepartment" asp-route-id="@dept.DepartmentId"
+                       class="dept-grid-btn edit" title="Edit">
+                        <i class="bi bi-pencil-fill"></i>
+                    </a>
+                    <button type="button" class="dept-grid-btn delete" title="Delete"
+                            onclick="confirmDelete(@dept.DepartmentId, '@dept.DepartmentName')">
+                        <i class="bi bi-trash-fill"></i>
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- List View (Hidden by default) -->
+    <div class="dept-list-container" id="listView" style="display: none;">
+        @foreach (var dept in Model)
+        {
+            <div class="dept-list-item">
+                <div class="dept-list-icon">
+                    <i class="bi bi-building-fill"></i>
+                </div>
+                <div class="dept-list-content">
+                    <div class="dept-list-info">
+                        <div class="dept-list-name">@dept.DepartmentName</div>
+                        <div class="dept-list-meta">
+                            <span class="dept-list-id">
+                                <i class="bi bi-hash"></i>
+                                <span>ID: @dept.DepartmentId</span>
+                            </span>
+                            <span class="dept-list-badge">
+                                <i class="bi bi-people-fill"></i>
+                                <span>@(ViewBag.EmployeeCounts != null && ViewBag.EmployeeCounts.ContainsKey(dept.DepartmentId) ? ViewBag.EmployeeCounts[dept.DepartmentId] : 0) Employees</span>
+                            </span>
+                            <span class="dept-list-badge">
+                                <i class="bi bi-calendar-check"></i>
+                                <span>Active</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="dept-list-actions">
+                        <a asp-controller="Maintenance" asp-action="EditDepartment" asp-route-id="@dept.DepartmentId"
+                           class="dept-list-btn edit">
+                            <i class="bi bi-pencil-fill"></i>
+                            <span>Edit</span>
+                        </a>
+                        <button type="button" class="dept-list-btn delete"
+                                onclick="confirmDelete(@dept.DepartmentId, '@dept.DepartmentName')">
+                            <i class="bi bi-trash-fill"></i>
+                            <span>Delete</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);">
+            <div class="modal-header" style="background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); border-radius: 16px 16px 0 0; border-bottom: none; padding: 24px;">
+                <h5 class="modal-title" id="deleteModalLabel" style="color: #991b1b; font-weight: 700; display: flex; align-items: center; gap: 12px;">
+                    <div style="width: 48px; height: 48px; background: #ef4444; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                        <i class="bi bi-exclamation-triangle-fill" style="font-size: 24px; color: white;"></i>
+                    </div>
+                    <span>Confirm Deletion</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="padding: 32px 24px;">
+                <p style="font-size: 16px; color: #374151; margin-bottom: 20px;">
+                    Are you sure you want to delete this department? This action cannot be undone.
+                </p>
+                <div style="background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); padding: 16px; border-radius: 12px; border-left: 4px solid #38bdf8;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="bi bi-building-fill" style="font-size: 24px; color: #0369a1;"></i>
+                        <div>
+                            <div style="font-size: 12px; color: #0369a1; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Department</div>
+                            <div id="departmentNameDisplay" style="font-weight: 700; color: #0c4a6e; font-size: 18px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" style="border-top: 2px solid #f1f5f9; padding: 20px 24px; background: #f9fafb; border-radius: 0 0 16px 16px;">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"
+                        style="padding: 12px 24px; font-weight: 600; border-radius: 10px;">
+                    <i class="bi bi-x-circle me-2"></i>Cancel
+                </button>
+                <form id="deleteForm" method="post" asp-controller="Maintenance" asp-action="DeleteDepartment" style="display: inline; margin: 0;">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="departmentIdToDelete" />
+                    <button type="submit" class="btn btn-danger"
+                            style="padding: 12px 24px; font-weight: 600; border-radius: 10px; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); border: none;">
+                        <i class="bi bi-trash-fill me-2"></i>Delete Department
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+               function confirmDelete(deptId, deptName) {
+                document.getElementById('departmentIdToDelete').value = deptId;
+                document.getElementById('departmentNameDisplay').textContent = deptName;
+            var deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            deleteModal.show();
+        }
+
+               function switchView(viewType) {
+              const cardView = document.getElementById('cardView');
+              const listView = document.getElementById('listView');
+            const cardBtn = document.getElementById('cardViewBtn');
+                   const listBtn = document.getElementById('listViewBtn');
+
+                 if (viewType === 'card') {
+          cardView.style.display = 'grid';
+        listView.style.display = 'none';
+          cardBtn.classList.add('active');
+         listBtn.classList.remove('active');
+                 localStorage.setItem('deptViewType', 'card');
+                   } else {
+          cardView.style.display = 'none';
+           listView.style.display = 'flex';
+                cardBtn.classList.remove('active');
+        listBtn.classList.add('active');
+               localStorage.setItem('deptViewType', 'list');
+                   }
+        }
+
+               // Load saved view preference on page load
+         document.addEventListener('DOMContentLoaded', function() {
+                const savedView = localStorage.getItem('deptViewType') || 'card';
+         if (savedView === 'list') {
+             switchView('list');
+             }
+            });
+    </script>
+}

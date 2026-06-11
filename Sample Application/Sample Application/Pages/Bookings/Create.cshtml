@@ -1,0 +1,128 @@
+@page
+@model Sample_Application.Pages.Bookings.CreateModel
+@{
+    ViewData["Title"] = "Create Booking";
+}
+
+<h1>Create New Booking</h1>
+
+<hr />
+<div class="row">
+    <div class="col-md-8">
+        <form method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            
+ <div class="mb-3">
+       <label asp-for="Booking.MeetingRoomId" class="form-label">Meeting Room</label>
+      <select asp-for="Booking.MeetingRoomId" class="form-select" asp-items="Model.MeetingRooms">
+      <option value="">-- Select a Meeting Room --</option>
+     </select>
+       <span asp-validation-for="Booking.MeetingRoomId" class="text-danger"></span>
+    </div>
+
+   @if (Model.SelectedRoom != null)
+         {
+                <div class="alert alert-info">
+ <strong>Room Info:</strong> @Model.SelectedRoom.Name - Capacity: @Model.SelectedRoom.Capacity people
+   <br />
+              <strong>Location:</strong> @Model.SelectedRoom.Location
+      </div>
+   }
+     
+        <div class="mb-3">
+              <label asp-for="Booking.MeetingTitle" class="form-label"></label>
+      <input asp-for="Booking.MeetingTitle" class="form-control" />
+    <span asp-validation-for="Booking.MeetingTitle" class="text-danger"></span>
+ </div>
+            
+     <div class="mb-3">
+   <label asp-for="Booking.Description" class="form-label"></label>
+     <textarea asp-for="Booking.Description" class="form-control" rows="3"></textarea>
+  <span asp-validation-for="Booking.Description" class="text-danger"></span>
+   </div>
+            
+  <div class="mb-3">
+    <label asp-for="Booking.BookedBy" class="form-label"></label>
+       <input asp-for="Booking.BookedBy" class="form-control" />
+     <span asp-validation-for="Booking.BookedBy" class="text-danger"></span>
+   </div>
+        
+   <div class="mb-3">
+ <label asp-for="Booking.Email" class="form-label"></label>
+     <input asp-for="Booking.Email" class="form-control" type="email" />
+     <span asp-validation-for="Booking.Email" class="text-danger"></span>
+   </div>
+   
+   <div class="row">
+    <div class="col-md-6">
+     <div class="mb-3">
+     <label asp-for="Booking.StartTime" class="form-label"></label>
+        <input asp-for="Booking.StartTime" class="form-control" type="datetime-local" />
+    <span asp-validation-for="Booking.StartTime" class="text-danger"></span>
+       </div>
+          </div>
+     <div class="col-md-6">
+     <div class="mb-3">
+         <label asp-for="Booking.EndTime" class="form-label"></label>
+            <input asp-for="Booking.EndTime" class="form-control" type="datetime-local" />
+    <span asp-validation-for="Booking.EndTime" class="text-danger"></span>
+    </div>
+    </div>
+   </div>
+     
+      <div class="mb-3">
+      <label asp-for="Booking.AttendeeCount" class="form-label"></label>
+     <input asp-for="Booking.AttendeeCount" class="form-control" type="number" min="1" />
+   <span asp-validation-for="Booking.AttendeeCount" class="text-danger"></span>
+   </div>
+         
+          @if (Model.ErrorMessage != null)
+        {
+            <div class="alert alert-danger">
+    @Model.ErrorMessage
+ </div>
+            }
+            
+  <div class="mb-3">
+    <button type="submit" class="btn btn-success">Create Booking</button>
+<a asp-page="Index" class="btn btn-secondary">Cancel</a>
+       </div>
+   </form>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+        <div class="card-header bg-info text-white">
+       <h5 class="mb-0">Booking Tips</h5>
+            </div>
+        <div class="card-body">
+ <ul class="list-unstyled">
+      <li><i class="bi bi-check-circle text-success"></i> Check room availability before booking</li>
+        <li><i class="bi bi-check-circle text-success"></i> Book at least 1 hour in advance</li>
+   <li><i class="bi bi-check-circle text-success"></i> Ensure attendee count doesn't exceed room capacity</li>
+       <li><i class="bi bi-check-circle text-success"></i> Cancel bookings you won't use</li>
+        </ul>
+        </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        // Auto-populate end time (1 hour after start time)
+   document.querySelector('input[name="Booking.StartTime"]').addEventListener('change', function() {
+            var startTime = new Date(this.value);
+            var endTime = new Date(startTime.getTime() + 60 * 60 * 1000); // Add 1 hour
+            
+ var endInput = document.querySelector('input[name="Booking.EndTime"]');
+   var year = endTime.getFullYear();
+  var month = String(endTime.getMonth() + 1).padStart(2, '0');
+  var day = String(endTime.getDate()).padStart(2, '0');
+      var hours = String(endTime.getHours()).padStart(2, '0');
+   var minutes = String(endTime.getMinutes()).padStart(2, '0');
+            
+   endInput.value = `${year}-${month}-${day}T${hours}:${minutes}`;
+        });
+    </script>
+}

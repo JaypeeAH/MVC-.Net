@@ -1,0 +1,124 @@
+<UserControl x:Class="AgentError.Views.MyErrorsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#0F172A">
+    <Grid Margin="32,28">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,4">
+            <TextBlock x:Name="TxtTitle" Text="My Team's Errors"
+                       FontSize="24" FontWeight="Bold" Foreground="#F1F5F9"/>
+            <TextBlock x:Name="TxtSubTitle" Text="All errors you have logged for your agents."
+                       Foreground="#94A3B8" FontSize="13" Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <!-- Filters -->
+        <Border Grid.Row="1" Background="#1E293B" CornerRadius="10" Padding="16,12" Margin="0,16,0,0">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Agent:" Foreground="#94A3B8" FontSize="13"
+                           VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox x:Name="CbFilterAgent" Width="180" Height="34" FontSize="13"
+                          Background="#0F172A" Foreground="#F1F5F9"
+                          BorderBrush="#334155" Margin="0,0,16,0"
+                          SelectionChanged="Filter_Changed"/>
+
+                <TextBlock Text="Severity:" Foreground="#94A3B8" FontSize="13"
+                           VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox x:Name="CbFilterSeverity" Width="140" Height="34" FontSize="13"
+                          Background="#0F172A" Foreground="#F1F5F9"
+                          BorderBrush="#334155" Margin="0,0,16,0"
+                          SelectionChanged="Filter_Changed"/>
+
+                <TextBlock Text="From:" Foreground="#94A3B8" FontSize="13"
+                           VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <DatePicker x:Name="DpFrom" Width="130" Height="34" FontSize="13"
+                            Background="#0F172A" Foreground="#F1F5F9"
+                            BorderBrush="#334155" Margin="0,0,16,0"
+                            SelectedDateChanged="Filter_Changed"/>
+
+                <TextBlock Text="To:" Foreground="#94A3B8" FontSize="13"
+                           VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <DatePicker x:Name="DpTo" Width="130" Height="34" FontSize="13"
+                            Background="#0F172A" Foreground="#F1F5F9"
+                            BorderBrush="#334155" Margin="0,0,16,0"
+                            SelectedDateChanged="Filter_Changed"/>
+
+                <Button Content="?? Reset" Height="34" Padding="14,0"
+                        Background="#334155" Foreground="#F1F5F9"
+                        BorderThickness="0" Cursor="Hand" FontSize="13"
+                        Click="BtnReset_Click">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="14,0">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="#475569"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <!-- Record count -->
+        <TextBlock x:Name="TxtCount" Grid.Row="2"
+                   Foreground="#64748B" FontSize="12" Margin="0,10,0,8"/>
+
+        <!-- Data Grid -->
+        <Border Grid.Row="3" Background="#1E293B" CornerRadius="12">
+            <DataGrid x:Name="DgErrors"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      Background="Transparent"
+                      RowBackground="#1E293B"
+                      AlternatingRowBackground="#243044"
+                      Foreground="#CBD5E1"
+                      GridLinesVisibility="Horizontal"
+                      HorizontalGridLinesBrush="#2D3F55"
+                      BorderThickness="0"
+                      ColumnHeaderHeight="36"
+                      RowHeight="34"
+                      FontSize="13">
+                <DataGrid.ColumnHeaderStyle>
+                    <Style TargetType="DataGridColumnHeader">
+                        <Setter Property="Background" Value="#0F172A"/>
+                        <Setter Property="Foreground" Value="#94A3B8"/>
+                        <Setter Property="FontWeight" Value="SemiBold"/>
+                        <Setter Property="Padding" Value="10,0"/>
+                        <Setter Property="BorderThickness" Value="0"/>
+                    </Style>
+                </DataGrid.ColumnHeaderStyle>
+                <DataGrid.CellStyle>
+                    <Style TargetType="DataGridCell">
+                        <Setter Property="Padding" Value="10,0"/>
+                        <Setter Property="BorderThickness" Value="0"/>
+                        <Setter Property="Foreground" Value="#CBD5E1"/>
+                    </Style>
+                </DataGrid.CellStyle>
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Date" Binding="{Binding CreatedAt, StringFormat='MM/dd/yyyy'}" Width="100"/>
+                    <DataGridTextColumn Header="Agent" Binding="{Binding AgentName}" Width="140"/>
+                    <DataGridTextColumn Header="Supervisor" Binding="{Binding SupervisorName}" Width="140"/>
+                    <DataGridTextColumn Header="Category" Binding="{Binding ErrorCategoryName}" Width="180"/>
+                    <DataGridTextColumn Header="Severity" Binding="{Binding ErrorSeverity}" Width="90"/>
+                    <DataGridTextColumn Header="Account #" Binding="{Binding AccountNumber}" Width="110"/>
+                    <DataGridTextColumn Header="Order #" Binding="{Binding OrderNumber}" Width="110"/>
+                    <DataGridTextColumn Header="Order Type" Binding="{Binding OrderType}" Width="100"/>
+                    <DataGridTextColumn Header="Amount" Binding="{Binding TotalAmount, StringFormat='C2'}" Width="100"/>
+                    <DataGridTextColumn Header="Correction" Binding="{Binding CorrectionAction}" Width="150"/>
+                    <DataGridTextColumn Header="Coached" Binding="{Binding IsRepCoached}" Width="80"/>
+                    <DataGridTextColumn Header="Date Reviewed" Binding="{Binding DateReviewed, StringFormat='MM/dd/yyyy'}" Width="120"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</UserControl>

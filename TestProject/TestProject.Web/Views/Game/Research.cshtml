@@ -1,0 +1,296 @@
+@model TestProject.Web.Models.GameState
+@{
+    ViewData["Title"] = "Research";
+}
+
+<div class="container mt-4">
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <div class="card bg-dark text-white">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col text-center">
+                            <h5>?? Coins</h5>
+                            <h3>@Model.Coins</h3>
+                        </div>
+                        <div class="col text-center">
+                            <h5>?? Wood</h5>
+                            <h3>@Model.Wood</h3>
+                        </div>
+                        <div class="col text-center">
+                            <h5>?? Stone</h5>
+                            <h3>@Model.Stone</h3>
+                        </div>
+                        <div class="col text-center">
+                            <h5>?? Iron</h5>
+                            <h3>@Model.Iron</h3>
+                        </div>
+                        <div class="col text-center">
+                            <h5>?? Completed</h5>
+                            <h3>@Model.CompletedResearch.Count / 18</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!Model.Buildings.Any(b => b.Type == TestProject.Web.Models.Enums.BuildingType.ResearchLab))
+    {
+        <div class="alert alert-warning">
+            <h5>?? Research Lab Required</h5>
+            <p>You need to build a <strong>Research Lab</strong> before you can start researching!</p>
+            <a href="@Url.Action("Buildings", "Game")" class="btn btn-primary">Go to Buildings</a>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-md-9">
+                <h3>?? Research Tree</h3>
+                
+                @{
+                    var branches = new[] { "Agriculture", "Military", "Economy", "Technology" };
+                    var branchColors = new Dictionary<string, string>
+                    {
+                        { "Agriculture", "success" },
+                        { "Military", "danger" },
+                        { "Economy", "warning" },
+                        { "Technology", "info" }
+                    };
+                }
+
+                @foreach (var branch in branches)
+                {
+                    var researches = TestProject.Web.Models.ResearchConfig.GetAllConfigs()
+                        .Where(r => r.Branch == branch)
+                        .OrderBy(r => r.Prerequisites.Count);
+
+                    <div class="card mb-3">
+                        <div class="card-header bg-@branchColors[branch] text-white">
+                            <h5>@branch Branch</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                @foreach (var researchConfig in researches)
+                                {
+                                    var isCompleted = Model.CompletedResearch.Contains(researchConfig.Type);
+                                    var isResearching = Model.ActiveResearches.Any(r => r.Type == researchConfig.Type && !r.IsCompleted);
+                                    var canStart = true;
+                                    var missingPrereqs = new List<string>();
+
+                                    foreach (var prereq in researchConfig.Prerequisites)
+                                    {
+                                        if (!Model.CompletedResearch.Contains(prereq))
+                                        {
+                                            canStart = false;
+                                            missingPrereqs.Add(prereq.ToString());
+                                        }
+                                    }
+
+                                    var canAfford = Model.CanAfford(
+                                        researchConfig.CoinsCost,
+                                        researchConfig.WoodCost,
+                                        researchConfig.StoneCost,
+                                        researchConfig.IronCost
+                                    );
+
+                                    <div class="col-md-6">
+                                        <div class="card h-100 @(isCompleted ? "border-success bg-light" : isResearching ? "border-warning" : canStart && canAfford ? "border-" + branchColors[branch] : "")">
+                                            <div class="card-body">
+                                                <h6>
+                                                    @researchConfig.Name
+                                                    @if (isCompleted)
+                                                    {
+                                                        <span class="badge bg-success float-end">? Complete</span>
+                                                    }
+                                                    else if (isResearching)
+                                                    {
+                                                        <span class="badge bg-warning float-end">? Researching</span>
+                                                    }
+                                                </h6>
+                                                <p class="small text-muted">@researchConfig.Description</p>
+
+                                                @if (!isCompleted && !isResearching)
+                                                {
+                                                    <div class="mb-2">
+                                                        <strong>Cost:</strong><br/>
+                                                        <small>
+                                                            @if (researchConfig.CoinsCost > 0)
+                                                            {
+                                                                <span class="@(Model.Coins >= researchConfig.CoinsCost ? "text-success" : "text-danger")">
+                                                                    ?? @researchConfig.CoinsCost
+                                                                </span>
+                                                                <text> </text>
+                                                            }
+                                                            @if (researchConfig.WoodCost > 0)
+                                                            {
+                                                                <span class="@(Model.Wood >= researchConfig.WoodCost ? "text-success" : "text-danger")">
+                                                                    ?? @researchConfig.WoodCost
+                                                                </span>
+                                                                <text> </text>
+                                                            }
+                                                            @if (researchConfig.StoneCost > 0)
+                                                            {
+                                                                <span class="@(Model.Stone >= researchConfig.StoneCost ? "text-success" : "text-danger")">
+                                                                    ?? @researchConfig.StoneCost
+                                                                </span>
+                                                                <text> </text>
+                                                            }
+                                                            @if (researchConfig.IronCost > 0)
+                                                            {
+                                                                <span class="@(Model.Iron >= researchConfig.IronCost ? "text-success" : "text-danger")">
+                                                                    ?? @researchConfig.IronCost
+                                                                </span>
+                                                            }
+                                                        </small>
+                                                    </div>
+
+                                                    <small class="text-muted">Time: @(researchConfig.ResearchTimeSeconds / 60) min</small>
+
+                                                    @if (missingPrereqs.Any())
+                                                    {
+                                                        <div class="alert alert-warning mt-2 py-1 small">
+                                                            <strong>Requires:</strong><br/>
+                                                            @foreach (var prereq in missingPrereqs)
+                                                            {
+                                                                <span class="badge bg-secondary">@prereq</span>
+                                                            }
+                                                        </div>
+                                                    }
+
+                                                    <form method="post" asp-action="StartResearch" class="mt-2">
+                                                        <input type="hidden" name="researchType" value="@researchConfig.Type" />
+                                                        <button type="submit" 
+                                                                class="btn btn-@branchColors[branch] btn-sm w-100" 
+                                                                @(canStart && canAfford && !isResearching ? "" : "disabled")>
+                                                            Research
+                                                        </button>
+                                                    </form>
+                                                }
+                                                else if (isResearching)
+                                                {
+                                                    var activeResearch = Model.ActiveResearches.First(r => r.Type == researchConfig.Type);
+                                                    if (activeResearch.CompletesAt.HasValue)
+                                                    {
+                                                        var remaining = (activeResearch.CompletesAt.Value - DateTime.UtcNow).TotalSeconds;
+                                                        <div class="progress mt-2">
+                                                            <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                                                 role="progressbar" 
+                                                                 style="width: @(Math.Max(0, 100 - (remaining / researchConfig.ResearchTimeSeconds * 100)))%">
+                                                            </div>
+                                                        </div>
+                                                        <small class="text-muted">@((int)remaining) seconds remaining</small>
+                                                    }
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="col-md-3">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5>? Completed</h5>
+                    </div>
+                    <div class="card-body">
+                        @if (Model.CompletedResearch.Any())
+                        {
+                            <ul class="list-group">
+                                @foreach (var research in Model.CompletedResearch)
+                                {
+                                    var config = TestProject.Web.Models.ResearchConfig.GetConfig(research);
+                                    <li class="list-group-item small">
+                                        <strong>@config.Name</strong><br/>
+                                        <small class="text-muted">@config.Description</small>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <p class="text-muted">No research completed yet.</p>
+                        }
+                    </div>
+                </div>
+
+                <div class="card mt-3">
+                    <div class="card-header bg-warning text-dark">
+                        <h5>? In Progress</h5>
+                    </div>
+                    <div class="card-body">
+                        @if (Model.ActiveResearches.Any(r => !r.IsCompleted))
+                        {
+                            <ul class="list-group">
+                                @foreach (var research in Model.ActiveResearches.Where(r => !r.IsCompleted))
+                                {
+                                    var config = TestProject.Web.Models.ResearchConfig.GetConfig(research.Type);
+                                    <li class="list-group-item small">
+                                        <strong>@config.Name</strong><br/>
+                                        @if (research.CompletesAt.HasValue)
+                                        {
+                                            var remaining = (int)(research.CompletesAt.Value - DateTime.UtcNow).TotalMinutes;
+                                            <small class="text-warning">~@remaining min left</small>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <p class="text-muted">No active research.</p>
+                        }
+                    </div>
+                </div>
+
+                <div class="card mt-3">
+                    <div class="card-header bg-info text-white">
+                        <h5>?? Research Tips</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="small">
+                            <li>Research provides permanent bonuses</li>
+                            <li>Follow prerequisite chains</li>
+                            <li><strong>Mathematics</strong> reduces all costs by 15%</li>
+                            <li>Complete branches for major advantages</li>
+                            <li>Research continues even when offline</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row mt-3">
+        <div class="col-md-12">
+            <a href="@Url.Action("Index", "Game")" class="btn btn-secondary">? Back to Dashboard</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Auto-refresh to update research status
+    setInterval(function() {
+        location.reload();
+    }, 15000); // Reload every 15 seconds
+</script>

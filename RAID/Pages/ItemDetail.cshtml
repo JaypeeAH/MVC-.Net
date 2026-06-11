@@ -1,0 +1,224 @@
+@page "/item/{id:int}"
+@model RAID.Pages.ItemDetailModel
+@using RAID.Models
+@{
+    ViewData["Title"] = Model.Item.Title + " - RAID Item Detail";
+}
+
+<div class="detail-header">
+    <div class="detail-icon @GetTypeClass(Model.Item.Type)">
+        @if (Model.Item.Type == RaidType.Risk)
+        {
+            <svg width='24' height='24' viewBox='0 0 20 20' fill='currentColor'><path fill-rule='evenodd' d='M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z' clip-rule='evenodd'/></svg>
+        }
+        else if (Model.Item.Type == RaidType.Issue)
+        {
+            <svg width='24' height='24' viewBox='0 0 20 20' fill='currentColor'><path fill-rule='evenodd' d='M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z' clip-rule='evenodd'/></svg>
+        }
+        else if (Model.Item.Type == RaidType.Assumption)
+        {
+            <svg width='24' height='24' viewBox='0 0 20 20' fill='currentColor'><path fill-rule='evenodd' d='M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z' clip-rule='evenodd'/></svg>
+        }
+        else if (Model.Item.Type == RaidType.Dependency)
+        {
+            <svg width='24' height='24' viewBox='0 0 20 20' fill='currentColor'><path fill-rule='evenodd' d='M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z' clip-rule='evenodd'/></svg>
+        }
+    </div>
+    <div class="detail-title">
+        <h2>@Model.Item.Title</h2>
+        <div class="detail-meta">
+            <span>Owner: <strong>@Model.Item.Owner</strong></span>
+            <span>•</span>
+            <span>Status: <fluent-badge appearance="@GetStatusAppearance(Model.Item.Status)" size="small">@Model.Item.Status</fluent-badge></span>
+            <span>•</span>
+            <span>Date Raised: <strong>@Model.Item.DateRaised.ToString("MMM dd, yyyy")</strong></span>
+        </div>
+    </div>
+    <div class="detail-actions">
+        <fluent-button appearance="outline" onclick="history.back()">
+            <svg slot="start" width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd"/>
+            </svg>
+            Back
+        </fluent-button>
+    </div>
+</div>
+
+<div class="detail-content">
+    <div class="detail-main">
+        <div class="detail-section">
+            <h3>Description</h3>
+            <div class="detail-description">@Model.Item.Description</div>
+        </div>
+
+        @if (Model.Item.Type == RaidType.Risk && (!string.IsNullOrEmpty(Model.Item.MitigationPlan)))
+        {
+            <div class="detail-section">
+                <h3>Mitigation Plan</h3>
+                <div class="detail-description">@Model.Item.MitigationPlan</div>
+            </div>
+        }
+
+        @if (Model.Item.Type == RaidType.Issue && (!string.IsNullOrEmpty(Model.Item.Resolution)))
+        {
+            <div class="detail-section">
+                <h3>Resolution</h3>
+                <div class="detail-description">@Model.Item.Resolution</div>
+            </div>
+        }
+
+        @if (Model.Item.Type == RaidType.Assumption && (!string.IsNullOrEmpty(Model.Item.ValidationMethod)))
+        {
+            <div class="detail-section">
+                <h3>Validation Method</h3>
+                <div class="detail-description">@Model.Item.ValidationMethod</div>
+            </div>
+        }
+    </div>
+
+    <div class="detail-sidebar">
+        <div class="detail-section">
+            <h3>Details</h3>
+            
+            @if (Model.Item.Type == RaidType.Risk)
+            {
+                @if (!string.IsNullOrEmpty(Model.Item.Probability))
+                {
+                    <div class="detail-field">
+                        <div class="detail-field-label">Probability</div>
+                        <div class="detail-field-value">@Model.Item.Probability</div>
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(Model.Item.Impact))
+                {
+                    <div class="detail-field">
+                        <div class="detail-field-label">Impact</div>
+                        <div class="detail-field-value">@Model.Item.Impact</div>
+                    </div>
+                }
+            }
+            
+            @if (Model.Item.Type == RaidType.Issue && !string.IsNullOrEmpty(Model.Item.Priority))
+            {
+                <div class="detail-field">
+                    <div class="detail-field-label">Priority</div>
+                    <div class="detail-field-value">@Model.Item.Priority</div>
+                </div>
+            }
+            
+            @if (Model.Item.Type == RaidType.Dependency)
+            {
+                @if (!string.IsNullOrEmpty(Model.Item.DependentParty))
+                {
+                    <div class="detail-field">
+                        <div class="detail-field-label">Dependent Party</div>
+                        <div class="detail-field-value">@Model.Item.DependentParty</div>
+                    </div>
+                }
+                @if (Model.Item.ExpectedDeliveryDate.HasValue)
+                {
+                    <div class="detail-field">
+                        <div class="detail-field-label">Expected Delivery</div>
+                        <div class="detail-field-value">@Model.Item.ExpectedDeliveryDate.Value.ToString("MMM dd, yyyy")</div>
+                    </div>
+                }
+            }
+            
+            <div class="detail-field">
+                <div class="detail-field-label">Created By</div>
+                <div class="detail-field-value">@Model.Item.CreatedBy</div>
+            </div>
+            
+            <div class="detail-field">
+                <div class="detail-field-label">Created Date</div>
+                <div class="detail-field-value">@Model.Item.CreatedDate.ToString("MMM dd, yyyy HH:mm")</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="comments-section">
+    <div class="comments-header">
+        <h3>Comments (@Model.Comments.Count)</h3>
+    </div>
+
+    <form method="post" asp-page-handler="AddComment" asp-route-id="@Model.Item.Id" class="comment-form">
+        <textarea asp-for="NewComment" class="comment-input" placeholder="Add a comment..." rows="3"></textarea>
+        <div class="comment-actions">
+            <fluent-button type="button" appearance="stealth">Cancel</fluent-button>
+            <fluent-button type="submit" appearance="accent">
+                <svg slot="start" width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/>
+                </svg>
+                Add Comment
+            </fluent-button>
+        </div>
+    </form>
+
+    @if (Model.Comments.Any())
+    {
+        <div class="comment-list">
+            @foreach (var comment in Model.Comments.OrderByDescending(c => c.CreatedDate))
+            {
+                <div class="comment-item">
+                    <div class="comment-avatar">
+                        @comment.Author.Substring(0, Math.Min(2, comment.Author.Length)).ToUpper()
+                    </div>
+                    <div class="comment-content">
+                        <div class="comment-header">
+                            <span class="comment-author">@comment.Author</span>
+                            <span class="comment-date">@GetRelativeTime(comment.CreatedDate)</span>
+                        </div>
+                        <div class="comment-text">@comment.Text</div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-comments">
+            <p>No comments yet. Be the first to add a comment!</p>
+        </div>
+    }
+</div>
+
+@functions {
+    private string GetTypeClass(RAID.Models.RaidType type)
+    {
+        return type switch
+        {
+            RAID.Models.RaidType.Risk => "risk-card",
+            RAID.Models.RaidType.Issue => "issue-card",
+            RAID.Models.RaidType.Assumption => "assumption-card",
+            RAID.Models.RaidType.Dependency => "dependency-card",
+            _ => ""
+        };
+    }
+
+    private string GetStatusAppearance(string status)
+    {
+        return status switch
+        {
+            "Open" => "accent",
+            "In Progress" => "warning", 
+            "Closed" => "success",
+            "On Hold" => "neutral",
+            _ => "neutral"
+        };
+    }
+    
+    private string GetRelativeTime(DateTime date)
+    {
+        var timeSpan = DateTime.Now - date;
+        
+        if (timeSpan.TotalDays >= 1)
+            return $"{(int)timeSpan.TotalDays}d ago";
+        else if (timeSpan.TotalHours >= 1)
+            return $"{(int)timeSpan.TotalHours}h ago";
+        else if (timeSpan.TotalMinutes >= 1)
+            return $"{(int)timeSpan.TotalMinutes}m ago";
+        else
+            return "just now";
+    }
+}

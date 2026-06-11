@@ -1,0 +1,72 @@
+@page
+@model ErrorModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="error-container">
+    <div class="error-card card">
+        <div class="error-icon">??</div>
+        <h1>Oops! Something went wrong</h1>
+        <p class="text-muted">We're sorry, but an unexpected error occurred.</p>
+        
+        @if (Model.ShowRequestId)
+        {
+            <div class="error-details mt-3">
+                <strong>Request ID:</strong>
+                <code>@Model.RequestId</code>
+            </div>
+        }
+        
+        <div class="error-actions mt-3">
+            <a href="/" class="btn btn-primary">Return Home</a>
+            <a href="javascript:history.back()" class="btn btn-secondary">Go Back</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .error-container {
+        min-height: 60vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+    }
+    
+    .error-card {
+        max-width: 600px;
+        text-align: center;
+        padding: 3rem;
+    }
+    
+    .error-icon {
+        font-size: 5rem;
+        margin-bottom: 1.5rem;
+        animation: pulse 2s ease-in-out infinite;
+    }
+    
+    .error-card h1 {
+        margin-bottom: 1rem;
+    }
+    
+    .error-details {
+        padding: 1rem;
+        background: var(--background-secondary);
+        border-radius: 6px;
+        font-family: monospace;
+        font-size: 0.875rem;
+        text-align: left;
+    }
+    
+    .error-details code {
+        color: var(--cardinal-red);
+        word-break: break-all;
+    }
+    
+    .error-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+    }
+</style>

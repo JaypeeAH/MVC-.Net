@@ -1,0 +1,191 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+/* Hover effects for cards */
+.hover-card {
+    transition: all 0.3s ease;
+}
+
+.hover-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Metric cards */
+.metric-card {
+    transition: all 0.2s ease;
+}
+
+.metric-card:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Enhanced progress bars */
+.progress {
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    transition: width 0.6s ease;
+}
+
+/* Sprint status badges */
+.badge {
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+/* Tab styling improvements */
+.nav-tabs .nav-link {
+    color: #495057;
+    font-weight: 500;
+    border: none;
+    border-bottom: 3px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.nav-tabs .nav-link:hover {
+  border-color: #EC1D24;
+color: #EC1D24;
+}
+
+.nav-tabs .nav-link.active {
+    color: #EC1D24;
+    border-color: #EC1D24;
+    background: transparent;
+}
+
+/* Button enhancements */
+.btn-danger {
+    background: linear-gradient(135deg, #EC1D24 0%, #C41E3A 100%);
+    border: none;
+    font-weight: 600;
+    box-shadow: 0 4px 10px rgba(236, 29, 36, 0.3);
+    transition: all 0.3s ease;
+}
+
+.btn-danger:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(236, 29, 36, 0.4);
+}
+
+/* Card enhancements */
+.card {
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.card-header {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-bottom: 2px solid #dee2e6;
+}
+
+/* Status badges with gradients */
+.bg-info {
+  background: linear-gradient(135deg, #42A5B3 0%, #0078AE 100%) !important;
+}
+
+.bg-success {
+    background: linear-gradient(135deg, #66CC99 0%, #52b788 100%) !important;
+}
+
+.bg-warning {
+    background: linear-gradient(135deg, #FFCC33 0%, #ffc300 100%) !important;
+}
+
+.bg-secondary {
+  background: linear-gradient(135deg, #736F6E 0%, #5a5858 100%) !important;
+}
+
+/* User Story Status Colors */
+.status-in-progress {
+    background: linear-gradient(135deg, #0078AE 0%, #0063b2 100%) !important;
+    color: white !important;
+}
+
+.bg-primary, .status-in-progress-card {
+    background: linear-gradient(135deg, #0078AE 0%, #0063b2 100%) !important;
+    color: white !important;
+}
+
+/* Quick Stats sidebar */
+.quick-stats-card {
+    border-left: 4px solid #EC1D24;
+}
+
+/* Kanban column headers */
+.kanban-header {
+    background: linear-gradient(135deg, #EC1D24 0%, #C41E3A 100%);
+    color: white;
+    font-weight: 600;
+    padding: 1rem;
+    border-radius: 8px 8px 0 0;
+}
+
+/* User story cards in Kanban */
+.story-card {
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.story-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+}
+
+/* Comments section */
+.comment-avatar {
+  width: 40px;
+  height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+/* Timeline enhancements */
+.gantt-bar {
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    transition: all 0.3s ease;
+}
+
+.gantt-bar:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+/* Responsive improvements */
+@media (max-width: 768px) {
+    .metric-card {
+        margin-bottom: 1rem;
+    }
+    
+    .hover-card {
+        margin-bottom: 1rem;
+    }
+}

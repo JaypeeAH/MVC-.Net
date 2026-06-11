@@ -1,0 +1,410 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["PageIcon"] = "speedometer2";
+    Layout = "~/Views/Shared/_ModernLayout.cshtml";
+}
+
+<style>
+    /* Dashboard Fancy Banner - Papillon Purple Theme with Waves */
+    .fancy-hero-dashboard {
+        position: relative;
+        width: 100%;
+        height: 300px;
+        background: linear-gradient(135deg, #c084fc 0%, #a855f7 50%, #9333ea 100%);
+        border-radius: 20px;
+        margin-bottom: 40px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(168, 85, 247, 0.3);
+    }
+
+    /* Animated wave effect */
+    .wave {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 200%;
+        height: 100%;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='rgba(255,255,255,0.1)' d='M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,154.7C960,171,1056,181,1152,165.3C1248,149,1344,107,1392,85.3L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E") repeat-x;
+        animation: wave 15s linear infinite;
+    }
+
+        .wave:nth-child(2) {
+            opacity: 0.5;
+            animation: wave 20s linear infinite reverse;
+        }
+
+    @@keyframes wave {
+        0% {
+            transform: translateX(0);
+        }
+
+        100% {
+            transform: translateX(-50%);
+        }
+    }
+
+    /* Floating dashboard elements */
+    .dashboard-float {
+        position: absolute;
+        animation: dashFloat 8s ease-in-out infinite;
+    }
+
+    .float-chart {
+        width: 80px;
+        height: 80px;
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        border-radius: 12px;
+        top: 20%;
+        right: 15%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 40px;
+        color: white;
+        animation-delay: 0s;
+    }
+
+    .float-gauge {
+        width: 70px;
+        height: 70px;
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        border-radius: 50%;
+        top: 60%;
+        left: 10%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 35px;
+        color: white;
+        animation-delay: 2s;
+    }
+
+    .float-lightning {
+        width: 60px;
+        height: 60px;
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        border-radius: 10px;
+        bottom: 30%;
+        right: 25%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        color: white;
+        animation-delay: 4s;
+    }
+
+    @@keyframes dashFloat {
+        0%, 100% {
+            transform: translateY(0) rotate(0deg);
+        }
+
+        50% {
+            transform: translateY(-20px) rotate(5deg);
+        }
+    }
+
+    /* Hero content */
+    .hero-dash-content {
+        position: relative;
+        z-index: 10;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 40px;
+    }
+
+    /* Main icon with pulse ring */
+    .dash-icon-container {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        margin-bottom: 20px;
+    }
+
+    .pulse-ring {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 100%;
+        height: 100%;
+        border: 3px solid rgba(255, 255, 255, 0.5);
+        border-radius: 50%;
+        animation: pulse 2s ease-out infinite;
+    }
+
+        .pulse-ring:nth-child(2) {
+            animation-delay: 1s;
+        }
+
+    @@keyframes pulse {
+        0% {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+        }
+
+        100% {
+            transform: translate(-50%, -50%) scale(1.5);
+            opacity: 0;
+        }
+    }
+
+    .dash-icon-bg {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 100px;
+        height: 100px;
+        background: rgba(255, 255, 255, 0.25);
+        backdrop-filter: blur(10px);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .dash-icon-main {
+        font-size: 50px;
+        color: white;
+        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+    }
+
+    .dash-title {
+        font-size: 36px;
+        font-weight: 800;
+        color: white;
+        margin-bottom: 12px;
+        text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        letter-spacing: -0.5px;
+        animation: fadeInUp 0.8s ease-out;
+    }
+
+    .dash-subtitle {
+        font-size: 17px;
+        color: rgba(255, 255, 255, 0.95);
+        font-weight: 500;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        animation: fadeInUp 0.8s ease-out 0.2s both;
+    }
+
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .quick-action-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 24px;
+        background: white;
+        border: 2px solid var(--sidebar-border);
+        border-radius: 12px;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        height: 100%;
+    }
+
+        .quick-action-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(99, 102, 241, 0.15);
+        }
+
+    .quick-action-icon {
+        width: 60px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        font-size: 28px;
+        margin-bottom: 16px;
+    }
+
+    .quick-action-text {
+        text-align: center;
+    }
+
+        .quick-action-text h6 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .quick-action-text p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin: 0;
+        }
+</style>
+
+<!-- Fancy Dashboard Hero Banner -->
+<div class="fancy-hero-dashboard">
+    <!-- Animated waves -->
+    <div class="wave"></div>
+    <div class="wave"></div>
+
+    <!-- Floating elements -->
+    <div class="dashboard-float float-chart">
+        <i class="bi bi-bar-chart-fill"></i>
+    </div>
+    <div class="dashboard-float float-gauge">
+        <i class="bi bi-speedometer"></i>
+    </div>
+    <div class="dashboard-float float-lightning">
+        <i class="bi bi-lightning-fill"></i>
+    </div>
+
+    <!-- Hero content -->
+    <div class="hero-dash-content">
+        <div class="dash-icon-container">
+            <div class="pulse-ring"></div>
+            <div class="pulse-ring"></div>
+            <div class="dash-icon-bg">
+                <i class="bi bi-speedometer2 dash-icon-main"></i>
+            </div>
+        </div>
+        <h1 class="dash-title">Dashboard</h1>
+        <p class="dash-subtitle">Welcome to your Attendance Management System</p>
+    </div>
+</div>
+
+<!-- Page Header -->
+<div class="page-header">
+    <h1>Dashboard</h1>
+    <p class="page-subtitle">
+        <i class="bi bi-lightbulb"></i>
+        <span>Welcome to your Attendance Management System</span>
+    </p>
+</div>
+
+<!-- Stats Row -->
+<div class="stats-row">
+    <div class="stat-card blue">
+        <div class="stat-icon">
+            <i class="bi bi-building"></i>
+        </div>
+        <div class="stat-info">
+            <h3>-</h3>
+            <p>Total Departments</p>
+        </div>
+    </div>
+    <div class="stat-card green">
+        <div class="stat-icon">
+            <i class="bi bi-people"></i>
+        </div>
+        <div class="stat-info">
+            <h3>-</h3>
+            <p>Total Employees</p>
+        </div>
+    </div>
+    <div class="stat-card yellow">
+        <div class="stat-icon">
+            <i class="bi bi-calendar-check"></i>
+        </div>
+        <div class="stat-info">
+            <h3>-</h3>
+            <p>Present Today</p>
+        </div>
+    </div>
+    <div class="stat-card pink">
+        <div class="stat-icon">
+            <i class="bi bi-calendar-x"></i>
+        </div>
+        <div class="stat-info">
+            <h3>-</h3>
+            <p>Absent Today</p>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="modern-card" style="margin-top: 32px;">
+    <div class="modern-card-header">
+        <h5 class="mb-0" style="font-weight: 600; color: var(--text-primary);">
+            <i class="bi bi-lightning-fill me-2"></i>Quick Actions
+        </h5>
+    </div>
+    <div class="modern-card-body" style="padding: 32px;">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <a href="@Url.Action("AddDepartment", "Maintenance")" class="quick-action-card">
+                    <div class="quick-action-icon" style="background: #dbeafe; color: #1e40af;">
+                        <i class="bi bi-building-add"></i>
+                    </div>
+                    <div class="quick-action-text">
+                        <h6>Add Department</h6>
+                        <p>Create new department</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="@Url.Action("Index", "Users")" class="quick-action-card">
+                    <div class="quick-action-icon" style="background: #d1fae5; color: #065f46;">
+                        <i class="bi bi-person-plus"></i>
+                    </div>
+                    <div class="quick-action-text">
+                        <h6>Add User</h6>
+                        <p>Register new employee</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="@Url.Action("Index", "Attendance")" class="quick-action-card">
+                    <div class="quick-action-icon" style="background: #fef3c7; color: #92400e;">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
+                    <div class="quick-action-text">
+                        <h6>Mark Attendance</h6>
+                        <p>Record daily attendance</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="@Url.Action("Departments", "Maintenance")" class="quick-action-card">
+                    <div class="quick-action-icon" style="background: #e0e7ff; color: #4338ca;">
+                        <i class="bi bi-bar-chart-fill"></i>
+                    </div>
+                    <div class="quick-action-text">
+                        <h6>View Reports</h6>
+                        <p>Attendance analytics</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="modern-card" style="margin-top: 24px;">
+    <div class="modern-card-header">
+        <h5 class="mb-0" style="font-weight: 600; color: var(--text-primary);">
+            <i class="bi bi-clock-history me-2"></i>Recent Activity
+        </h5>
+    </div>
+    <div class="modern-card-body">
+        <div class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <h5 style="margin-top: 16px; color: var(--text-secondary);">No recent activity</h5>
+            <p>Your recent actions will appear here</p>
+        </div>
+    </div>
+</div>

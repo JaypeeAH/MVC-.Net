@@ -1,0 +1,9 @@
+Id,Name,Description,Order,ColorHex
+1,Customer Service,Customer Service Operations,1,#EC5A62
+2,Clinical Services,Clinical Services Operations,2,#89878B
+3,Human Resource Services,Human Resource Services,3,#3B3D40
+4,Employee Services,Supply Chain Management,4,#FFB900
+5,Information Technology,Information Technology Services,5,#42B3D5
+6,Finance Services,Finance and Accounting Services,6,#69D2B7
+7,Enablement & Governance,Enablement and Governance,7,#B390D4
+8,Procurement Services,Procurement Services,8,#7BB1E8

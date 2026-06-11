@@ -1,0 +1,162 @@
+/* ================================================
+   STAT CARDS - CONSOLIDATED & OPTIMIZED V5.0
+   ================================================
+   This file contains all stat card styles with 
+ maximum specificity and lighter gradient colors
+   ================================================ */
+
+/* Stats Row Layout */
+body .modern-container .content-wrapper .stats-row {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)) !important;
+    gap: 24px !important;
+    margin-bottom: 32px !important;
+}
+
+    /* Base Stat Card Structure */
+    body .modern-container .content-wrapper .stats-row .stat-card {
+        background: white !important;
+        border: none !important;
+        border-radius: 16px !important;
+        padding: 32px 28px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 16px !important;
+        transition: all 0.3s ease !important;
+        position: relative !important;
+        overflow: hidden !important;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08) !important;
+    }
+
+        /* Decorative Background Circle */
+        body .modern-container .content-wrapper .stats-row .stat-card::before {
+            content: '' !important;
+            position: absolute !important;
+            top: -50% !important;
+            right: -20% !important;
+            width: 200px !important;
+            height: 200px !important;
+            background: rgba(255, 255, 255, 0.3) !important;
+            border-radius: 50% !important;
+            transition: all 0.3s ease !important;
+        }
+
+        /* Hover Effects */
+        body .modern-container .content-wrapper .stats-row .stat-card:hover {
+            transform: translateY(-6px) !important;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12) !important;
+        }
+
+            body .modern-container .content-wrapper .stats-row .stat-card:hover::before {
+                transform: scale(1.2) !important;
+            }
+
+        /* Icon Container with Glassmorphism */
+        body .modern-container .content-wrapper .stats-row .stat-card .stat-icon {
+            width: 80px !important;
+            height: 80px !important;
+            border-radius: 16px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            font-size: 40px !important;
+            flex-shrink: 0 !important;
+            background: rgba(255, 255, 255, 0.4) !important;
+            color: rgba(255, 255, 255, 0.95) !important;
+            position: relative !important;
+            z-index: 1 !important;
+            backdrop-filter: blur(10px) !important;
+            border: 2px solid rgba(255, 255, 255, 0.5) !important;
+        }
+
+        /* Text Container */
+        body .modern-container .content-wrapper .stats-row .stat-card .stat-info {
+            text-align: center !important;
+            position: relative !important;
+            z-index: 1 !important;
+        }
+
+            /* Stat Number */
+            body .modern-container .content-wrapper .stats-row .stat-card .stat-info h3 {
+                font-size: 36px !important;
+                font-weight: 700 !important;
+                color: white !important;
+                margin-bottom: 8px !important;
+                margin-top: 0 !important;
+                text-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+            }
+
+            /* Stat Label */
+            body .modern-container .content-wrapper .stats-row .stat-card .stat-info p {
+                font-size: 15px !important;
+                color: white !important;
+                margin: 0 !important;
+                font-weight: 500 !important;
+                text-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+            }
+
+   /* ================================================
+   COLOR VARIANTS - LIGHTER GRADIENTS
+   ================================================ */
+
+        /* BLUE - Departments, Primary Metrics */
+        body .modern-container .content-wrapper .stats-row .stat-card.blue {
+            background: linear-gradient(135deg, #8b9cf6 0%, #7b8ef5 100%) !important;
+        }
+
+        /* GREEN - Employees, Active, Success */
+        body .modern-container .content-wrapper .stats-row .stat-card.green {
+            background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%) !important;
+        }
+
+        /* YELLOW/ORANGE - Warnings, Pending, Active Today */
+        body .modern-container .content-wrapper .stats-row .stat-card.yellow {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%) !important;
+        }
+
+        /* PINK - Absent, Errors, Issues */
+        body .modern-container .content-wrapper .stats-row .stat-card.pink {
+            background: linear-gradient(135deg, #f472b6 0%, #ec4899 100%) !important;
+        }
+
+        /* PURPLE - Optional Metrics */
+        body .modern-container .content-wrapper .stats-row .stat-card.purple {
+            background: linear-gradient(135deg, #a78bfa 0%, #9333ea 100%) !important;
+        }
+
+        /* RED - Critical Issues */
+        body .modern-container .content-wrapper .stats-row .stat-card.red {
+            background: linear-gradient(135deg, #f87171 0%, #ef4444 100%) !important;
+        }
+
+/* ================================================
+   RESPONSIVE DESIGN
+   ================================================ */
+
+@media (max-width: 768px) {
+    body .modern-container .content-wrapper .stats-row {
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+    }
+
+        body .modern-container .content-wrapper .stats-row .stat-card {
+            padding: 24px 20px !important;
+        }
+
+            body .modern-container .content-wrapper .stats-row .stat-card .stat-icon {
+                width: 64px !important;
+                height: 64px !important;
+                font-size: 32px !important;
+            }
+
+            body .modern-container .content-wrapper .stats-row .stat-card .stat-info h3 {
+                font-size: 28px !important;
+            }
+}
+
+/* ================================================
+   VERSION: 5.0 - Consolidated & Optimized
+   LAST UPDATED: 2024
+   ================================================ */

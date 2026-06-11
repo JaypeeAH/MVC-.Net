@@ -1,0 +1,678 @@
+@model List<DocumentItem>
+@{
+    ViewData["Title"] = "Knowledge Hub";
+    var initQuery = ViewData["SearchQuery"]?.ToString() ?? string.Empty;
+}
+
+<style>
+/* ?? Layout ???????????????????????????????????????????????? */
+.kh-wrapper { display:flex; gap:0; min-height:calc(100vh - 120px); margin:-1rem -1.5rem 0; }
+
+/* ?? Sidebar ??????????????????????????????????????????????? */
+.kh-sidebar { width:240px; flex-shrink:0; background:var(--surface-card); border-right:1px solid var(--surface-border); padding:16px 0 32px; position:sticky; top:0; height:calc(100vh - 60px); overflow-y:auto; }
+.kh-sidebar-logo { display:flex; align-items:center; gap:8px; padding:4px 18px 16px; border-bottom:1px solid var(--surface-border); margin-bottom:10px; font-weight:800; font-size:0.95rem; color:var(--text-primary); }
+.kh-sidebar-logo i { color:var(--ch-red-base); font-size:1.1rem; }
+.kh-nav-group { font-size:0.63rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-muted); padding:14px 18px 4px; }
+.kh-nav-item { display:flex; align-items:center; gap:9px; padding:8px 18px; font-size:0.82rem; font-weight:500; color:var(--text-secondary); cursor:pointer; border-left:3px solid transparent; transition:all 0.14s ease; user-select:none; }
+.kh-nav-item:hover { background:var(--surface-card-hover); color:var(--text-primary); }
+.kh-nav-item.active { background:rgba(228,31,53,0.08); color:var(--ch-red-base); border-left-color:var(--ch-red-base); font-weight:700; }
+.kh-nav-item > i:first-child { font-size:0.85rem; width:16px; text-align:center; flex-shrink:0; }
+.kh-nav-chevron { margin-left:auto; font-size:0.65rem; transition:transform 0.22s ease; flex-shrink:0; }
+.kh-nav-item.open .kh-nav-chevron { transform:rotate(90deg); }
+.kh-nav-sub { overflow:hidden; max-height:0; transition:max-height 0.3s ease; }
+.kh-nav-sub.open { max-height:1200px; }
+.kh-nav-sub-item { display:flex; align-items:center; padding:6px 18px 6px 44px; font-size:0.76rem; color:var(--text-muted); cursor:pointer; border-left:3px solid transparent; transition:all 0.12s ease; }
+.kh-nav-sub-item:hover { background:var(--surface-card-hover); color:var(--text-primary); }
+.kh-nav-sub-item.active { color:var(--ch-red-base); font-weight:600; background:rgba(228,31,53,0.05); border-left-color:var(--ch-red-base); }
+
+/* ?? Main ?????????????????????????????????????????????????? */
+.kh-main { flex:1; min-width:0; padding:24px 28px; overflow-y:auto; }
+.kh-panel { display:none; }
+.kh-panel.active { display:block; }
+
+/* ?? Hero ?????????????????????????????????????????????????? */
+.kh-hero { background:linear-gradient(135deg,var(--ch-red-base) 0%,#8b0000 100%); border-radius:var(--radius-lg); padding:28px 32px; margin-bottom:24px; position:relative; overflow:hidden; }
+.kh-hero::before { content:''; position:absolute; top:-30px; right:-30px; width:200px; height:200px; border-radius:50%; background:rgba(255,255,255,0.05); pointer-events:none; }
+.kh-hero-title { font-size:1.35rem; font-weight:800; color:#fff; margin-bottom:4px; }
+.kh-hero-sub { font-size:0.85rem; color:rgba(255,255,255,0.75); margin-bottom:18px; }
+.kh-hero-search { display:flex; align-items:center; gap:10px; background:rgba(255,255,255,0.15); border:1.5px solid rgba(255,255,255,0.3); border-radius:var(--radius-xl); padding:10px 16px; backdrop-filter:blur(8px); max-width:520px; }
+.kh-hero-search input { flex:1; background:none; border:none; outline:none; color:#fff; font-size:0.88rem; }
+.kh-hero-search input::placeholder { color:rgba(255,255,255,0.6); }
+.kh-hero-search i { color:rgba(255,255,255,0.7); flex-shrink:0; }
+
+/* ?? Quick cards ??????????????????????????????????????????? */
+.kh-quick-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); gap:12px; margin-bottom:24px; }
+.kh-quick-card { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:20px 12px; background:var(--surface-card); border:1.5px solid var(--surface-border); border-radius:var(--radius-lg); cursor:pointer; text-decoration:none; transition:border-color 0.14s,box-shadow 0.14s,transform 0.14s; text-align:center; }
+.kh-quick-card:hover { border-color:var(--ch-red-base); box-shadow:0 4px 18px rgba(228,31,53,0.12); transform:translateY(-2px); }
+.kh-qc-icon { width:44px; height:44px; border-radius:var(--radius-md); display:flex; align-items:center; justify-content:center; font-size:1.2rem; color:#fff; }
+.kh-qc-label { font-size:0.8rem; font-weight:700; color:var(--text-primary); }
+.kh-qc-sub { font-size:0.7rem; color:var(--text-muted); margin-top:-6px; }
+
+/* ?? Announcements ????????????????????????????????????????? */
+.kh-announce-list { display:flex; flex-direction:column; gap:10px; margin-bottom:24px; }
+.kh-announce-item { display:flex; gap:14px; align-items:flex-start; padding:14px 16px; background:var(--surface-card); border:1.5px solid var(--surface-border); border-left:4px solid var(--ch-red-base); border-radius:var(--radius-md); }
+.kh-abadge { font-size:0.65rem; font-weight:700; padding:2px 8px; border-radius:999px; background:rgba(228,31,53,0.1); color:var(--ch-red-base); border:1px solid rgba(228,31,53,0.2); white-space:nowrap; flex-shrink:0; margin-top:2px; }
+.kh-atitle { font-size:0.84rem; font-weight:700; color:var(--text-primary); margin-bottom:2px; }
+.kh-ameta  { font-size:0.72rem; color:var(--text-muted); }
+
+/* ?? Section header ???????????????????????????????????????? */
+.kh-sec-hdr { display:flex; align-items:center; gap:12px; margin-bottom:20px; padding-bottom:12px; border-bottom:2px solid var(--surface-border); flex-wrap:wrap; }
+.kh-sec-ico { width:38px; height:38px; border-radius:var(--radius-md); display:flex; align-items:center; justify-content:center; font-size:1rem; color:#fff; flex-shrink:0; }
+.kh-sec-title { font-size:1.05rem; font-weight:800; color:var(--text-primary); line-height:1.2; }
+.kh-sec-sub { font-size:0.78rem; color:var(--text-muted); }
+
+/* ?? Category grid ????????????????????????????????????????? */
+.kh-cat-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; margin-bottom:20px; }
+.kh-cat-card { display:flex; align-items:center; gap:12px; padding:14px 16px; background:var(--surface-card); border:1.5px solid var(--surface-border); border-radius:var(--radius-md); cursor:pointer; transition:border-color 0.14s,background 0.14s; }
+.kh-cat-card:hover { border-color:var(--ch-red-base); background:var(--surface-card-hover); }
+.kh-cat-card:hover .kh-ca { opacity:1; }
+.kh-cd { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+.kh-cn { font-size:0.82rem; font-weight:600; color:var(--text-primary); flex:1; }
+.kh-ca { font-size:0.72rem; color:var(--ch-red-base); opacity:0; transition:opacity 0.12s; }
+
+/* ?? Sub-process chips ????????????????????????????????????? */
+.kh-chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
+.kh-chip { display:inline-flex; align-items:center; padding:6px 14px; font-size:0.78rem; font-weight:600; background:var(--surface-card); border:1.5px solid var(--surface-border); border-radius:999px; cursor:pointer; transition:all 0.13s ease; color:var(--text-secondary); }
+.kh-chip:hover,.kh-chip.active { background:rgba(228,31,53,0.1); border-color:var(--ch-red-base); color:var(--ch-red-base); }
+
+/* ?? Filters ??????????????????????????????????????????????? */
+.chip-filter-select { font-size:0.8rem; padding:5px 10px; border-radius:var(--radius-xl); border:1px solid var(--surface-border); background:var(--surface-input); color:var(--text-primary); cursor:pointer; appearance:auto; max-width:180px; }
+.chip-filter-select:focus { outline:2px solid var(--ch-red-base); outline-offset:1px; }
+.filter-pill { display:inline-flex; align-items:center; gap:5px; font-size:0.76rem; padding:3px 10px; background:rgba(228,31,53,0.12); border-radius:999px; color:var(--text-primary); border:1px solid rgba(228,31,53,0.25); }
+.filter-pill button { background:none; border:none; padding:0; cursor:pointer; color:var(--text-muted); font-size:0.8rem; line-height:1; }
+.filter-pill button:hover { color:var(--ch-red-base); }
+
+/* ?? Placeholder ??????????????????????????????????????????? */
+.kh-ph { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:48px 20px; text-align:center; background:var(--surface-card); border:1.5px dashed var(--surface-border); border-radius:var(--radius-lg); gap:10px; }
+.kh-ph i { font-size:2rem; color:var(--text-muted); opacity:0.4; }
+.kh-ph-title { font-size:0.88rem; font-weight:700; color:var(--text-secondary); }
+.kh-ph-sub { font-size:0.76rem; color:var(--text-muted); }
+
+/* ?? Section label ????????????????????????????????????????? */
+.kh-lbl { font-size:0.7rem; font-weight:700; letter-spacing:0.07em; text-transform:uppercase; color:var(--text-muted); margin-bottom:10px; }
+
+/* Light mode */
+html[data-theme="light"] .kh-sidebar { box-shadow:1px 0 8px rgba(0,0,0,0.06); }
+html[data-theme="light"] .kh-cat-card:hover { background:#fafafa; }
+</style>
+
+<div class="kh-wrapper">
+
+  <!-- ?? SIDEBAR ?????????????????????????????????????????????? -->
+  <nav class="kh-sidebar">
+    <div class="kh-sidebar-logo">
+      <i class="bi bi-book-half"></i> Knowledge Hub
+    </div>
+
+    <div class="kh-nav-item active" onclick="khNav('home',this)">
+      <i class="bi bi-house"></i> Home
+    </div>
+
+    <div class="kh-nav-group">Getting Started</div>
+    <div class="kh-nav-item" onclick="khNav('onboarding',this)"><i class="bi bi-person-check"></i> New Hire Onboarding</div>
+    <div class="kh-nav-item" onclick="khNav('teamoverview',this)"><i class="bi bi-people"></i> Team Overview</div>
+    <div class="kh-nav-item" onclick="khNav('orgstructure',this)"><i class="bi bi-diagram-2"></i> Org Structure</div>
+    <div class="kh-nav-item" onclick="khNav('contacts',this)"><i class="bi bi-person-lines-fill"></i> Key Contacts</div>
+
+    <div class="kh-nav-group">SOPs</div>
+    <div class="kh-nav-item" id="navSopBtn" onclick="khNavSub('navSopSub',this);khNav('sops',this);">
+      <i class="bi bi-file-earmark-text"></i> Customer Support
+      <i class="bi bi-chevron-right kh-nav-chevron"></i>
+    </div>
+    <div class="kh-nav-sub" id="navSopSub">
+      <div class="kh-nav-sub-item" onclick="khChip('Analytics')">Analytics</div>
+      <div class="kh-nav-sub-item" onclick="khChip('Credit')">Credit</div>
+      <div class="kh-nav-sub-item" onclick="khChip('Customer Program')">Customer Program</div>
+      <div class="kh-nav-sub-item" onclick="khChip('Data Validation')">Data Validation</div>
+      <div class="kh-nav-sub-item" onclick="khChip('E-Commerce')">E-Commerce</div>
+      <div class="kh-nav-sub-item" onclick="khChip('Finance')">Finance</div>
+      <div class="kh-nav-sub-item" onclick="khChip('IT & Systems')">IT &amp; Systems</div>
+      <div class="kh-nav-sub-item" onclick="khChip('MFA')">MFA</div>
+      <div class="kh-nav-sub-item" onclick="khChip('NTSC')">NTSC</div>
+      <div class="kh-nav-sub-item" onclick="khChip('Order Management')">Order Management</div>
+      <div class="kh-nav-sub-item" onclick="khChip('Order Processing')">Order Processing</div>
+      <div class="kh-nav-sub-item" onclick="khChip('Order Update')">Order Update</div>
+      <div class="kh-nav-sub-item" onclick="khChip('Order Validation')">Order Validation</div>
+      <div class="kh-nav-sub-item" onclick="khChip('Other')">Other</div>
+      <div class="kh-nav-sub-item" onclick="khChip('Phone Team')">Phone Team</div>
+      <div class="kh-nav-sub-item" onclick="khChip('POD Request')">POD Request</div>
+      <div class="kh-nav-sub-item" onclick="khChip('Product Complaint')">Product Complaint</div>
+      <div class="kh-nav-sub-item" onclick="khChip('Product Information')">Product Information</div>
+      <div class="kh-nav-sub-item" onclick="khChip('Reference Guide')">Reference Guide</div>
+      <div class="kh-nav-sub-item" onclick="khChip('Salesforce')">Salesforce</div>
+      <div class="kh-nav-sub-item" onclick="khChip('Service and Repair')">Service and Repair</div>
+      <div class="kh-nav-sub-item" onclick="khChip('Shipping & Transportation')">Shipping &amp; Transportation</div>
+      <div class="kh-nav-sub-item" onclick="khChip('Supervisor Use')">Supervisor Use</div>
+      <div class="kh-nav-sub-item" onclick="khChip('WO Sent via Email')">WO Sent via Email</div>
+    </div>
+
+    <div class="kh-nav-group">Resources</div>
+    <div class="kh-nav-item" onclick="khNav('tools',this)"><i class="bi bi-tools"></i> Tools &amp; Systems</div>
+    <div class="kh-nav-item" onclick="khNav('updates',this)"><i class="bi bi-megaphone"></i> Updates &amp; Announcements</div>
+    <div class="kh-nav-item" onclick="khNav('training',this)"><i class="bi bi-mortarboard"></i> Training &amp; Development</div>
+    <div class="kh-nav-item" onclick="khNav('metrics',this)"><i class="bi bi-bar-chart-line"></i> Performance &amp; Metrics</div>
+    <div class="kh-nav-item" onclick="khNav('faqs',this)"><i class="bi bi-patch-question"></i> FAQs &amp; Quick Guides</div>
+    <div class="kh-nav-item" onclick="khNav('templates',this)"><i class="bi bi-layout-text-window"></i> Templates &amp; Forms</div>
+
+    <div class="kh-nav-group">Culture</div>
+    <div class="kh-nav-item" onclick="khNav('ci',this)"><i class="bi bi-lightbulb"></i> Continuous Improvement</div>
+    <div class="kh-nav-item" onclick="khNav('engagement',this)"><i class="bi bi-stars"></i> Engagement &amp; Culture</div>
+  </nav>
+
+  <!-- ?? MAIN ????????????????????????????????????????????????? -->
+  <div class="kh-main">
+
+    <!-- ? HOME ???????????????????????????????????????????????? -->
+    <div class="kh-panel active" id="panelHome">
+
+      <div class="kh-hero">
+        <div class="kh-hero-title"><i class="bi bi-book-half me-2"></i>Knowledge Hub</div>
+        <div class="kh-hero-sub">Your single source of truth for SOPs, policies, tools, and team resources.</div>
+        <div class="kh-hero-search">
+          <i class="bi bi-search"></i>
+          <input type="text" id="heroSearch" placeholder="Search the knowledge base…"
+                 autocomplete="off" oninput="heroSearchFn(this.value)" />
+        </div>
+      </div>
+
+      <div class="kh-lbl">Quick Links</div>
+      <div class="kh-quick-grid">
+        <div class="kh-quick-card" onclick="khNav('sops', document.querySelector('#navSopBtn'))">
+          <div class="kh-qc-icon" style="background:linear-gradient(135deg,#e41f35,#8b0000)"><i class="bi bi-file-earmark-text"></i></div>
+          <div class="kh-qc-label">SOPs</div><div class="kh-qc-sub">Standard procedures</div>
+        </div>
+        <div class="kh-quick-card" onclick="khNav('tools', document.querySelector('[onclick*=tools]'))">
+          <div class="kh-qc-icon" style="background:linear-gradient(135deg,#0d6efd,#084298)"><i class="bi bi-tools"></i></div>
+          <div class="kh-qc-label">Tools</div><div class="kh-qc-sub">Systems &amp; guides</div>
+        </div>
+        <div class="kh-quick-card" onclick="khNav('faqs', document.querySelector('[onclick*=faqs]'))">
+          <div class="kh-qc-icon" style="background:linear-gradient(135deg,#198754,#0d5132)"><i class="bi bi-patch-question"></i></div>
+          <div class="kh-qc-label">FAQs</div><div class="kh-qc-sub">Common questions</div>
+        </div>
+        <div class="kh-quick-card" onclick="khNav('training', document.querySelector('[onclick*=training]'))">
+          <div class="kh-qc-icon" style="background:linear-gradient(135deg,#6f42c1,#432874)"><i class="bi bi-mortarboard"></i></div>
+          <div class="kh-qc-label">Training</div><div class="kh-qc-sub">Learning resources</div>
+        </div>
+        <div class="kh-quick-card" onclick="khNav('updates', document.querySelector('[onclick*=updates]'))">
+          <div class="kh-qc-icon" style="background:linear-gradient(135deg,#fd7e14,#9e4c00)"><i class="bi bi-megaphone"></i></div>
+          <div class="kh-qc-label">Updates</div><div class="kh-qc-sub">Announcements</div>
+        </div>
+        <div class="kh-quick-card" onclick="khNav('metrics', document.querySelector('[onclick*=metrics]'))">
+          <div class="kh-qc-icon" style="background:linear-gradient(135deg,#20c997,#0a6b50)"><i class="bi bi-bar-chart-line"></i></div>
+          <div class="kh-qc-label">Metrics</div><div class="kh-qc-sub">KPIs &amp; dashboards</div>
+        </div>
+      </div>
+
+      <div class="kh-lbl">Latest Announcements</div>
+      <div class="kh-announce-list">
+        <div class="kh-announce-item">
+          <span class="kh-abadge">New</span>
+          <div>
+            <div class="kh-atitle">Knowledge Hub Launched</div>
+            <div class="kh-ameta">Use the navigation on the left to explore SOPs, tools, and team resources.</div>
+          </div>
+        </div>
+        <div class="kh-announce-item">
+          <span class="kh-abadge">Reminder</span>
+          <div>
+            <div class="kh-atitle">SOPs are now searchable</div>
+            <div class="kh-ameta">Click <strong>Customer Support</strong> in the sidebar to browse and filter all SOPs by sub-process.</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--surface-card);border:1px solid var(--surface-border);border-radius:var(--radius-md);">
+        <i class="bi bi-files" style="color:var(--ch-red-base)"></i>
+        <span style="font-size:0.82rem;color:var(--text-secondary)">
+          <strong style="color:var(--text-primary)">@Model.Count</strong> document@(Model.Count != 1 ? "s" : "") available in the Knowledge library.
+          <a href="#" onclick="khNav('sops',document.querySelector('#navSopBtn'));return false"
+             style="color:var(--ch-red-base);font-weight:600;margin-left:6px">Browse all ?</a>
+        </span>
+      </div>
+    </div>
+
+    <!-- ? NEW HIRE ONBOARDING ???????????????????????????????? -->
+    <div class="kh-panel" id="panelOnboarding">
+      <div class="kh-sec-hdr">
+        <div class="kh-sec-ico" style="background:linear-gradient(135deg,#e41f35,#8b0000)"><i class="bi bi-person-check"></i></div>
+        <div><div class="kh-sec-title">New Hire Onboarding</div><div class="kh-sec-sub">Everything you need to get started on your first days</div></div>
+      </div>
+      <div class="kh-ph"><i class="bi bi-person-check"></i><div class="kh-ph-title">Coming soon</div><div class="kh-ph-sub">Checklists, system access guides, and first-day resources will appear here.</div></div>
+    </div>
+
+    <!-- ? TEAM OVERVIEW ?????????????????????????????????????? -->
+    <div class="kh-panel" id="panelTeamoverview">
+      <div class="kh-sec-hdr">
+        <div class="kh-sec-ico" style="background:linear-gradient(135deg,#0d6efd,#084298)"><i class="bi bi-people"></i></div>
+        <div><div class="kh-sec-title">Team Overview</div><div class="kh-sec-sub">Who we are, what we do, and how we work</div></div>
+      </div>
+      <div class="kh-ph"><i class="bi bi-people"></i><div class="kh-ph-title">Coming soon</div><div class="kh-ph-sub">Team mission, structure, and key responsibilities will appear here.</div></div>
+    </div>
+
+    <!-- ? ORG STRUCTURE ?????????????????????????????????????? -->
+    <div class="kh-panel" id="panelOrgstructure">
+      <div class="kh-sec-hdr">
+        <div class="kh-sec-ico" style="background:linear-gradient(135deg,#6f42c1,#432874)"><i class="bi bi-diagram-2"></i></div>
+        <div><div class="kh-sec-title">Org Structure</div><div class="kh-sec-sub">Reporting lines and department hierarchy</div></div>
+      </div>
+      <div class="kh-ph"><i class="bi bi-diagram-2"></i><div class="kh-ph-title">Coming soon</div><div class="kh-ph-sub">Organisation charts and reporting structures will appear here.</div></div>
+    </div>
+
+    <!-- ? KEY CONTACTS ??????????????????????????????????????? -->
+    <div class="kh-panel" id="panelContacts">
+      <div class="kh-sec-hdr">
+        <div class="kh-sec-ico" style="background:linear-gradient(135deg,#198754,#0d5132)"><i class="bi bi-person-lines-fill"></i></div>
+        <div><div class="kh-sec-title">Key Contacts / Directory</div><div class="kh-sec-sub">Who to reach out to for what</div></div>
+      </div>
+      <div class="kh-ph"><i class="bi bi-person-lines-fill"></i><div class="kh-ph-title">Coming soon</div><div class="kh-ph-sub">Contact cards for team leads and escalation paths will appear here.</div></div>
+    </div>
+
+    <!-- ? SOPs ??????????????????????????????????????????????? -->
+    <div class="kh-panel" id="panelSops">
+      <div class="kh-sec-hdr">
+        <div class="kh-sec-ico" style="background:linear-gradient(135deg,#e41f35,#8b0000)"><i class="bi bi-file-earmark-text"></i></div>
+        <div><div class="kh-sec-title">SOPs — Customer Support</div><div class="kh-sec-sub">Standard operating procedures — browse and filter by sub-process</div></div>
+        <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+          <span class="chip-badge chip-badge-gray">
+            <i class="bi bi-files me-1"></i><span id="docCountNum">@Model.Count</span> doc@(Model.Count != 1 ? "s" : "")
+          </span>
+          <button type="button" class="btn-ch-ghost" id="clearAllBtn"
+                  style="font-size:0.78rem;padding:4px 10px;display:none" onclick="clearAll()">
+            <i class="bi bi-x-circle me-1"></i>Clear
+          </button>
+        </div>
+      </div>
+
+      <div class="kh-lbl" style="margin-bottom:8px">Filter by Sub-Process</div>
+      <div class="kh-chips" id="subprocessChips">
+        <span class="kh-chip" onclick="toggleChip(this)">Analytics</span>
+        <span class="kh-chip" onclick="toggleChip(this)">Credit</span>
+        <span class="kh-chip" onclick="toggleChip(this)">Customer Program</span>
+        <span class="kh-chip" onclick="toggleChip(this)">Data Validation</span>
+        <span class="kh-chip" onclick="toggleChip(this)">E-Commerce</span>
+        <span class="kh-chip" onclick="toggleChip(this)">Finance</span>
+        <span class="kh-chip" onclick="toggleChip(this)">IT &amp; Systems</span>
+        <span class="kh-chip" onclick="toggleChip(this)">MFA</span>
+        <span class="kh-chip" onclick="toggleChip(this)">NTSC</span>
+        <span class="kh-chip" onclick="toggleChip(this)">Order Management</span>
+        <span class="kh-chip" onclick="toggleChip(this)">Order Processing</span>
+        <span class="kh-chip" onclick="toggleChip(this)">Order Update</span>
+        <span class="kh-chip" onclick="toggleChip(this)">Order Validation</span>
+        <span class="kh-chip" onclick="toggleChip(this)">Other</span>
+        <span class="kh-chip" onclick="toggleChip(this)">Phone Team</span>
+        <span class="kh-chip" onclick="toggleChip(this)">POD Request</span>
+        <span class="kh-chip" onclick="toggleChip(this)">Product Complaint</span>
+        <span class="kh-chip" onclick="toggleChip(this)">Product Information</span>
+        <span class="kh-chip" onclick="toggleChip(this)">Reference Guide</span>
+        <span class="kh-chip" onclick="toggleChip(this)">Salesforce</span>
+        <span class="kh-chip" onclick="toggleChip(this)">Service and Repair</span>
+        <span class="kh-chip" onclick="toggleChip(this)">Shipping &amp; Transportation</span>
+        <span class="kh-chip" onclick="toggleChip(this)">Supervisor Use</span>
+        <span class="kh-chip" onclick="toggleChip(this)">WO Sent via Email</span>
+      </div>
+
+      <div class="chip-search-bar mb-3" style="margin-top:4px">
+        <i class="bi bi-search search-icon"></i>
+        <input type="text" id="docSearchInput" placeholder="Search SOP documents…"
+               value="@initQuery" autocomplete="off" oninput="applyFilters()" />
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 mb-3 align-items-center">
+        <i class="bi bi-funnel text-accent" style="font-size:0.9rem;flex-shrink:0"></i>
+        <select id="filterProcess"     class="chip-filter-select" onchange="applyFilters()"><option value="">All Process Categories</option></select>
+        <select id="filterLob"         class="chip-filter-select" onchange="applyFilters()"><option value="">All Segments</option></select>
+        <select id="filterContentType" class="chip-filter-select" onchange="applyFilters()"><option value="">All Content Types</option></select>
+        <select id="filterOwner"       class="chip-filter-select" onchange="applyFilters()"><option value="">All Owners</option></select>
+      </div>
+
+      <div id="activePills" class="d-flex flex-wrap gap-2 mb-3"></div>
+
+      <div class="chip-results-bar mb-3" id="resultsBar" style="display:none">
+        <i class="bi bi-funnel-fill text-accent"></i>
+        Showing <strong id="resultsCount">0</strong> result(s)<span id="resultsForText"></span>
+      </div>
+
+      <div id="emptyState" class="chip-empty-state" style="display:none">
+        <i class="bi bi-folder-x"></i>
+        <div class="empty-title">No documents match your filters</div>
+        <p style="font-size:0.82rem;margin-top:6px">Try adjusting your search or
+          <a href="#" onclick="clearAll();return false" class="text-accent">clear all filters</a>.
+        </p>
+      </div>
+
+      @if (!Model.Any())
+      {
+        <div class="chip-empty-state">
+          <i class="bi bi-folder-x"></i>
+          <div class="empty-title">No documents found in the Knowledge library</div>
+          <p style="font-size:0.82rem;margin-top:6px">Documents added to SharePoint will appear here.</p>
+        </div>
+      }
+      else
+      {
+        <div class="row g-3" id="docGrid">
+          @foreach (var doc in Model)
+          {
+            <div class="col-sm-6 col-lg-4 col-xl-3 doc-item"
+                 data-name="@doc.Name.ToLower()"
+                 data-process="@doc.Process.ToLower()"
+                 data-subprocess="@doc.SubProcess.ToLower()"
+                 data-lob="@doc.LobSegment.ToLower()"
+                 data-contenttype="@doc.DocContentType.ToLower()"
+                 data-owner="@doc.Owner.ToLower()"
+                 data-search="@((doc.Name + " " + doc.Process + " " + doc.SubProcess + " " + doc.LobSegment + " " + doc.DocContentType + " " + doc.Owner + " " + doc.CreatedBy).ToLower())">
+              @await Html.PartialAsync("_DocumentCard", doc)
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- ? TOOLS & SYSTEMS ???????????????????????????????????? -->
+    <div class="kh-panel" id="panelTools">
+      <div class="kh-sec-hdr">
+        <div class="kh-sec-ico" style="background:linear-gradient(135deg,#0d6efd,#084298)"><i class="bi bi-tools"></i></div>
+        <div><div class="kh-sec-title">Tools &amp; Systems</div><div class="kh-sec-sub">User guides, troubleshooting, and system updates</div></div>
+      </div>
+      <div class="kh-cat-grid">
+        <div class="kh-cat-card"><span class="kh-cd" style="background:#0d6efd"></span><span class="kh-cn">User Guides</span><i class="bi bi-arrow-right kh-ca"></i></div>
+        <div class="kh-cat-card"><span class="kh-cd" style="background:#0d6efd"></span><span class="kh-cn">Troubleshooting</span><i class="bi bi-arrow-right kh-ca"></i></div>
+        <div class="kh-cat-card"><span class="kh-cd" style="background:#0d6efd"></span><span class="kh-cn">System Updates / Releases</span><i class="bi bi-arrow-right kh-ca"></i></div>
+      </div>
+      <div class="kh-ph"><i class="bi bi-tools"></i><div class="kh-ph-title">Coming soon</div><div class="kh-ph-sub">System guides and release notes will appear here.</div></div>
+    </div>
+
+    <!-- ? UPDATES & ANNOUNCEMENTS ???????????????????????????? -->
+    <div class="kh-panel" id="panelUpdates">
+      <div class="kh-sec-hdr">
+        <div class="kh-sec-ico" style="background:linear-gradient(135deg,#fd7e14,#9e4c00)"><i class="bi bi-megaphone"></i></div>
+        <div><div class="kh-sec-title">Updates &amp; Announcements</div><div class="kh-sec-sub">Process updates, policy changes, and leadership communications</div></div>
+      </div>
+      <div class="kh-cat-grid">
+        <div class="kh-cat-card"><span class="kh-cd" style="background:#fd7e14"></span><span class="kh-cn">Process Updates</span><i class="bi bi-arrow-right kh-ca"></i></div>
+        <div class="kh-cat-card"><span class="kh-cd" style="background:#fd7e14"></span><span class="kh-cn">Policy Changes</span><i class="bi bi-arrow-right kh-ca"></i></div>
+        <div class="kh-cat-card"><span class="kh-cd" style="background:#fd7e14"></span><span class="kh-cn">Leadership Communications</span><i class="bi bi-arrow-right kh-ca"></i></div>
+      </div>
+      <div class="kh-ph"><i class="bi bi-megaphone"></i><div class="kh-ph-title">Coming soon</div><div class="kh-ph-sub">Process updates and leadership messages will appear here.</div></div>
+    </div>
+
+    <!-- ? TRAINING & DEVELOPMENT ????????????????????????????? -->
+    <div class="kh-panel" id="panelTraining">
+      <div class="kh-sec-hdr">
+        <div class="kh-sec-ico" style="background:linear-gradient(135deg,#6f42c1,#432874)"><i class="bi bi-mortarboard"></i></div>
+        <div><div class="kh-sec-title">Training &amp; Development</div><div class="kh-sec-sub">Training modules and upskilling resources</div></div>
+      </div>
+      <div class="kh-cat-grid">
+        <div class="kh-cat-card"><span class="kh-cd" style="background:#6f42c1"></span><span class="kh-cn">Training Modules</span><i class="bi bi-arrow-right kh-ca"></i></div>
+        <div class="kh-cat-card"><span class="kh-cd" style="background:#6f42c1"></span><span class="kh-cn">Upskilling Resources</span><i class="bi bi-arrow-right kh-ca"></i></div>
+      </div>
+      <div class="kh-ph"><i class="bi bi-mortarboard"></i><div class="kh-ph-title">Coming soon</div><div class="kh-ph-sub">Training modules and learning paths will appear here.</div></div>
+    </div>
+
+    <!-- ? PERFORMANCE & METRICS ?????????????????????????????? -->
+    <div class="kh-panel" id="panelMetrics">
+      <div class="kh-sec-hdr">
+        <div class="kh-sec-ico" style="background:linear-gradient(135deg,#20c997,#0a6b50)"><i class="bi bi-bar-chart-line"></i></div>
+        <div><div class="kh-sec-title">Performance &amp; Metrics</div><div class="kh-sec-sub">KPI definitions, scorecards, and dashboards</div></div>
+      </div>
+      <div class="kh-cat-grid">
+        <div class="kh-cat-card"><span class="kh-cd" style="background:#20c997"></span><span class="kh-cn">KPI Definitions</span><i class="bi bi-arrow-right kh-ca"></i></div>
+        <div class="kh-cat-card">
+          <span class="kh-cd" style="background:#20c997"></span>
+          <span class="kh-cn">Scorecards</span>
+          <span style="font-size:0.65rem;color:var(--ch-red-base);font-weight:700;margin-left:auto;white-space:nowrap">Tower ?</span>
+        </div>
+        <div class="kh-cat-card"><span class="kh-cd" style="background:#20c997"></span><span class="kh-cn">Reporting Guidelines</span><i class="bi bi-arrow-right kh-ca"></i></div>
+        <div class="kh-cat-card">
+          <span class="kh-cd" style="background:#20c997"></span>
+          <span class="kh-cn">Dashboards</span>
+          <span style="font-size:0.65rem;color:var(--ch-red-base);font-weight:700;margin-left:auto;white-space:nowrap">Tower ?</span>
+        </div>
+      </div>
+      <div class="kh-ph"><i class="bi bi-bar-chart-line"></i><div class="kh-ph-title">Coming soon</div><div class="kh-ph-sub">Scorecards and dashboards will link to Mehdi&#39;s Tower project once available.</div></div>
+    </div>
+
+    <!-- ? FAQs & QUICK GUIDES ???????????????????????????????? -->
+    <div class="kh-panel" id="panelFaqs">
+      <div class="kh-sec-hdr">
+        <div class="kh-sec-ico" style="background:linear-gradient(135deg,#198754,#0d5132)"><i class="bi bi-patch-question"></i></div>
+        <div><div class="kh-sec-title">FAQs &amp; Quick Guides</div><div class="kh-sec-sub">Frequently asked questions, quick references, and common fixes</div></div>
+      </div>
+      <div class="kh-cat-grid">
+        <div class="kh-cat-card"><span class="kh-cd" style="background:#198754"></span><span class="kh-cn">Frequently Asked Questions</span><i class="bi bi-arrow-right kh-ca"></i></div>
+        <div class="kh-cat-card"><span class="kh-cd" style="background:#198754"></span><span class="kh-cn">Quick Reference Guide</span><i class="bi bi-arrow-right kh-ca"></i></div>
+        <div class="kh-cat-card"><span class="kh-cd" style="background:#198754"></span><span class="kh-cn">Common Issues &amp; Fixes</span><i class="bi bi-arrow-right kh-ca"></i></div>
+      </div>
+      <div class="kh-ph"><i class="bi bi-patch-question"></i><div class="kh-ph-title">Coming soon</div><div class="kh-ph-sub">FAQ articles and quick reference guides will appear here.</div></div>
+    </div>
+
+    <!-- ? TEMPLATES & FORMS ?????????????????????????????????? -->
+    <div class="kh-panel" id="panelTemplates">
+      <div class="kh-sec-hdr">
+        <div class="kh-sec-ico" style="background:linear-gradient(135deg,#0dcaf0,#087990)"><i class="bi bi-layout-text-window"></i></div>
+        <div><div class="kh-sec-title">Templates &amp; Forms</div><div class="kh-sec-sub">Email templates, process forms, request forms, and trackers</div></div>
+      </div>
+      <div class="kh-cat-grid">
+        <div class="kh-cat-card"><span class="kh-cd" style="background:#0dcaf0"></span><span class="kh-cn">Email Templates</span><i class="bi bi-arrow-right kh-ca"></i></div>
+        <div class="kh-cat-card"><span class="kh-cd" style="background:#0dcaf0"></span><span class="kh-cn">Process Templates</span><i class="bi bi-arrow-right kh-ca"></i></div>
+        <div class="kh-cat-card"><span class="kh-cd" style="background:#0dcaf0"></span><span class="kh-cn">Request Forms</span><i class="bi bi-arrow-right kh-ca"></i></div>
+        <div class="kh-cat-card"><span class="kh-cd" style="background:#0dcaf0"></span><span class="kh-cn">Reports / Trackers</span><i class="bi bi-arrow-right kh-ca"></i></div>
+      </div>
+      <div class="kh-ph"><i class="bi bi-layout-text-window"></i><div class="kh-ph-title">Coming soon</div><div class="kh-ph-sub">Templates and forms will be uploaded here when ready.</div></div>
+    </div>
+
+    <!-- ? CONTINUOUS IMPROVEMENT ????????????????????????????? -->
+    <div class="kh-panel" id="panelCi">
+      <div class="kh-sec-hdr">
+        <div class="kh-sec-ico" style="background:linear-gradient(135deg,#ffc107,#856404)"><i class="bi bi-lightbulb"></i></div>
+        <div><div class="kh-sec-title">Continuous Improvement</div><div class="kh-sec-sub">Process improvement projects and innovation ideas</div></div>
+      </div>
+      <div class="kh-cat-grid">
+        <div class="kh-cat-card"><span class="kh-cd" style="background:#ffc107"></span><span class="kh-cn">Process Improvement Projects</span><i class="bi bi-arrow-right kh-ca"></i></div>
+        <div class="kh-cat-card"><span class="kh-cd" style="background:#ffc107"></span><span class="kh-cn">Innovation Ideas</span><i class="bi bi-arrow-right kh-ca"></i></div>
+      </div>
+      <div class="kh-ph"><i class="bi bi-lightbulb"></i><div class="kh-ph-title">Coming soon</div><div class="kh-ph-sub">CI projects and innovation submissions will appear here.</div></div>
+    </div>
+
+    <!-- ? ENGAGEMENT & CULTURE ??????????????????????????????? -->
+    <div class="kh-panel" id="panelEngagement">
+      <div class="kh-sec-hdr">
+        <div class="kh-sec-ico" style="background:linear-gradient(135deg,#d63384,#6a0032)"><i class="bi bi-stars"></i></div>
+        <div><div class="kh-sec-title">Engagement &amp; Culture</div><div class="kh-sec-sub">CSR activities, events, and recognition programs</div></div>
+      </div>
+      <div class="kh-cat-grid">
+        <div class="kh-cat-card"><span class="kh-cd" style="background:#d63384"></span><span class="kh-cn">CSR Activities</span><i class="bi bi-arrow-right kh-ca"></i></div>
+        <div class="kh-cat-card"><span class="kh-cd" style="background:#d63384"></span><span class="kh-cn">Events &amp; Town Halls</span><i class="bi bi-arrow-right kh-ca"></i></div>
+        <div class="kh-cat-card"><span class="kh-cd" style="background:#d63384"></span><span class="kh-cn">Recognition Programs</span><i class="bi bi-arrow-right kh-ca"></i></div>
+      </div>
+      <div class="kh-ph"><i class="bi bi-stars"></i><div class="kh-ph-title">Coming soon</div><div class="kh-ph-sub">Engagement activities and recognition highlights will appear here.</div></div>
+    </div>
+
+  </div><!-- /.kh-main -->
+</div><!-- /.kh-wrapper -->
+
+@section Scripts {
+<script>
+(function () {
+    'use strict';
+
+    /* ?? Panel map ?????????????????????????????????????????? */
+    var panels = {
+        home:'panelHome', onboarding:'panelOnboarding', teamoverview:'panelTeamoverview',
+        orgstructure:'panelOrgstructure', contacts:'panelContacts',
+        sops:'panelSops', tools:'panelTools', updates:'panelUpdates',
+        training:'panelTraining', metrics:'panelMetrics', faqs:'panelFaqs',
+        templates:'panelTemplates', ci:'panelCi', engagement:'panelEngagement'
+    };
+
+    /* ?? Navigate to a panel ???????????????????????????????? */
+    window.khNav = function (key, btn) {
+        Object.values(panels).forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.classList.remove('active');
+        });
+        var target = document.getElementById(panels[key]);
+        if (target) target.classList.add('active');
+
+        document.querySelectorAll('.kh-nav-item').forEach(function (el) {
+            el.classList.remove('active');
+        });
+        if (btn && btn.classList) btn.classList.add('active');
+    };
+
+    /* ?? Toggle sidebar sub-menu ???????????????????????????? */
+    window.khNavSub = function (subId, btn) {
+        var sub = document.getElementById(subId);
+        if (!sub) return;
+        var open = sub.classList.contains('open');
+        sub.classList.toggle('open', !open);
+        btn.classList.toggle('open', !open);
+    };
+
+    /* ?? Hero search ???????????????????????????????????????? */
+    window.heroSearchFn = function (val) {
+        if (!val.trim()) return;
+        khNav('sops', document.getElementById('navSopBtn'));
+        setTimeout(function () {
+            var inp = document.getElementById('docSearchInput');
+            if (inp) { inp.value = val; applyFilters(); }
+        }, 30);
+    };
+
+    /* ?? Chip filter (sub-process) ?????????????????????????? */
+    var activeChip = '';
+
+    window.toggleChip = function (chip) {
+        var val = chip.textContent.trim();
+        document.querySelectorAll('.kh-chip').forEach(function (c) { c.classList.remove('active'); });
+        if (activeChip === val) {
+            activeChip = '';
+        } else {
+            activeChip = val;
+            chip.classList.add('active');
+        }
+        applyFilters();
+    };
+
+    /* Called from sidebar sub-nav ?? navigate + pre-select chip */
+    window.khChip = function (val) {
+        khNav('sops', document.getElementById('navSopBtn'));
+        /* Open the sub-menu if closed */
+        var sub = document.getElementById('navSopSub');
+        var btn = document.getElementById('navSopBtn');
+        if (sub && !sub.classList.contains('open')) {
+            sub.classList.add('open'); btn.classList.add('open');
+        }
+        activeChip = val;
+        document.querySelectorAll('.kh-chip').forEach(function (c) {
+            c.classList.toggle('active', c.textContent.trim() === val);
+        });
+        /* Highlight sidebar sub-item */
+        document.querySelectorAll('.kh-nav-sub-item').forEach(function (el) {
+            el.classList.toggle('active', el.textContent.trim() === val);
+        });
+        setTimeout(applyFilters, 30);
+    };
+
+    /* ?? Document grid filters ?????????????????????????????? */
+    var allItems = Array.from(document.querySelectorAll('.doc-item'));
+
+    function populateSelect(id, values) {
+        var sel = document.getElementById(id);
+        if (!sel) return;
+        var unique = [...new Set(values.filter(Boolean).map(function (v) {
+            return v.trim();
+        }).filter(function (v) { return v.length > 0; }))].sort();
+        unique.forEach(function (v) {
+            var o = document.createElement('option');
+            o.value = v.toLowerCase(); o.textContent = v;
+            sel.appendChild(o);
+        });
+    }
+    populateSelect('filterProcess',     allItems.map(function (el) { return el.dataset.process; }));
+    populateSelect('filterLob',         allItems.map(function (el) { return el.dataset.lob; }));
+    populateSelect('filterContentType', allItems.map(function (el) { return el.dataset.contenttype; }));
+    populateSelect('filterOwner',       allItems.map(function (el) { return el.dataset.owner; }));
+
+    window.applyFilters = function () {
+        var q       = (document.getElementById('docSearchInput') ? document.getElementById('docSearchInput').value : '').toLowerCase().trim();
+        var process = document.getElementById('filterProcess')     ? document.getElementById('filterProcess').value     : '';
+        var lob     = document.getElementById('filterLob')         ? document.getElementById('filterLob').value         : '';
+        var ct      = document.getElementById('filterContentType') ? document.getElementById('filterContentType').value : '';
+        var owner   = document.getElementById('filterOwner')       ? document.getElementById('filterOwner').value       : '';
+        var sub     = activeChip.toLowerCase();
+
+        var visible = 0;
+        allItems.forEach(function (el) {
+            var match =
+                (!q       || el.dataset.search.includes(q))       &&
+                (!process || el.dataset.process === process)       &&
+                (!sub     || el.dataset.subprocess.includes(sub))  &&
+                (!lob     || el.dataset.lob === lob)               &&
+                (!ct      || el.dataset.contenttype === ct)        &&
+                (!owner   || el.dataset.owner === owner);
+            el.style.display = match ? '' : 'none';
+            if (match) visible++;
+        });
+
+        var cn = document.getElementById('docCountNum');
+        if (cn) cn.textContent = visible;
+
+        var hasF = q || process || sub || lob || ct || owner;
+        var bar  = document.getElementById('resultsBar');
+        if (bar) {
+            bar.style.display = hasF ? '' : 'none';
+            document.getElementById('resultsCount').textContent   = visible;
+            document.getElementById('resultsForText').textContent = q ? ' for "' + q + '"' : '';
+        }
+        var empty = document.getElementById('emptyState');
+        if (empty) empty.style.display = (visible === 0 && allItems.length > 0) ? '' : 'none';
+        var grid  = document.getElementById('docGrid');
+        if (grid)  grid.style.display  = visible === 0 ? 'none' : '';
+        var cb    = document.getElementById('clearAllBtn');
+        if (cb)    cb.style.display    = hasF ? '' : 'none';
+        renderPills(q, process, sub, lob, ct, owner);
+    };
+
+    function renderPills(q, process, sub, lob, ct, owner) {
+        var pills = document.getElementById('activePills');
+        if (!pills) return;
+        pills.innerHTML = '';
+        function add(label, fn) {
+            var d = document.createElement('div');
+            d.className = 'filter-pill';
+            d.innerHTML = '<span>' + label + '</span><button onclick="(' + fn.toString() + ')();applyFilters()" title="Remove">\u00D7</button>';
+            pills.appendChild(d);
+        }
+        if (q)       add('Search: "' + q + '"',    function () { document.getElementById('docSearchInput').value = ''; });
+        if (process) add('Process: ' + process,    function () { document.getElementById('filterProcess').value = ''; });
+        if (sub)     add('Sub: ' + sub,             function () { activeChip = ''; document.querySelectorAll('.kh-chip').forEach(function (c) { c.classList.remove('active'); }); });
+        if (lob)     add('Segment: ' + lob,         function () { document.getElementById('filterLob').value = ''; });
+        if (ct)      add('Type: ' + ct,              function () { document.getElementById('filterContentType').value = ''; });
+        if (owner)   add('Owner: ' + owner,          function () { document.getElementById('filterOwner').value = ''; });
+    }
+
+    window.clearAll = function () {
+        var inp = document.getElementById('docSearchInput');
+        if (inp) inp.value = '';
+        ['filterProcess', 'filterLob', 'filterContentType', 'filterOwner'].forEach(function (id) {
+            var el = document.getElementById(id); if (el) el.value = '';
+        });
+        activeChip = '';
+        document.querySelectorAll('.kh-chip').forEach(function (c) { c.classList.remove('active'); });
+        document.querySelectorAll('.kh-nav-sub-item').forEach(function (el) { el.classList.remove('active'); });
+        applyFilters();
+    };
+
+    /* Init with URL ?q= parameter */
+    var initQ = '@initQuery'.trim();
+    if (initQ) {
+        khNav('sops', document.getElementById('navSopBtn'));
+        setTimeout(function () {
+            var inp = document.getElementById('docSearchInput');
+            if (inp) { inp.value = initQ; applyFilters(); }
+        }, 30);
+    }
+})();
+</script>
+}

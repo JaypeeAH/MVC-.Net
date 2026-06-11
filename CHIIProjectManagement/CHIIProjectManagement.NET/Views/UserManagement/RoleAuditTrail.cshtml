@@ -1,0 +1,144 @@
+@model IEnumerable<UserRoleAudit>
+@{
+    ViewData["Title"] = "Role Audit Trail";
+    var userId = ViewBag.UserId as string;
+    var userName = ViewBag.UserName as string;
+}
+
+<!-- Hero Banner -->
+<div class="hero-banner">
+    <div class="hero-content">
+   <div class="hero-icon">??</div>
+<h1 class="hero-title">Role Audit Trail</h1>
+        <p class="hero-subtitle">Complete history of role changes for @userName</p>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="mb-3">
+      <a asp-action="Index" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-2"></i>Back to User Management
+    </a>
+ </div>
+
+      <!-- User Info Card -->
+   <div class="card mb-4">
+   <div class="card-body">
+   <div class="d-flex align-items-center gap-3">
+    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
+    style="width: 60px; height: 60px; font-size: 1.5rem; font-weight: 700;">
+      @(userName?.Split(' ').FirstOrDefault()?.Substring(0, 1) ?? "")@(userName?.Split(' ').LastOrDefault()?.Substring(0, 1) ?? "")
+       </div>
+          <div>
+        <h4 class="mb-0 fw-bold">@userName</h4>
+        <p class="mb-0 text-muted">Role Change History</p>
+       </div>
+     </div>
+  </div>
+  </div>
+
+  @if (Model.Any())
+      {
+       <!-- Timeline -->
+  <div class="position-relative">
+   <!-- Timeline Line -->
+     <div class="position-absolute top-0 bottom-0 start-0 ms-4 border-start border-2 border-primary" style="margin-left: 30px !important;"></div>
+         
+       @foreach (var audit in Model.OrderByDescending(a => a.ChangedDate))
+       {
+  <div class="card mb-3 ms-5 position-relative">
+    <!-- Timeline Dot -->
+  <div class="position-absolute top-50 translate-middle-y bg-primary rounded-circle border border-3 border-white" 
+    style="left: -33px; width: 20px; height: 20px;"></div>
+     
+   <div class="card-body">
+        <div class="row">
+       <div class="col-md-8">
+      <div class="mb-3">
+   <h6 class="fw-bold mb-2">
+   <i class="bi bi-arrow-right-circle me-2 text-primary"></i>Role Changed
+</h6>
+        <div class="d-flex align-items-center gap-3">
+       <span class="badge bg-danger px-3 py-2">@audit.PreviousRole</span>
+<i class="bi bi-arrow-right text-muted"></i>
+      <span class="badge bg-success px-3 py-2">@audit.NewRole</span>
+        </div>
+       </div>
+        
+     @if (!string.IsNullOrEmpty(audit.Reason))
+    {
+ <div class="mb-3">
+          <h6 class="fw-bold mb-2 small text-muted">
+       <i class="bi bi-chat-left-quote me-2"></i>Reason
+   </h6>
+        <p class="mb-0 bg-light p-3 rounded">@audit.Reason</p>
+        </div>
+      }
+   </div>
+   
+         <div class="col-md-4">
+      <div class="text-md-end">
+      <div class="mb-2">
+ <i class="bi bi-person text-muted me-2"></i>
+        <strong>Changed by:</strong>
+   <span class="badge bg-secondary">@audit.ChangedByUser.FullName</span>
+  </div>
+     <div class="mb-2">
+      <i class="bi bi-calendar-event text-muted me-2"></i>
+  <strong>Date:</strong>
+   <span>@audit.ChangedDate.ToString("MMM dd, yyyy")</span>
+      </div>
+     <div>
+       <i class="bi bi-clock text-muted me-2"></i>
+  <strong>Time:</strong>
+         <span>@audit.ChangedDate.ToString("hh:mm tt")</span>
+    </div>
+     </div>
+   </div>
+   </div>
+     </div>
+   </div>
+    }
+      </div>
+
+     <!-- Summary Card -->
+ <div class="card border-primary mt-4">
+           <div class="card-body">
+<h6 class="fw-bold mb-3"><i class="bi bi-graph-up me-2"></i>Summary</h6>
+    <div class="row text-center">
+        <div class="col-md-4">
+       <div class="p-3 bg-light rounded">
+         <div class="fs-3 fw-bold text-primary">@Model.Count()</div>
+    <div class="small text-muted">Total Changes</div>
+        </div>
+       </div>
+      <div class="col-md-4">
+     <div class="p-3 bg-light rounded">
+      <div class="fs-3 fw-bold text-success">@Model.Count(a => a.NewRole == "Admin")</div>
+       <div class="small text-muted">Promoted to Admin</div>
+      </div>
+     </div>
+     <div class="col-md-4">
+         <div class="p-3 bg-light rounded">
+       <div class="fs-3 fw-bold text-warning">@Model.Count(a => a.PreviousRole == "Admin" && a.NewRole == "User")</div>
+   <div class="small text-muted">Demoted to User</div>
+  </div>
+     </div>
+ </div>
+    </div>
+   </div>
+        }
+        else
+        {
+  <!-- No Audit Records -->
+     <div class="card">
+  <div class="card-body text-center py-5">
+      <i class="bi bi-inbox display-1 text-muted mb-3"></i>
+<h5 class="text-muted mb-3">No Role Changes</h5>
+     <p class="text-muted mb-0">This user has not had any role changes since account creation.</p>
+    </div>
+   </div>
+        }
+    </div>
+</div>

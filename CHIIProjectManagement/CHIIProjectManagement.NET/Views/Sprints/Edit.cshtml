@@ -1,0 +1,149 @@
+@model CHIIProjectManagement.NET.ViewModels.SprintViewModel
+@{
+    ViewData["Title"] = "Edit Sprint";
+}
+
+<!-- Hero Banner -->
+<div class="hero-banner" style="background: linear-gradient(135deg, #E84D8A 0%, #EC1D24 100%);">
+    <div style="position: absolute; inset: 0; overflow: hidden;">
+    <div style="position: absolute; width: 300px; height: 300px; background: rgba(255,255,255,0.1); border-radius: 50%; top: -100px; right: -100px; animation: pulse 3s ease-in-out infinite;"></div>
+        <div style="position: absolute; width: 200px; height: 200px; background: rgba(255,255,255,0.05); border-radius: 50%; bottom: -50px; left: -50px; animation: pulse 4s ease-in-out infinite 1s;"></div>
+    </div>
+    <div class="hero-content">
+        <div class="hero-icon">
+            <svg width="60" height="60" viewBox="0 0 24 24" fill="white">
+     <path d="M7 2v11h3v9l7-12h-4l4-8z"/>
+     </svg>
+   </div>
+ <h1 class="hero-title">Edit Sprint</h1>
+    <p class="hero-subtitle">Update sprint details and timeline</p>
+    </div>
+</div>
+
+<style>
+    @@keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.3; }
+        50% { transform: scale(1.1); opacity: 0.5; }
+    }
+</style>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+  <div class="card">
+        <div class="card-header bg-white">
+    <h5 class="mb-0 fw-bold"><i class="bi bi-pencil me-2"></i>Edit Sprint</h5>
+        </div>
+      <div class="card-body">
+      <form asp-action="Edit" method="post">
+   <input type="hidden" asp-for="Id" />
+   <input type="hidden" asp-for="ProjectId" />
+
+         <div class="mb-3">
+      <label asp-for="Name" class="form-label"></label>
+     <input asp-for="Name" class="form-control" />
+<span asp-validation-for="Name" class="text-danger"></span>
+  </div>
+
+       <div class="mb-3">
+           <label asp-for="Description" class="form-label"></label>
+       <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+ <span asp-validation-for="Description" class="text-danger"></span>
+   </div>
+
+ <div class="mb-3">
+         <label asp-for="Goal" class="form-label"></label>
+           <textarea asp-for="Goal" class="form-control" rows="2"></textarea>
+        <span asp-validation-for="Goal" class="text-danger"></span>
+ </div>
+
+ <div class="mb-3">
+<label asp-for="ProjectId" class="form-label"></label>
+         <select asp-for="ProjectId" class="form-select" asp-items="ViewBag.Projects">
+     <option value="">Select a project</option>
+               </select>
+    <span asp-validation-for="ProjectId" class="text-danger"></span>
+    </div>
+
+   <div class="row">
+       <div class="col-md-6 mb-3">
+  <label asp-for="StartDate" class="form-label"></label>
+         <input asp-for="StartDate" type="date" class="form-control" id="startDate" />
+         <span asp-validation-for="StartDate" class="text-danger"></span>
+  </div>
+
+      <div class="col-md-6 mb-3">
+  <label asp-for="EndDate" class="form-label"></label>
+      <input asp-for="EndDate" type="date" class="form-control" id="endDate" />
+          <span asp-validation-for="EndDate" class="text-danger"></span>
+         </div>
+   </div>
+
+    <div class="alert alert-info" id="durationInfo">
+      <i class="bi bi-info-circle me-2"></i>
+            <span id="durationText">Select dates to calculate sprint duration</span>
+  </div>
+
+      <div class="mb-3">
+       <label asp-for="Status" class="form-label"></label>
+    <select asp-for="Status" class="form-select">
+     <option value="Planning">Planning</option>
+  <option value="Active">Active</option>
+              <option value="Completed">Completed</option>
+        </select>
+         <span asp-validation-for="Status" class="text-danger"></span>
+      </div>
+
+        <div class="d-flex gap-2 mt-4">
+      <button type="submit" class="btn btn-primary btn-lg">
+   <i class="bi bi-check-lg me-2"></i>Save Changes
+         </button>
+  <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+      <i class="bi bi-x-lg me-2"></i>Cancel
+  </a>
+         <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="ms-auto"
+           onsubmit="return confirm('Are you sure you want to delete this sprint? User stories will be unassigned.');">
+    <button type="submit" class="btn btn-outline-danger btn-lg">
+  <i class="bi bi-trash me-2"></i>Delete
+ </button>
+            </form>
+  </div>
+           </form>
+     </div>
+      </div>
+ </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        function calculateDuration() {
+    const startDate = document.getElementById('startDate').value;
+     const endDate = document.getElementById('endDate').value;
+      const durationText = document.getElementById('durationText');
+            
+   if (startDate && endDate) {
+     const start = new Date(startDate);
+     const end = new Date(endDate);
+      const diffTime = Math.abs(end - start);
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+         
+        if (end < start) {
+      durationText.textContent = '?? End date must be after start date';
+    durationText.parentElement.classList.remove('alert-info');
+    durationText.parentElement.classList.add('alert-danger');
+     } else {
+       durationText.textContent = `?? Sprint duration: ${diffDays} calendar days (working days will be recalculated)`;
+           durationText.parentElement.classList.remove('alert-danger');
+   durationText.parentElement.classList.add('alert-info');
+            }
+   }
+        }
+
+document.getElementById('startDate')?.addEventListener('change', calculateDuration);
+  document.getElementById('endDate')?.addEventListener('change', calculateDuration);
+ 
+       // Calculate on page load
+        calculateDuration();
+    </script>
+}

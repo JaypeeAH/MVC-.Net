@@ -1,0 +1,833 @@
+@model List<RefUser>
+@{
+    ViewData["Title"] = "Users";
+    ViewData["PageIcon"] = "people";
+    Layout = "~/Views/Shared/_ModernLayout.cshtml";
+}
+
+<style>
+    /* Users Fancy Banner - Grasshopper Green Theme with Grid Pattern */
+    .fancy-hero-users {
+        position: relative;
+        width: 100%;
+        height: 300px;
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 50%, #15803d 100%);
+        border-radius: 20px;
+        margin-bottom: 40px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(34, 197, 94, 0.3);
+    }
+
+    /* Animated grid pattern */
+    .users-grid {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+        background-size: 60px 60px;
+        animation: gridMove 20s linear infinite;
+    }
+
+    @@keyframes gridMove {
+        0% {
+            transform: translate(0, 0);
+        }
+
+        100% {
+            transform: translate(60px, 60px);
+        }
+    }
+
+    /* User avatar icons floating */
+    .user-avatar-float {
+        position: absolute;
+        width: 70px;
+        height: 70px;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 35px;
+        color: white;
+        animation: avatarFloat 6s ease-in-out infinite;
+    }
+
+    .avatar-1 {
+        top: 15%;
+        left: 10%;
+        animation-delay: 0s;
+    }
+
+    .avatar-2 {
+        top: 25%;
+        right: 12%;
+        animation-delay: 1.5s;
+    }
+
+    .avatar-3 {
+        bottom: 20%;
+        left: 15%;
+        animation-delay: 3s;
+    }
+
+    .avatar-4 {
+        bottom: 25%;
+        right: 18%;
+        animation-delay: 4.5s;
+    }
+
+    @@keyframes avatarFloat {
+        0%, 100% {
+            transform: translateY(0) scale(1);
+        }
+
+        50% {
+            transform: translateY(-15px) scale(1.05);
+        }
+    }
+
+    /* Hero content */
+    .hero-users-content {
+        position: relative;
+        z-index: 10;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 40px;
+    }
+
+    /* Icon with orbiting circles */
+    .users-icon-container {
+        position: relative;
+        width: 130px;
+        height: 130px;
+        margin-bottom: 20px;
+    }
+
+    .orbit-circle {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.4);
+        border-radius: 50%;
+        animation: orbit 8s linear infinite;
+    }
+
+    .orbit-circle-1 {
+        width: 100%;
+        height: 100%;
+        margin-left: -50%;
+        margin-top: -50%;
+    }
+
+    .orbit-circle-2 {
+        width: 130%;
+        height: 130%;
+        margin-left: -65%;
+        margin-top: -65%;
+        animation-duration: 12s;
+        animation-direction: reverse;
+    }
+
+    @@keyframes orbit {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    .users-icon-bg {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 100px;
+        height: 100px;
+        background: rgba(255, 255, 255, 0.25);
+        backdrop-filter: blur(10px);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .users-icon-main {
+        font-size: 50px;
+        color: white;
+        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+        animation: iconPulse 3s ease-in-out infinite;
+    }
+
+    @@keyframes iconPulse {
+        0%, 100% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.1);
+        }
+    }
+
+    .users-title {
+        font-size: 36px;
+        font-weight: 800;
+        color: white;
+        margin-bottom: 12px;
+        text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        letter-spacing: -0.5px;
+        animation: fadeInUp 0.8s ease-out;
+    }
+
+    .users-subtitle {
+        font-size: 17px;
+        color: rgba(255, 255, 255, 0.95);
+        font-weight: 500;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        animation: fadeInUp 0.8s ease-out 0.2s both;
+    }
+
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Enhanced User Card Styles */
+    .user-card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 16px;
+        border: 2px solid transparent;
+        transition: all 0.3s ease;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+        .user-card:hover {
+            border-color: #10b981;
+            box-shadow: 0 8px 16px rgba(16, 185, 129, 0.15);
+            transform: translateY(-2px);
+        }
+
+    .user-avatar {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 24px;
+        font-weight: 700;
+        text-transform: uppercase;
+        box-shadow: 0 4px 8px rgba(16, 185, 129, 0.2);
+        flex-shrink: 0;
+    }
+
+        .user-avatar.alt-1 {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            box-shadow: 0 4px 8px rgba(59, 130, 246, 0.2);
+        }
+
+        .user-avatar.alt-2 {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            box-shadow: 0 4px 8px rgba(245, 158, 11, 0.2);
+        }
+
+        .user-avatar.alt-3 {
+            background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+            box-shadow: 0 4px 8px rgba(236, 72, 153, 0.2);
+        }
+
+        .user-avatar.alt-4 {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            box-shadow: 0 4px 8px rgba(139, 92, 246, 0.2);
+        }
+
+    .user-info-container {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .user-name {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .user-detail-row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-top: 8px;
+        flex-wrap: wrap;
+    }
+
+    .user-detail-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        color: var(--text-secondary);
+    }
+
+        .user-detail-item i {
+            color: var(--text-muted);
+            font-size: 16px;
+        }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+        .status-badge.active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.inactive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+    .dept-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        color: #1e40af;
+        border: 1px solid #bfdbfe;
+    }
+
+    .emp-id-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+        color: #166534;
+        border: 1px solid #bbf7d0;
+    }
+
+    .action-btn-group {
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    .action-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-size: 16px;
+    }
+
+        .action-btn.view {
+            background: #eff6ff;
+            color: #3b82f6;
+        }
+
+            .action-btn.view:hover {
+                background: #3b82f6;
+                color: white;
+                transform: scale(1.1);
+            }
+
+        .action-btn.edit {
+            background: #fef3c7;
+            color: #f59e0b;
+        }
+
+            .action-btn.edit:hover {
+                background: #f59e0b;
+                color: white;
+                transform: scale(1.1);
+            }
+
+        .action-btn.delete {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+
+            .action-btn.delete:hover {
+                background: #ef4444;
+                color: white;
+                transform: scale(1.1);
+            }
+
+    .search-filter-bar {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 24px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .search-input-wrapper {
+        position: relative;
+        flex: 1;
+        max-width: 400px;
+    }
+
+        .search-input-wrapper input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            border: 2px solid var(--sidebar-border);
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.2s ease;
+        }
+
+            .search-input-wrapper input:focus {
+                outline: none;
+                border-color: #10b981;
+                box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+            }
+
+        .search-input-wrapper i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 18px;
+        }
+
+    .filter-dropdown {
+        padding: 10px 16px;
+        border: 2px solid var(--sidebar-border);
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background: white;
+    }
+
+        .filter-dropdown:hover {
+            border-color: #10b981;
+        }
+
+    .no-users-illustration {
+        text-align: center;
+        padding: 60px 20px;
+    }
+
+        .no-users-illustration i {
+            font-size: 120px;
+            color: #e5e7eb;
+            margin-bottom: 24px;
+        }
+</style>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="modern-alert success">
+        <i class="bi bi-check-circle-fill"></i>
+        <span>@TempData["SuccessMessage"]</span>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="modern-alert" style="background: #fee2e2; border: 1px solid #fca5a5; color: #991b1b;">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <span>@TempData["ErrorMessage"]</span>
+    </div>
+}
+
+<!-- Fancy Users Hero Banner -->
+<div class="fancy-hero-users">
+    <!-- Animated grid -->
+    <div class="users-grid"></div>
+
+    <!-- Floating avatar icons -->
+    <div class="user-avatar-float avatar-1">
+        <i class="bi bi-person-fill"></i>
+    </div>
+    <div class="user-avatar-float avatar-2">
+        <i class="bi bi-person-circle"></i>
+    </div>
+    <div class="user-avatar-float avatar-3">
+        <i class="bi bi-person-badge"></i>
+    </div>
+    <div class="user-avatar-float avatar-4">
+        <i class="bi bi-person-check"></i>
+    </div>
+
+    <!-- Hero content -->
+    <div class="hero-users-content">
+        <div class="users-icon-container">
+            <div class="orbit-circle orbit-circle-1"></div>
+            <div class="orbit-circle orbit-circle-2"></div>
+            <div class="users-icon-bg">
+                <i class="bi bi-people users-icon-main"></i>
+            </div>
+        </div>
+        <h1 class="users-title">User Management</h1>
+        <p class="users-subtitle">Manage employee information and records</p>
+    </div>
+</div>
+
+<!-- Page Header -->
+<div class="page-header">
+    <h1>Users</h1>
+    <p class="page-subtitle">
+        <i class="bi bi-lightbulb"></i>
+        <span>Manage employee information and records</span>
+    </p>
+</div>
+
+<!-- Stats Row -->
+<div class="stats-row">
+    <div class="stat-card green">
+        <div class="stat-icon">
+            <i class="bi bi-people"></i>
+        </div>
+        <div class="stat-info">
+            <h3>@(ViewBag.TotalUsers ?? 0)</h3>
+            <p>Total Employees</p>
+        </div>
+    </div>
+    <div class="stat-card blue">
+        <div class="stat-icon">
+            <i class="bi bi-building"></i>
+        </div>
+        <div class="stat-info">
+            <h3>@(ViewBag.TotalDepartments ?? 0)</h3>
+            <p>Departments</p>
+        </div>
+    </div>
+    <div class="stat-card yellow">
+        <div class="stat-icon">
+            <i class="bi bi-person-check"></i>
+        </div>
+        <div class="stat-info">
+            <h3>@(ViewBag.ActiveUsers ?? 0)</h3>
+            <p>Active Users</p>
+        </div>
+    </div>
+</div>
+
+<!-- Search and Filter Bar -->
+<div class="search-filter-bar">
+    <div class="d-flex align-items-center gap-3 flex-wrap">
+        <div class="search-input-wrapper">
+            <i class="bi bi-search"></i>
+            <input type="text" id="searchInput" placeholder="Search by name, email, or employee ID..." />
+        </div>
+        <select class="filter-dropdown" id="departmentFilter">
+            <option value="">All Departments</option>
+            @* Department options will be populated dynamically *@
+        </select>
+        <div style="flex: 1;"></div>
+        <a asp-controller="Users" asp-action="AddUser" class="btn-create-new" style="width: auto; margin: 0;">
+            <i class="bi bi-person-plus"></i>
+            <span>Add User</span>
+        </a>
+    </div>
+</div>
+
+<!-- Users List -->
+@if (Model == null || Model.Count == 0)
+{
+    <div class="no-users-illustration">
+        <i class="bi bi-people"></i>
+        <h5 style="color: var(--text-secondary); margin-bottom: 8px;">No users found</h5>
+        <p style="color: var(--text-muted);">Click "Add User" to register your first employee.</p>
+    </div>
+}
+else
+{
+    <div id="usersList">
+        @foreach (var user in Model.Select((u, index) => new { User = u, Index = index }))
+        {
+            var avatarClass = $"alt-{user.Index % 5}";
+            var initials = $"{user.User.FirstName.Substring(0, 1)}{user.User.LastName.Substring(0, 1)}";
+            var isActive = true; // You can add logic to determine if user is active
+
+            <div class="user-card" data-user-name="@user.User.FirstName @user.User.LastName"
+                 data-email="@user.User.Email"
+                 data-emp-id="@user.User.EmployeeId"
+                 data-dept-id="@user.User.DepartmentId">
+                <div class="d-flex align-items-start gap-3">
+                    <!-- Avatar -->
+                    <div class="user-avatar @avatarClass">
+                        @initials
+                    </div>
+
+                    <!-- User Info -->
+                    <div class="user-info-container">
+                        <div class="user-name">
+                            @user.User.FirstName @user.User.LastName
+                            @if (isActive)
+                            {
+                                <span class="status-badge active">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    Active
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="status-badge inactive">
+                                    <i class="bi bi-x-circle-fill"></i>
+                                    Inactive
+                                </span>
+                            }
+                        </div>
+
+                        <div class="user-detail-row">
+                            @if (!string.IsNullOrEmpty(user.User.EmployeeId))
+                            {
+                                <span class="emp-id-badge">
+                                    <i class="bi bi-person-badge"></i>
+                                    @user.User.EmployeeId
+                                </span>
+                            }
+
+                            @if (user.User.DepartmentId.HasValue)
+                            {
+                                var dept = ViewContext.HttpContext.RequestServices.GetService<ASPTrainingAttendance.Data.AttendanceDbContext>()?.RefDepartments.Find(user.User.DepartmentId.Value);
+                                if (dept != null)
+                                {
+                                    <span class="dept-badge">
+                                        <i class="bi bi-building"></i>
+                                        @dept.DepartmentName
+                                    </span>
+                                }
+                            }
+                        </div>
+
+                        <div class="user-detail-row">
+                            @if (!string.IsNullOrEmpty(user.User.Email))
+                            {
+                                <div class="user-detail-item">
+                                    <i class="bi bi-envelope"></i>
+                                    <span>@user.User.Email</span>
+                                </div>
+                            }
+
+                            @if (user.User.HiredDate.HasValue)
+                            {
+                                <div class="user-detail-item">
+                                    <i class="bi bi-calendar"></i>
+                                    <span>Hired @user.User.HiredDate.Value.ToString("MMM dd, yyyy")</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="action-btn-group">
+                        <button type="button" class="action-btn view" title="View Details" onclick="viewUser(@user.User.UserId)">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                        <a asp-controller="Users" asp-action="EditUser" asp-route-id="@user.User.UserId"
+                           class="action-btn edit" title="Edit User">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <button type="button" class="action-btn delete" title="Delete User"
+                                onclick="confirmDelete(@user.User.UserId, '@user.User.FirstName @user.User.LastName')">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div style="margin-top: 24px; padding: 16px; background: white; border-radius: 12px; text-align: center;">
+        <span style="font-size: 14px; color: var(--text-muted);">
+            <i class="bi bi-info-circle me-1"></i>
+            Showing <strong id="displayCount">@Model.Count</strong> of <strong>@Model.Count</strong> user@(Model.Count != 1 ? "s" : "")
+        </span>
+    </div>
+}
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);">
+            <div class="modal-header" style="border-bottom: 1px solid #e5e7eb; padding: 24px; background: #fef2f2; border-radius: 16px 16px 0 0;">
+                <h5 class="modal-title" id="deleteModalLabel" style="color: #991b1b; font-weight: 700; font-size: 20px; display: flex; align-items: center; gap: 12px;">
+                    <i class="bi bi-exclamation-triangle-fill" style="color: #ef4444; font-size: 28px;"></i>
+                    Confirm Delete
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" style="padding: 32px 24px;">
+                <p style="color: #374151; margin-bottom: 20px; font-size: 15px; line-height: 1.6;">
+                    Are you sure you want to delete this user?
+                </p>
+                <div style="background: #f9fafb; padding: 16px; border-radius: 12px; border-left: 4px solid #ef4444; margin-bottom: 20px;">
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+                        <i class="bi bi-person" style="color: #6b7280; font-size: 20px;"></i>
+                        <div>
+                            <div style="font-size: 12px; color: #6b7280; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;">User Name</div>
+                            <div style="font-weight: 700; color: #111827; font-size: 18px;" id="userNameToDelete"></div>
+                        </div>
+                    </div>
+                </div>
+                <div style="background: #fef2f2; padding: 16px; border-radius: 12px; display: flex; align-items: start; gap: 12px;">
+                    <i class="bi bi-info-circle-fill" style="color: #ef4444; font-size: 20px; margin-top: 2px;"></i>
+                    <div>
+                        <div style="font-weight: 600; color: #991b1b; margin-bottom: 4px; font-size: 14px;">Warning</div>
+                        <div style="color: #991b1b; font-size: 14px; line-height: 1.5;">This action cannot be undone. All data associated with this user will be permanently removed.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" style="border-top: 1px solid #e5e7eb; padding: 20px 24px; display: flex; justify-content: flex-end; gap: 12px; background: #f9fafb; border-radius: 0 0 16px 16px;">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"
+                        style="padding: 12px 24px; font-size: 15px; font-weight: 600; border: 2px solid #d1d5db; background: white; color: #374151; border-radius: 8px; transition: all 0.2s ease; display: inline-flex; align-items: center; white-space: nowrap;"
+                        onmouseover="this.style.background='#f3f4f6'; this.style.borderColor='#9ca3af';"
+                        onmouseout="this.style.background='white'; this.style.borderColor='#d1d5db';">
+                    <i class="bi bi-x-circle me-2"></i>Cancel
+                </button>
+                <form id="deleteForm" method="post" asp-controller="Users" asp-action="DeleteUser" style="margin: 0; display: inline;">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="userIdToDelete" />
+                    <button type="submit" class="btn btn-danger"
+                            style="padding: 12px 24px; font-size: 15px; font-weight: 600; background: #ef4444; color: white; border: 2px solid #ef4444; border-radius: 8px; transition: all 0.2s ease; display: inline-flex; align-items: center; white-space: nowrap; cursor: pointer; width: auto; height: auto;"
+                            onmouseover="this.style.background='#dc2626'; this.style.borderColor='#dc2626';"
+                            onmouseout="this.style.background='#ef4444'; this.style.borderColor='#ef4444';">
+                        <i class="bi bi-trash me-2"></i>Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- User Details Modal (View) -->
+<div class="modal fade" id="viewModal" tabindex="-1" aria-labelledby="viewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);">
+            <div class="modal-header" style="border-bottom: 1px solid #e5e7eb; padding: 24px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); border-radius: 16px 16px 0 0;">
+                <h5 class="modal-title" id="viewModalLabel" style="color: white; font-weight: 700; font-size: 20px; display: flex; align-items: center; gap: 12px;">
+                    <i class="bi bi-person-circle" style="font-size: 28px;"></i>
+                    User Details
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" style="padding: 32px 24px;" id="viewModalBody">
+                <!-- Content will be populated dynamically -->
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+              function confirmDelete(userId, userName) {
+                 document.getElementById('userIdToDelete').value = userId;
+                  document.getElementById('userNameToDelete').textContent = userName;
+                  var deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+         deleteModal.show();
+        }
+
+                function viewUser(userId) {
+           // In a real application, you would fetch user details via AJAX
+               // For now, we'll just show the modal
+               var viewModal = new bootstrap.Modal(document.getElementById('viewModal'));
+            document.getElementById('viewModalBody').innerHTML = '<p style="text-align: center; color: var(--text-muted);">User details feature coming soon...</p>';
+           viewModal.show();
+                }
+
+            // Search functionality
+              document.getElementById('searchInput')?.addEventListener('input', function(e) {
+         const searchTerm = e.target.value.toLowerCase();
+                 filterUsers();
+                });
+
+                // Department filter
+         document.getElementById('departmentFilter')?.addEventListener('change', function(e) {
+           filterUsers();
+              });
+
+                function filterUsers() {
+        const searchTerm = document.getElementById('searchInput')?.value.toLowerCase() || '';
+               const deptFilter = document.getElementById('departmentFilter')?.value || '';
+            const userCards = document.querySelectorAll('.user-card');
+                 let visibleCount = 0;
+
+          userCards.forEach(card => {
+        const userName = card.getAttribute('data-user-name').toLowerCase();
+          const email = card.getAttribute('data-email')?.toLowerCase() || '';
+                     const empId = card.getAttribute('data-emp-id')?.toLowerCase() || '';
+                  const deptId = card.getAttribute('data-dept-id') || '';
+
+               const matchesSearch = userName.includes(searchTerm) ||
+           email.includes(searchTerm) ||
+                    empId.includes(searchTerm);
+             const matchesDept = !deptFilter || deptId === deptFilter;
+
+        if (matchesSearch && matchesDept) {
+        card.style.display = '';
+            visibleCount++;
+              } else {
+            card.style.display = 'none';
+            }
+                });
+
+        document.getElementById('displayCount').textContent = visibleCount;
+                }
+
+                // Auto-hide success/error messages after 5 seconds
+        document.addEventListener('DOMContentLoaded', function() {
+               const alerts = document.querySelectorAll('.modern-alert');
+           alerts.forEach(function(alert) {
+          setTimeout(function() {
+         alert.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+               alert.style.opacity = '0';
+           alert.style.transform = 'translateY(-10px)';
+                   setTimeout(function() {
+           alert.remove();
+                   }, 500);
+             }, 5000);
+               });
+              });
+    </script>
+}

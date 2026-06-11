@@ -1,0 +1,253 @@
+@model CHIIProjectManagement.NET.Models.CustomColumn
+@{
+    ViewData["Title"] = "Add Custom Column";
+}
+
+<!-- Hero Banner -->
+<div class="hero-banner" style="background: linear-gradient(135deg, #9966CC 0%, #7755AA 100%);">
+    <div class="hero-content">
+   <h1 class="hero-title">Add Custom Column</h1>
+   <p class="hero-subtitle">Create a new custom field for @(Model.EntityType == "Project" ? "Projects" : "User Stories")</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+ <div class="card">
+   <div class="card-header bg-white">
+       <h5 class="mb-0 fw-bold">
+     <i class="bi bi-plus-circle me-2 text-primary"></i>Column Details
+      </h5>
+     </div>
+     <div class="card-body">
+      <form asp-action="Create" method="post">
+         @Html.AntiForgeryToken()
+
+      <div class="row g-3">
+      <!-- Entity Type -->
+    <div class="col-md-6">
+     <label asp-for="EntityType" class="form-label">
+       <i class="bi bi-tag me-1"></i>Apply To
+  <span class="text-danger">*</span>
+    </label>
+         <select asp-for="EntityType" class="form-select" id="entityTypeSelect">
+   @foreach (var type in ViewBag.EntityTypes)
+     {
+      <option value="@type">@type</option>
+    }
+    </select>
+      <span asp-validation-for="EntityType" class="text-danger"></span>
+     <small class="form-text text-muted">
+     Choose whether this column applies to Projects or User Stories
+    </small>
+   </div>
+
+    <!-- Column Name -->
+            <div class="col-md-6">
+      <label asp-for="Name" class="form-label">
+      <i class="bi bi-pencil me-1"></i>Column Name
+     <span class="text-danger">*</span>
+ </label>
+      <input asp-for="Name" class="form-control" placeholder="e.g., Budget, Client Name, Risk Level" />
+ <span asp-validation-for="Name" class="text-danger"></span>
+           <small class="form-text text-muted">
+        Display name shown in forms
+   </small>
+     </div>
+
+   <!-- Data Type -->
+       <div class="col-md-6">
+        <label asp-for="DataType" class="form-label">
+        <i class="bi bi-list me-1"></i>Data Type
+       <span class="text-danger">*</span>
+   </label>
+             <select asp-for="DataType" class="form-select" id="dataTypeSelect">
+       @foreach (var type in ViewBag.DataTypes)
+       {
+    <option value="@type">@type</option>
+  }
+    </select>
+    <span asp-validation-for="DataType" class="text-danger"></span>
+ <small class="form-text text-muted">
+   Type of data this column will store
+   </small>
+    </div>
+
+ <!-- Display Order -->
+<div class="col-md-6">
+         <label asp-for="DisplayOrder" class="form-label">
+    <i class="bi bi-sort-numeric-down me-1"></i>Display Order
+   <span class="text-danger">*</span>
+ </label>
+    <input asp-for="DisplayOrder" type="number" class="form-control" min="1" />
+       <span asp-validation-for="DisplayOrder" class="text-danger"></span>
+    <small class="form-text text-muted">
+    Order in which this column appears
+  </small>
+ </div>
+
+   <!-- Dropdown Options (shown only for Dropdown type) -->
+       <div class="col-12" id="dropdownOptionsContainer" style="display: none;">
+    <label for="dropdownOptionsText" class="form-label">
+  <i class="bi bi-menu-button-wide me-1"></i>Dropdown Options
+    <span class="text-danger">*</span>
+ </label>
+       <textarea name="dropdownOptionsText" id="dropdownOptionsText" class="form-control" rows="5"
+         placeholder="Enter each option on a new line:&#10;Option 1&#10;Option 2&#10;Option 3"></textarea>
+        <small class="form-text text-muted">
+       Enter each option on a separate line
+  </small>
+      </div>
+
+      <!-- Default Value -->
+             <div class="col-12">
+    <label asp-for="DefaultValue" class="form-label">
+       <i class="bi bi-star me-1"></i>Default Value
+         </label>
+            <input asp-for="DefaultValue" class="form-control" placeholder="Optional default value" />
+         <span asp-validation-for="DefaultValue" class="text-danger"></span>
+      <small class="form-text text-muted">
+     Optional default value when creating new records
+     </small>
+      </div>
+
+    <!-- Is Required -->
+     <div class="col-md-6">
+  <div class="form-check">
+   <input asp-for="IsRequired" type="checkbox" class="form-check-input" />
+      <label asp-for="IsRequired" class="form-check-label">
+  <i class="bi bi-exclamation-triangle me-1"></i>Required Field
+</label>
+      </div>
+    <small class="form-text text-muted">
+    Make this field mandatory when creating/editing records
+             </small>
+   </div>
+
+  <!-- Is Active -->
+         <div class="col-md-6">
+       <div class="form-check">
+ <input asp-for="IsActive" type="checkbox" class="form-check-input" checked />
+   <label asp-for="IsActive" class="form-check-label">
+      <i class="bi bi-toggle-on me-1"></i>Active
+      </label>
+       </div>
+     <small class="form-text text-muted">
+     Active columns appear in forms
+ </small>
+         </div>
+        </div>
+
+     <div class="mt-4 d-flex gap-2">
+      <button type="submit" class="btn btn-primary">
+           <i class="bi bi-check-lg me-2"></i>Create Column
+  </button>
+    <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+      <i class="bi bi-x-lg me-2"></i>Cancel
+        </a>
+     </div>
+       </form>
+        </div>
+  </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Data Type Examples -->
+  <div class="card mb-3">
+   <div class="card-header bg-white">
+         <h6 class="mb-0 fw-bold">
+        <i class="bi bi-lightbulb text-warning me-2"></i>Data Type Examples
+   </h6>
+      </div>
+  <div class="card-body">
+   <div class="mb-3">
+    <div class="d-flex align-items-center mb-1">
+         <span class="badge bg-primary me-2">Text</span>
+          <small class="fw-bold">Single or Multi-line Text</small>
+     </div>
+     <small class="text-muted d-block">Client Name, Notes, Description</small>
+     </div>
+
+       <div class="mb-3">
+ <div class="d-flex align-items-center mb-1">
+       <span class="badge bg-success me-2">Number</span>
+      <small class="fw-bold">Numeric Values</small>
+     </div>
+   <small class="text-muted d-block">Budget, Cost, Team Size, Priority Score</small>
+            </div>
+
+   <div class="mb-3">
+       <div class="d-flex align-items-center mb-1">
+    <span class="badge bg-info me-2">Date</span>
+         <small class="fw-bold">Date Selection</small>
+ </div>
+    <small class="text-muted d-block">Due Date, Review Date, Release Date</small>
+       </div>
+
+      <div class="mb-3">
+  <div class="d-flex align-items-center mb-1">
+      <span class="badge bg-warning me-2">Dropdown</span>
+             <small class="fw-bold">Select from Options</small>
+      </div>
+      <small class="text-muted d-block">Risk Level (Low/Med/High), Category, Status</small>
+   </div>
+
+    <div class="mb-0">
+       <div class="d-flex align-items-center mb-1">
+       <span class="badge bg-secondary me-2">Boolean</span>
+    <small class="fw-bold">Yes/No Checkbox</small>
+    </div>
+    <small class="text-muted d-block">Is Billable, Requires Approval, Has Dependencies</small>
+    </div>
+   </div>
+        </div>
+
+  <!-- Usage Tips -->
+ <div class="card border-success">
+     <div class="card-body">
+  <h6 class="fw-bold mb-3">
+<i class="bi bi-check-circle text-success me-2"></i>Tips
+        </h6>
+  <ul class="mb-0 small">
+   <li class="mb-2">Use clear, descriptive names</li>
+       <li class="mb-2">Set appropriate display order</li>
+          <li class="mb-2">Only mark as Required if truly necessary</li>
+     <li>You can always edit or deactivate columns later</li>
+       </ul>
+      </div>
+ </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+  
+    <script>
+// Show/hide dropdown options based on data type
+  const dataTypeSelect = document.getElementById('dataTypeSelect');
+      const dropdownContainer = document.getElementById('dropdownOptionsContainer');
+        const dropdownTextarea = document.getElementById('dropdownOptionsText');
+
+function toggleDropdownOptions() {
+     if (dataTypeSelect.value === 'Dropdown') {
+        dropdownContainer.style.display = 'block';
+dropdownTextarea.setAttribute('required', 'required');
+   } else {
+        dropdownContainer.style.display = 'none';
+    dropdownTextarea.removeAttribute('required');
+     }
+        }
+
+      dataTypeSelect.addEventListener('change', toggleDropdownOptions);
+   toggleDropdownOptions(); // Initial check
+
+  // Update subtitle when entity type changes
+        const entityTypeSelect = document.getElementById('entityTypeSelect');
+   const subtitle = document.querySelector('.hero-subtitle');
+        
+     entityTypeSelect.addEventListener('change', function() {
+ const entityName = this.value === 'Project' ? 'Projects' : 'User Stories';
+   subtitle.textContent = `Create a new custom field for ${entityName}`;
+        });
+    </script>
+}

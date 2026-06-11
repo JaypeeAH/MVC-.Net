@@ -1,0 +1,46 @@
+@page
+@model Sample_Application.Pages.IndexModel
+@{
+    ViewData["Title"] = "Meeting Room Booking System";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Welcome to Meeting Room Booking System</h1>
+    <p class="lead">Book your meeting rooms efficiently and easily</p>
+    
+    <div class="row mt-5">
+        <div class="col-md-4">
+         <div class="card">
+                <div class="card-body">
+    <h5 class="card-title">
+     <i class="bi bi-door-open"></i> View Rooms
+         </h5>
+            <p class="card-text">Browse available meeting rooms and their amenities</p>
+         <a asp-page="/MeetingRooms/Index" class="btn btn-primary">View All Rooms</a>
+       </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+       <div class="card">
+          <div class="card-body">
+        <h5 class="card-title">
+              <i class="bi bi-calendar-plus"></i> Book a Room
+       </h5>
+         <p class="card-text">Schedule a meeting room for your next event</p>
+        <a asp-page="/Bookings/Create" class="btn btn-success">Book Now</a>
+   </div>
+       </div>
+        </div>
+    <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+      <h5 class="card-title">
+     <i class="bi bi-list-check"></i> My Bookings
+       </h5>
+      <p class="card-text">View and manage your existing bookings</p>
+        <a asp-page="/Bookings/Index" class="btn btn-info">View Bookings</a>
+   </div>
+  </div>
+ </div>
+    </div>
+</div>

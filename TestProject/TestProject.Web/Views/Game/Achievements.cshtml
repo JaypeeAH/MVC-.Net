@@ -1,0 +1,132 @@
+@model TestProject.Web.Models.GameState
+@{
+    ViewData["Title"] = "Achievements";
+}
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4">?? Achievements</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <div class="card bg-dark text-white">
+                <div class="card-body text-center">
+                    <h3>@Model.Achievements.Count(a => a.IsUnlocked) / @(TestProject.Web.Models.AchievementConfig.GetAllConfigs().Count()) Achievements Unlocked</h3>
+                    <div class="progress mt-3" style="height: 30px;">
+                        <div class="progress-bar bg-success progress-bar-striped" 
+                             role="progressbar" 
+                             style="width: @(Model.Achievements.Count(a => a.IsUnlocked) * 100.0 / TestProject.Web.Models.AchievementConfig.GetAllConfigs().Count())%">
+                            @((int)(Model.Achievements.Count(a => a.IsUnlocked) * 100.0 / TestProject.Web.Models.AchievementConfig.GetAllConfigs().Count()))%
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @{
+        var categories = TestProject.Web.Models.AchievementConfig.GetAllConfigs()
+            .GroupBy(a => a.Category)
+            .OrderBy(g => g.Key);
+    }
+
+    @foreach (var category in categories)
+    {
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h4>@category.Key Achievements</h4>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    @foreach (var achievement in category)
+                    {
+                        var isUnlocked = Model.Achievements.Any(a => a.Type == achievement.Type && a.IsUnlocked);
+                        var unlockedAchievement = Model.Achievements.FirstOrDefault(a => a.Type == achievement.Type);
+
+                        <div class="col-md-6 col-lg-4">
+                            <div class="card h-100 @(isUnlocked ? "border-success bg-light" : "border-secondary")">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <h3 class="@(isUnlocked ? "" : "opacity-25")">@achievement.Icon</h3>
+                                        @if (isUnlocked)
+                                        {
+                                            <span class="badge bg-success">? Unlocked</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">?? Locked</span>
+                                        }
+                                    </div>
+                                    
+                                    <h5 class="mt-2 @(isUnlocked ? "" : "text-muted")">@achievement.Name</h5>
+                                    <p class="small @(isUnlocked ? "" : "text-muted")">@achievement.Description</p>
+                                    
+                                    <div class="mt-3">
+                                        <strong class="@(isUnlocked ? "text-success" : "text-muted")">
+                                            Reward: @achievement.CoinsReward ??
+                                        </strong>
+                                    </div>
+
+                                    @if (isUnlocked && unlockedAchievement != null)
+                                    {
+                                        <small class="text-muted d-block mt-2">
+                                            Unlocked: @unlockedAchievement.UnlockedAt.ToString("MMM dd, yyyy")
+                                        </small>
+                                    }
+                                    else
+                                    {
+                                        <div class="mt-2">
+                                            @{
+                                                var progress = GetAchievementProgress(Model, achievement.Type);
+                                                if (!string.IsNullOrEmpty(progress))
+                                                {
+                                                    <small class="text-muted">Progress: @progress</small>
+                                                }
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="row mt-3">
+        <div class="col-md-12">
+            <a href="@Url.Action("Index", "Game")" class="btn btn-secondary">? Back to Dashboard</a>
+        </div>
+    </div>
+</div>
+
+@functions {
+    private string GetAchievementProgress(TestProject.Web.Models.GameState gameState, TestProject.Web.Models.Enums.AchievementType type)
+    {
+        return type switch
+        {
+            TestProject.Web.Models.Enums.AchievementType.FirstHarvest => $"{gameState.TotalHarvests}/1",
+            TestProject.Web.Models.Enums.AchievementType.GreenThumb => $"{gameState.TotalHarvests}/100",
+            TestProject.Web.Models.Enums.AchievementType.MasterFarmer => $"{gameState.TotalHarvests}/1000",
+            TestProject.Web.Models.Enums.AchievementType.Builder => $"{gameState.TotalBuildingsConstructed}/5",
+            TestProject.Web.Models.Enums.AchievementType.Architect => $"{gameState.TotalBuildingsConstructed}/20",
+            TestProject.Web.Models.Enums.AchievementType.FirstBlood => $"{gameState.InvasionsWon}/1",
+            TestProject.Web.Models.Enums.AchievementType.Conqueror => $"{gameState.InvasionsWon}/100",
+            TestProject.Web.Models.Enums.AchievementType.Defender => $"{gameState.DefensesSuccessful}/10",
+            TestProject.Web.Models.Enums.AchievementType.General => $"{gameState.TotalSoldiersTrained}/100",
+            TestProject.Web.Models.Enums.AchievementType.Wealthy => $"{gameState.Coins}/10000",
+            TestProject.Web.Models.Enums.AchievementType.Tycoon => $"{gameState.Coins}/100000",
+            TestProject.Web.Models.Enums.AchievementType.Researcher => $"{gameState.CompletedResearch.Count}/5",
+            TestProject.Web.Models.Enums.AchievementType.Scholar => $"{gameState.CompletedResearch.Count}/18",
+            _ => ""
+        };
+    }
+}

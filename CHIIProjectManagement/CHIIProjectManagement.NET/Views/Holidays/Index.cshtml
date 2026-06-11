@@ -1,0 +1,202 @@
+@model IEnumerable<CHIIProjectManagement.NET.Models.Holiday>
+@{
+    ViewData["Title"] = "Holidays";
+}
+
+<!-- Hero Banner -->
+<div class="hero-banner" style="background: linear-gradient(135deg, #66CC99 0%, #0078AE 100%);">
+    <div style="position: absolute; inset: 0;">
+ <div style="position: absolute; width: 150px; height: 150px; background: rgba(255,255,255,0.1); border-radius: 12px; top: 20%; left: 15%; transform: rotate(15deg); animation: float 6s ease-in-out infinite;"></div>
+   <div style="position: absolute; width: 100px; height: 100px; background: rgba(255,255,255,0.08); border-radius: 12px; top: 60%; right: 20%; transform: rotate(-20deg); animation: float 8s ease-in-out infinite 2s;"></div>
+    </div>
+    <div class="hero-content">
+     <div class="hero-icon">
+  <svg width="60" height="60" viewBox="0 0 24 24" fill="white">
+         <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/>
+     </svg>
+ </div>
+   <h1 class="hero-title">Holidays</h1>
+        <p class="hero-subtitle">Manage holidays affecting sprint calculations</p>
+    </div>
+</div>
+
+<style>
+    @@keyframes float {
+      0%, 100% { transform: translateY(0) rotate(15deg); }
+        50% { transform: translateY(-20px) rotate(15deg); }
+    }
+</style>
+
+<!-- Controls -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center gap-3">
+     <h2 class="mb-0 fw-bold">Holiday Calendar</h2>
+   <span class="badge bg-secondary">@Model.Count() holidays</span>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="@Url.Action("Calendar")" class="btn btn-outline-primary">
+<i class="bi bi-calendar3 me-2"></i>Calendar View
+        </a>
+        <a href="@Url.Action("Create")" class="btn btn-primary">
+     <i class="bi bi-plus-lg me-2"></i>Add Holiday
+     </a>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+ <form asp-action="Index" method="get" class="row g-3">
+         <div class="col-md-4">
+          <label class="form-label">Country</label>
+           <select name="country" class="form-select">
+       <option value="">All Countries</option>
+       @foreach (var country in ViewBag.Countries)
+      {
+        <option value="@country" selected="@(country == ViewBag.SelectedCountry)">@country</option>
+ }
+         </select>
+       </div>
+      <div class="col-md-3">
+     <label class="form-label">Year</label>
+ <select name="year" class="form-select">
+        @foreach (var year in ViewBag.Years)
+    {
+        <option value="@year" selected="@(year == ViewBag.SelectedYear)">@year</option>
+     }
+ </select>
+     </div>
+       <div class="col-md-3">
+     <label class="form-label">&nbsp;</label>
+    <button type="submit" class="btn btn-primary w-100">
+       <i class="bi bi-funnel me-2"></i>Filter
+     </button>
+      </div>
+    <div class="col-md-2">
+     <label class="form-label">&nbsp;</label>
+    <a href="@Url.Action("Index")" class="btn btn-outline-secondary w-100">
+    <i class="bi bi-x-lg me-2"></i>Clear
+   </a>
+      </div>
+   </form>
+  </div>
+</div>
+
+<!-- Holidays List -->
+@if (Model.Any())
+{
+    <div class="card">
+   <div class="card-body p-0">
+    <div class="table-responsive">
+  <table class="table table-hover mb-0">
+ <thead class="table-light">
+           <tr>
+   <th>Date</th>
+         <th>Holiday Name</th>
+ <th>Country</th>
+         <th>Type</th>
+        <th>Recurring</th>
+      <th>Actions</th>
+    </tr>
+       </thead>
+    <tbody>
+   @foreach (var holiday in Model.OrderBy(h => h.Date))
+    {
+ var today = DateTime.Today;
+    var isPast = holiday.Date < today;
+         var isToday = holiday.Date == today;
+   var isUpcoming = holiday.Date > today && holiday.Date <= today.AddDays(30);
+        
+     var rowClass = isToday ? "table-warning" : isUpcoming ? "table-info" : isPast ? "text-muted" : "";
+ var countryBadge = holiday.Country == "Philippines" ? "bg-info" : "bg-primary";
+   var typeBadge = holiday.HolidayType == "National" || holiday.HolidayType == "Federal" ? "bg-danger" : 
+         holiday.HolidayType == "Company" ? "bg-success" : "bg-secondary";
+
+       <tr class="@rowClass">
+      <td>
+        <strong>@holiday.Date.ToString("MMM dd, yyyy")</strong>
+   @if (isToday)
+         {
+    <span class="badge bg-warning ms-2">Today</span>
+   }
+      @if (isUpcoming)
+        {
+  <span class="badge bg-info ms-2">Upcoming</span>
+      }
+  </td>
+<td>@holiday.Name</td>
+      <td><span class="badge @countryBadge">@holiday.Country</span></td>
+        <td><span class="badge @typeBadge">@holiday.HolidayType</span></td>
+       <td>
+     @if (holiday.IsRecurring)
+ {
+      <i class="bi bi-arrow-repeat text-success" title="Recurring"></i>
+}
+     else
+     {
+      <i class="bi bi-dash text-muted"></i>
+       }
+           </td>
+  <td>
+  <div class="btn-group btn-group-sm">
+   <a href="@Url.Action("Edit", new { id = holiday.Id })" class="btn btn-outline-primary">
+   <i class="bi bi-pencil"></i>
+   </a>
+          <form asp-action="Delete" asp-route-id="@holiday.Id" method="post" class="d-inline"
+  onsubmit="return confirm('Delete this holiday?');">
+         @Html.AntiForgeryToken()
+     <button type="submit" class="btn btn-outline-danger">
+    <i class="bi bi-trash"></i>
+    </button>
+  </form>
+    </div>
+    </td>
+  </tr>
+     }
+  </tbody>
+       </table>
+</div>
+    </div>
+  </div>
+}
+else
+{
+    <div class="card">
+ <div class="card-body text-center py-5">
+   <i class="bi bi-calendar-x display-1 text-muted mb-3"></i>
+  <h5 class="text-muted mb-3">No holidays found</h5>
+<p class="text-muted mb-4">Add holidays to help with sprint planning and timeline calculations</p>
+     <a href="@Url.Action("Create")" class="btn btn-primary">
+    <i class="bi bi-plus-lg me-2"></i>Add Holiday
+      </a>
+        </div>
+    </div>
+}
+
+<!-- Legend -->
+<div class="card mt-4">
+  <div class="card-body">
+   <h6 class="fw-bold mb-3"><i class="bi bi-info-circle me-2"></i>Legend</h6>
+ <div class="row g-3">
+       <div class="col-md-3">
+     <span class="badge bg-info">Philippines</span>
+     <span class="badge bg-primary">US</span>
+        <small class="d-block text-muted mt-1">Countries</small>
+       </div>
+   <div class="col-md-3">
+         <span class="badge bg-danger">National/Federal</span>
+      <span class="badge bg-secondary">Special</span>
+    <small class="d-block text-muted mt-1">Holiday Types</small>
+       </div>
+  <div class="col-md-3">
+    <i class="bi bi-arrow-repeat text-success fs-5"></i>
+    <small class="d-block text-muted mt-1">Recurring annually</small>
+            </div>
+   <div class="col-md-3">
+        <span class="badge bg-warning text-dark">Today</span>
+       <span class="badge bg-info">Upcoming</span>
+      <small class="d-block text-muted mt-1">Indicators</small>
+ </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Attendance System</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    
+    <!-- Modern Layout CSS - Load LAST to override AdminLTE -->
+    <link rel="stylesheet" href="~/css/modern-layout.css?v=5.0" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/stat-cards.css?v=5.0" asp-append-version="true" />
+
+    <style>
+        /* Critical inline styles to prevent layout shift */
+     body {
+     margin: 0 !important;
+      padding: 0 !important;
+    overflow-x: hidden !important;
+        }
+        
+     /* Hide AdminLTE elements */
+        .app-wrapper,
+        .app-sidebar,
+        .app-header,
+        .app-footer {
+            display: none !important;
+   }
+        
+     /* CRITICAL BACKUP - Stat card colors (if external CSS fails to load) */
+        .stat-card.blue { background: linear-gradient(135deg, #8b9cf6 0%, #7b8ef5 100%) !important; }
+.stat-card.green { background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%) !important; }
+        .stat-card.yellow { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%) !important; }
+        .stat-card.pink { background: linear-gradient(135deg, #f472b6 0%, #ec4899 100%) !important; }
+        .stat-card .stat-icon { background: rgba(255, 255, 255, 0.4) !important; color: white !important; border: 2px solid rgba(255, 255, 255, 0.5) !important; }
+        .stat-card .stat-info h3, .stat-card .stat-info p { color: white !important; }
+
+        /* User Dropdown Menu */
+      .user-dropdown {
+            position: relative;
+        display: inline-block;
+    }
+
+        .user-avatar {
+       cursor: pointer;
+  position: relative;
+        }
+
+        .user-dropdown-menu {
+   position: absolute;
+     top: calc(100% + 10px);
+     right: 0;
+            background: white;
+       border-radius: 12px;
+   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            min-width: 250px;
+   z-index: 1000;
+ display: none;
+    border: 1px solid var(--sidebar-border);
+ }
+
+      .user-dropdown-menu.show {
+display: block;
+      animation: dropdownSlideIn 0.2s ease-out;
+        }
+
+        @@keyframes dropdownSlideIn {
+            from {
+      opacity: 0;
+        transform: translateY(-10px);
+       }
+  to {
+        opacity: 1;
+       transform: translateY(0);
+       }
+  }
+
+        .user-dropdown-header {
+  padding: 20px;
+            border-bottom: 1px solid var(--sidebar-border);
+        display: flex;
+ align-items: center;
+            gap: 12px;
+  }
+
+        .user-dropdown-avatar {
+      width: 48px;
+       height: 48px;
+         border-radius: 50%;
+       background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-hover) 100%);
+      display: flex;
+      align-items: center;
+          justify-content: center;
+color: white;
+  font-size: 20px;
+          font-weight: 700;
+        }
+
+        .user-dropdown-info h4 {
+            margin: 0;
+      font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .user-dropdown-info p {
+       margin: 4px 0 0;
+         font-size: 13px;
+     color: var(--text-muted);
+        }
+
+        .user-dropdown-body {
+    padding: 8px;
+        }
+
+     .user-dropdown-item {
+            display: flex;
+         align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+   color: var(--text-secondary);
+   text-decoration: none;
+    border-radius: 8px;
+         transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .user-dropdown-item:hover {
+        background: var(--hover-bg);
+  color: var(--text-primary);
+        }
+
+        .user-dropdown-item i {
+    font-size: 18px;
+            width: 20px;
+     }
+
+        .user-dropdown-divider {
+            height: 1px;
+            background: var(--sidebar-border);
+   margin: 8px 0;
+     }
+
+    .user-dropdown-item.logout {
+            color: #ef4444;
+        }
+
+   .user-dropdown-item.logout:hover {
+          background: #fef2f2;
+            color: #dc2626;
+        }
+
+      .user-role-badge {
+        display: inline-block;
+    padding: 2px 8px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-hover) 100%);
+            color: white;
+       font-size: 11px;
+  font-weight: 600;
+   border-radius: 4px;
+            text-transform: uppercase;
+letter-spacing: 0.5px;
+  }
+    </style>
+</head>
+<body class="modern-layout-body">
+    <div class="modern-container">
+<!-- Sidebar -->
+      <aside class="modern-sidebar" id="modernSidebar">
+            <div class="sidebar-header">
+                <div class="brand">
+        <i class="bi bi-calendar-check-fill brand-icon"></i>
+<span class="brand-text">Attendance</span>
+      </div>
+       </div>
+
+            <div class="sidebar-content">
+       <nav class="sidebar-nav">
+    <div class="nav-section">
+    <!-- Dashboard -->
+       <a href="@Url.Action("Index", "Home")" class="nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")">
+         <i class="bi bi-speedometer2"></i>
+              <span>Dashboard</span>
+</a>
+ 
+        <!-- Users (Admin Only) -->
+        @if (User.IsInRole("Admin"))
+        {
+   <a href="@Url.Action("Index", "Users")" class="nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Users" ? "active" : "")">
+ <i class="bi bi-people"></i>
+        <span>Users</span>
+       </a>
+      }
+    
+                <!-- Attendance -->
+          <a href="@Url.Action("Index", "Attendance")" class="nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Attendance" ? "active" : "")">
+ <i class="bi bi-calendar-check"></i>
+     <span>Attendance</span>
+          </a>
+
+    <!-- Maintenance with Dropdown (Admin Only) -->
+        @if (User.IsInRole("Admin"))
+        {
+ <div class="nav-item-group">
+ <a href="#" class="nav-item nav-item-dropdown @(ViewContext.RouteData.Values["controller"]?.ToString() == "Maintenance" ? "active" : "")" data-dropdown="maintenance">
+ <div class="nav-item-content">
+            <i class="bi bi-gear-fill"></i>
+     <span>Maintenance</span>
+              </div>
+             <i class="bi bi-chevron-down dropdown-icon"></i>
+       </a>
+       <div class="nav-dropdown @(ViewContext.RouteData.Values["controller"]?.ToString() == "Maintenance" ? "show" : "")" id="maintenance-dropdown">
+          <a href="@Url.Action("Departments", "Maintenance")" class="nav-dropdown-item @(ViewContext.RouteData.Values["action"]?.ToString() == "Departments" ? "active" : "")">
+       <i class="bi bi-building"></i>
+              <span>Departments</span>
+     </a>
+    </div>
+       </div>
+     }
+    </div>
+                </nav>
+     </div>
+    </aside>
+
+        <!-- Main Content -->
+        <main class="modern-main">
+         <!-- Top Bar -->
+      <div class="top-bar">
+                <div class="top-bar-left">
+    <button class="btn-icon" id="sidebarToggle" type="button" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Toggle Sidebar">
+           <i class="bi bi-list"></i>
+    </button>
+         <div class="page-info">
+             <i class="bi bi-@(ViewData["PageIcon"] ?? "file-text")"></i>
+ <span class="page-title">@ViewData["Title"]</span>
+      </div>
+ </div>
+  <div class="top-bar-right">
+        <button class="btn-icon" type="button" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Grid View">
+   <i class="bi bi-grid-3x3-gap"></i>
+               </button>
+           <button class="btn-icon" type="button" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Settings">
+     <i class="bi bi-gear"></i>
+                 </button>
+     <button class="btn-share" type="button" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Share">
+      <i class="bi bi-share"></i>
+         <span>Share</span>
+        </button>
+  <button class="btn-icon" type="button" data-bs-toggle="tooltip" data-bs-placement="bottom" title="More Options">
+                  <i class="bi bi-three-dots"></i>
+  </button>
+     
+     <!-- User Dropdown -->
+     <div class="user-dropdown">
+       <div class="user-avatar" id="userAvatarToggle">
+ <i class="bi bi-person-circle"></i>
+   </div>
+         <div class="user-dropdown-menu" id="userDropdownMenu">
+             <div class="user-dropdown-header">
+    <div class="user-dropdown-avatar">
+            @{
+       var userName = User.Identity?.Name ?? "User";
+    var initials = userName.Split(' ').Take(2).Select(n => n[0]).Aggregate("", (acc, c) => acc + c);
+            }
+         @initials
+   </div>
+        <div class="user-dropdown-info">
+           <h4>@(User.Identity?.Name ?? "Guest User")</h4>
+     <p>
+          @(User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? "No email")
+              <span class="user-role-badge">@(User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "User")</span>
+           </p>
+      </div>
+     </div>
+      <div class="user-dropdown-body">
+       <a href="#" class="user-dropdown-item">
+         <i class="bi bi-person"></i>
+          <span>My Profile</span>
+              </a>
+<a href="#" class="user-dropdown-item">
+ <i class="bi bi-gear"></i>
+      <span>Account Settings</span>
+     </a>
+         <a href="#" class="user-dropdown-item">
+         <i class="bi bi-bell"></i>
+      <span>Notifications</span>
+            </a>
+                 <div class="user-dropdown-divider"></div>
+              <a href="@Url.Action("Logout", "Account")" class="user-dropdown-item logout">
+             <i class="bi bi-box-arrow-right"></i>
+         <span>Logout</span>
+               </a>
+       </div>
+  </div>
+  </div>
+  </div>
+     </div>
+
+    <!-- Content Area -->
+      <div class="content-wrapper">
+      @RenderBody()
+          </div>
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+ <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/modern-layout.js?v=2.0" asp-append-version="true"></script>
+    
+    <script>
+        // Remove any AdminLTE classes from body
+        document.addEventListener('DOMContentLoaded', function() {
+       document.body.classList.remove('app-wrapper', 'sidebar-mini', 'layout-fixed', 'sidebar-collapse');
+  document.body.classList.add('modern-layout-body');
+            
+      // User dropdown toggle
+            const userAvatar = document.getElementById('userAvatarToggle');
+     const userDropdown = document.getElementById('userDropdownMenu');
+            
+      if (userAvatar && userDropdown) {
+     userAvatar.addEventListener('click', function(e) {
+          e.stopPropagation();
+        userDropdown.classList.toggle('show');
+         });
+        
+     // Close dropdown when clicking outside
+     document.addEventListener('click', function(e) {
+         if (!userAvatar.contains(e.target) && !userDropdown.contains(e.target)) {
+    userDropdown.classList.remove('show');
+     }
+    });
+     
+       // Prevent dropdown from closing when clicking inside
+      userDropdown.addEventListener('click', function(e) {
+         if (e.target.tagName === 'A') {
+   // Allow navigation, close dropdown
+               userDropdown.classList.remove('show');
+         } else {
+     e.stopPropagation();
+         }
+        });
+          }
+   
+            // Debug: Log stat card classes
+         const statCards = document.querySelectorAll('.stat-card');
+       console.log('Found', statCards.length, 'stat cards');
+statCards.forEach((card, index) => {
+        const classes = card.className;
+     const icon = card.querySelector('.stat-icon');
+      const computedStyle = icon ? window.getComputedStyle(icon) : null;
+       console.log(`Stat card ${index}:`, classes);
+          if (computedStyle) {
+       console.log(`  Background: ${computedStyle.backgroundColor}`);
+ console.log(`  Color: ${computedStyle.color}`);
+       }
+  });
+     
+   console.log('Modern Layout v5.0 Loaded - User dropdown & Role-based access enabled');
+ });
+  </script>
+    
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

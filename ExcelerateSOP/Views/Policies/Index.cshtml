@@ -1,0 +1,104 @@
+@model List<DocumentItem>
+@{
+    ViewData["Title"] = ViewData["PageTitle"]?.ToString() ?? "Policies";
+    var searchQuery   = ViewData["SearchQuery"]?.ToString() ?? string.Empty;
+    var hasSearch     = !string.IsNullOrEmpty(searchQuery);
+}
+
+<!-- ?? Page header ????????????????????????????????????? -->
+<div class="chip-page-header">
+    <div>
+        <h1 class="chip-page-title">
+            <i class="bi bi-shield-check me-2 text-accent"></i>@ViewData["PageTitle"]
+        </h1>
+        <p class="chip-page-subtitle">@ViewData["PageSubtitle"]</p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+        <span class="chip-badge chip-badge-gray">
+            <i class="bi bi-files me-1"></i>@Model.Count document@(Model.Count != 1 ? "s" : "")
+        </span>
+        @if (hasSearch)
+        {
+            <a asp-action="Index" class="btn-ch-ghost" style="font-size:0.8rem;padding:5px 12px;">
+                <i class="bi bi-x-circle me-1"></i>Clear search
+            </a>
+        }
+    </div>
+</div>
+
+<!-- ?? Search bar ?????????????????????????????????????? -->
+<form asp-action="Search" method="post" class="mb-4">
+    @Html.AntiForgeryToken()
+    <div class="chip-search-bar">
+        <i class="bi bi-search search-icon"></i>
+        <input type="text"
+               name="query"
+               value="@searchQuery"
+               id="docSearchInput"
+               placeholder="Search @(ViewData["PageTitle"]?.ToString()?.ToLower()) documents…"
+               autocomplete="off" />
+        <button type="submit" class="btn-ch-primary" style="border-radius:var(--radius-xl);padding:7px 18px;">
+            <i class="bi bi-search"></i> Search
+        </button>
+    </div>
+</form>
+
+@if (hasSearch)
+{
+    <div class="chip-results-bar mb-3">
+        <i class="bi bi-funnel-fill text-accent"></i>
+        Showing <strong>@Model.Count</strong> result@(Model.Count != 1 ? "s" : "") for
+        <strong>"@searchQuery"</strong>
+    </div>
+}
+
+<div class="chip-spinner-overlay d-none" id="docLoadingSpinner">
+    <div class="spinner-border spinner-border-sm text-danger" role="status"></div>
+    <span>Loading documents…</span>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="chip-empty-state">
+        <i class="bi bi-folder-x"></i>
+        <div class="empty-title">
+            @(hasSearch ? $"No documents match \"{searchQuery}\"" : "No documents found in this library")
+        </div>
+        <p style="font-size:0.82rem;margin-top:6px;">
+            @if (hasSearch)
+            {
+                <span>Try a different search term or </span>
+                <a asp-action="Index" class="text-accent">browse all documents</a>
+                <span>.</span>
+            }
+            else
+            {
+                <span>Documents added to the SharePoint library will appear here.</span>
+            }
+        </p>
+    </div>
+}
+else
+{
+    <div class="row g-3" id="docGrid">
+        @foreach (var doc in Model)
+        {
+            <div class="col-sm-6 col-lg-4 col-xl-3">
+                @await Html.PartialAsync("_DocumentCard", doc)
+            </div>
+        }
+    </div>
+}
+
+@section Scripts {
+<script>
+    (function () {
+        const input = document.getElementById('docSearchInput');
+        if (input && '@hasSearch' === 'True') {
+            input.focus();
+            const len = input.value.length;
+            input.setSelectionRange(len, len);
+        }
+    })();
+</script>
+}

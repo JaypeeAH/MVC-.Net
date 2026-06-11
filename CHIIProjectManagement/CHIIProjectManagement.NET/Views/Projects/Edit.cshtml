@@ -1,0 +1,137 @@
+@model ProjectViewModel
+@{
+    ViewData["Title"] = "Edit Project";
+}
+
+<!-- Hero Banner -->
+<div class="hero-banner">
+    <div class="hero-content">
+        <div class="hero-icon">??</div>
+        <h1 class="hero-title">Edit Project</h1>
+   <p class="hero-subtitle">Update your project details and keep your team informed</p>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="mb-3">
+   <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-2"></i>Back to Project Details
+       </a>
+        </div>
+
+  <div class="card">
+            <div class="card-body p-4">
+           <form asp-action="Edit" method="post" id="editProjectForm">
+      <input type="hidden" asp-for="Id" />
+         <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+  <div class="mb-4">
+<label asp-for="Name" class="form-label">
+<i class="bi bi-folder me-2"></i>Project Name <span class="text-danger">*</span>
+             </label>
+      <input asp-for="Name" class="form-control form-control-lg" placeholder="Enter project name" required maxlength="200" />
+           <span asp-validation-for="Name" class="text-danger small"></span>
+          </div>
+
+              <div class="mb-4">
+          <label asp-for="Description" class="form-label">
+             <i class="bi bi-text-paragraph me-2"></i>Description
+         </label>
+       <textarea asp-for="Description" class="form-control" rows="5" placeholder="Describe your project..." maxlength="2000"></textarea>
+     <span asp-validation-for="Description" class="text-danger small"></span>
+        <div class="form-text" id="descCounter">0 / 2000 characters</div>
+       </div>
+
+        <div class="row mb-4">
+        <div class="col-md-6">
+       <label asp-for="StartDate" class="form-label">
+              <i class="bi bi-calendar-event me-2"></i>Start Date <span class="text-danger">*</span>
+ </label>
+             <input asp-for="StartDate" class="form-control" type="date" required id="startDate" />
+            <span asp-validation-for="StartDate" class="text-danger small"></span>
+     </div>
+
+    <div class="col-md-6">
+  <label asp-for="EndDate" class="form-label">
+        <i class="bi bi-calendar-check me-2"></i>End Date
+     </label>
+      <input asp-for="EndDate" class="form-control" type="date" id="endDate" />
+       <span asp-validation-for="EndDate" class="text-danger small"></span>
+      <div class="form-text" id="durationText"></div>
+    </div>
+       </div>
+
+         <div class="mb-4">
+            <label asp-for="Status" class="form-label">
+  <i class="bi bi-flag me-2"></i>Project Status <span class="text-danger">*</span>
+          </label>
+  <select asp-for="Status" class="form-select" required>
+     <option value="On Track">On Track</option>
+        <option value="At Risk">At Risk</option>
+        <option value="Delayed">Delayed</option>
+       <option value="Completed">Completed</option>
+ </select>
+  <span asp-validation-for="Status" class="text-danger small"></span>
+   </div>
+
+        <div class="border-top pt-4 mt-4">
+          <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary btn-lg">
+             <i class="bi bi-check-lg me-2"></i>Save Changes
+           </button>
+         <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary btn-lg">
+     <i class="bi bi-x-lg me-2"></i>Cancel
+   </a>
+     </div>
+           </div>
+  </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+      // Character counter
+const descriptionField = document.getElementById('Description');
+        const counter = document.getElementById('descCounter');
+        
+        function updateCounter() {
+      const length = descriptionField.value.length;
+     counter.textContent = `${length} / 2000 characters`;
+  counter.classList.toggle('text-warning', length > 1800);
+        }
+    
+descriptionField?.addEventListener('input', updateCounter);
+        updateCounter(); // Initial count
+
+      // Calculate duration
+    function calculateDuration() {
+            const startDate = document.getElementById('startDate')?.value;
+      const endDate = document.getElementById('endDate')?.value;
+            const durationText = document.getElementById('durationText');
+       
+ if (startDate && endDate && durationText) {
+     const start = new Date(startDate);
+         const end = new Date(endDate);
+     const diff = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+          
+        if (diff < 0) {
+  durationText.textContent = '?? End date must be after start date';
+ durationText.classList.add('text-danger');
+                } else {
+     durationText.textContent = `?? Duration: ${diff} days`;
+       durationText.classList.remove('text-danger');
+  durationText.classList.add('text-muted');
+         }
+       }
+        }
+
+      document.getElementById('startDate')?.addEventListener('change', calculateDuration);
+ document.getElementById('endDate')?.addEventListener('change', calculateDuration);
+        calculateDuration(); // Initial calculation
+  </script>
+}

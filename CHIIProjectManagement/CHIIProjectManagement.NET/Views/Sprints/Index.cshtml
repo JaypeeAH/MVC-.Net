@@ -1,0 +1,242 @@
+@model List<Sprint>
+@{
+    ViewData["Title"] = "Sprints";
+}
+
+<!-- Hero Banner -->
+<div class="hero-banner" style="background: linear-gradient(135deg, #E84D8A 0%, #EC1D24 100%);">
+    <div class="hero-shapes">
+<div class="hero-shape"></div>
+        <div class="hero-shape"></div>
+        <div class="hero-shape"></div>
+    </div>
+    <div class="hero-content">
+   <div class="hero-icon">
+            <svg width="60" height="60" viewBox="0 0 24 24" fill="white">
+ <path d="M13 2L3 14h8l-2 8 10-12h-8z"/>
+            </svg>
+        </div>
+   <h1 class="hero-title">Sprints</h1>
+ <p class="hero-subtitle">Manage your agile sprints across all projects</p>
+    </div>
+</div>
+
+<!-- Filters and Actions -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex gap-3">
+    <!-- Project Filter -->
+    <div class="dropdown">
+      <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+        <i class="bi bi-folder me-2"></i>
+     @{
+            string projectName = "All Projects";
+  if (ViewBag.SelectedProjectId != null && ViewBag.Projects != null)
+        {
+       var projects = ViewBag.Projects as List<Project>;
+          var selectedProject = projects?.Find(p => p.Id == ViewBag.SelectedProjectId);
+       projectName = selectedProject?.Name ?? "All Projects";
+         }
+       }
+       @projectName
+  </button>
+   <ul class="dropdown-menu">
+  <li><a class="dropdown-item" href="@Url.Action("Index", "Sprints")">All Projects</a></li>
+    <li><hr class="dropdown-divider"></li>
+    @if (ViewBag.Projects != null)
+   {
+      foreach (var project in ViewBag.Projects)
+       {
+            <li><a class="dropdown-item" href="@Url.Action("Index", "Sprints", new { projectId = project.Id })">@project.Name</a></li>
+    }
+   }
+  </ul>
+     </div>
+
+        <!-- Status Filter -->
+ <div class="dropdown">
+  <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+        <i class="bi bi-funnel me-2"></i>
+        @(ViewBag.SelectedStatus ?? "All Statuses")
+ </button>
+   <ul class="dropdown-menu">
+           <li><a class="dropdown-item" href="@Url.Action("Index", "Sprints", new { projectId = ViewBag.SelectedProjectId })">All Statuses</a></li>
+ <li><hr class="dropdown-divider"></li>
+  <li><a class="dropdown-item" href="@Url.Action("Index", "Sprints", new { projectId = ViewBag.SelectedProjectId, status = "Planning" })">Planning</a></li>
+    <li><a class="dropdown-item" href="@Url.Action("Index", "Sprints", new { projectId = ViewBag.SelectedProjectId, status = "Active" })">Active</a></li>
+     <li><a class="dropdown-item" href="@Url.Action("Index", "Sprints", new { projectId = ViewBag.SelectedProjectId, status = "Completed" })">Completed</a></li>
+   </ul>
+  </div>
+  </div>
+
+    <a href="@Url.Action("Create", "Sprints", new { projectId = ViewBag.SelectedProjectId })" class="btn btn-danger">
+        <i class="bi bi-plus-lg me-2"></i>Create Sprint
+  </a>
+</div>
+
+<!-- Sprint Stats -->
+@if (Model.Any())
+{
+    var activeCount = Model.Count(s => s.Status == "Active");
+    var planningCount = Model.Count(s => s.Status == "Planning");
+    var completedCount = Model.Count(s => s.Status == "Completed");
+var totalStoryPoints = Model.SelectMany(s => s.UserStories).Sum(u => u.StoryPoints ?? 0);
+
+    <div class="row g-3 mb-4">
+   <div class="col-md-3">
+  <div class="card border-0 shadow-sm">
+      <div class="card-body text-center">
+  <i class="bi bi-lightning-charge display-4 text-primary mb-2"></i>
+   <h3 class="fw-bold mb-1">@Model.Count</h3>
+       <p class="text-muted mb-0 small">Total Sprints</p>
+        </div>
+   </div>
+        </div>
+    <div class="col-md-3">
+    <div class="card border-0 shadow-sm">
+ <div class="card-body text-center">
+        <i class="bi bi-play-circle display-4 text-info mb-2"></i>
+        <h3 class="fw-bold mb-1">@activeCount</h3>
+<p class="text-muted mb-0 small">Active Sprints</p>
+   </div>
+        </div>
+     </div>
+   <div class="col-md-3">
+   <div class="card border-0 shadow-sm">
+  <div class="card-body text-center">
+       <i class="bi bi-clipboard-check display-4 text-success mb-2"></i>
+   <h3 class="fw-bold mb-1">@completedCount</h3>
+ <p class="text-muted mb-0 small">Completed</p>
+ </div>
+        </div>
+ </div>
+ <div class="col-md-3">
+    <div class="card border-0 shadow-sm">
+     <div class="card-body text-center">
+      <i class="bi bi-star display-4 text-warning mb-2"></i>
+          <h3 class="fw-bold mb-1">@totalStoryPoints</h3>
+        <p class="text-muted mb-0 small">Total Story Points</p>
+      </div>
+   </div>
+ </div>
+    </div>
+}
+
+<!-- Sprints List -->
+@if (Model.Any())
+{
+    <div class="row g-4">
+        @foreach (var sprint in Model)
+  {
+  var statusColor = sprint.Status == "Active" ? "info" : sprint.Status == "Completed" ? "success" : "secondary";
+   var progress = sprint.TotalStoryPoints > 0 ? (sprint.CompletedStoryPoints * 100.0 / sprint.TotalStoryPoints) : 0;
+   
+   <div class="col-12">
+       <div class="card border-0 shadow-sm hover-card">
+<div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="flex-grow-1">
+  <div class="d-flex align-items-center gap-3 mb-2">
+      <h5 class="fw-bold mb-0">@sprint.Name</h5>
+         <span class="badge bg-@statusColor text-white px-3 py-2">@sprint.Status</span>
+  </div>
+       <div class="d-flex align-items-center gap-3 text-muted">
+       <span>
+   <i class="bi bi-folder me-2"></i>
+        <a href="@Url.Action("Details", "Projects", new { id = sprint.ProjectId })" class="text-decoration-none">
+      @sprint.Project?.Name
+       </a>
+      </span>
+  <span>
+         <i class="bi bi-calendar3 me-2"></i>
+     @sprint.StartDate.ToString("MMM dd") - @sprint.EndDate.ToString("MMM dd, yyyy")
+     </span>
+   </div>
+       @if (!string.IsNullOrEmpty(sprint.Goal))
+    {
+       <p class="text-muted small mb-0 mt-2"><strong>Goal:</strong> @sprint.Goal</p>
+   }
+ </div>
+           <div class="d-flex gap-2">
+   <a href="@Url.Action("Details", "Sprints", new { id = sprint.Id })" class="btn btn-sm btn-outline-primary">
+       <i class="bi bi-eye"></i> View
+         </a>
+       <a href="@Url.Action("Edit", "Sprints", new { id = sprint.Id })" class="btn btn-sm btn-outline-secondary">
+   <i class="bi bi-pencil"></i>
+  </a>
+        </div>
+    </div>
+    
+  <!-- Sprint Metrics -->
+     <div class="row g-3 mb-3">
+            <div class="col-md-3 text-center">
+      <div class="metric-card p-3 bg-light rounded">
+    <div class="display-6 fw-bold text-primary">@sprint.WorkingDays</div>
+      <small class="text-muted">Working Days</small>
+    </div>
+         </div>
+      <div class="col-md-3 text-center">
+     <div class="metric-card p-3 bg-light rounded">
+  <div class="display-6 fw-bold text-info">@sprint.UserStories.Count</div>
+    <small class="text-muted">Stories</small>
+          </div>
+    </div>
+  <div class="col-md-3 text-center">
+         <div class="metric-card p-3 bg-light rounded">
+            <div class="display-6 fw-bold text-success">@sprint.CompletedStoryPoints</div>
+          <small class="text-muted">Completed Points</small>
+        </div>
+        </div>
+   <div class="col-md-3 text-center">
+          <div class="metric-card p-3 bg-light rounded">
+     <div class="display-6 fw-bold text-warning">@sprint.TotalStoryPoints</div>
+             <small class="text-muted">Total Points</small>
+      </div>
+      </div>
+    </div>
+   
+        @if (sprint.TotalStoryPoints > 0)
+       {
+       <div class="mb-2">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+      <small class="text-muted fw-bold">Sprint Progress</small>
+        <small class="text-muted">@sprint.CompletedStoryPoints / @sprint.TotalStoryPoints Points (@string.Format("{0:0}%", progress))</small>
+     </div>
+         <div class="progress" style="height: 12px;">
+      <div class="progress-bar bg-success progress-bar-striped progress-bar-animated" 
+            role="progressbar" 
+      style="width: @progress%" 
+aria-valuenow="@progress" 
+       aria-valuemin="0" 
+     aria-valuemax="100">
+  </div>
+         </div>
+   </div>
+         }
+      </div>
+      </div>
+     </div>
+        }
+    </div>
+}
+else
+{
+    <div class="card border-0 shadow-sm">
+   <div class="card-body text-center py-5">
+      <i class="bi bi-lightning-charge display-1 text-muted mb-3"></i>
+      <h5 class="text-muted mb-3">No sprints found</h5>
+      <p class="text-muted mb-4">
+@if (ViewBag.SelectedProjectId != null)
+      {
+   <text>Create your first sprint for this project to start planning!</text>
+      }
+      else
+      {
+           <text>Create your first sprint to start planning!</text>
+      }
+    </p>
+          <a href="@Url.Action("Create", "Sprints", new { projectId = ViewBag.SelectedProjectId })" class="btn btn-danger">
+     <i class="bi bi-plus-lg me-2"></i>Create Sprint
+            </a>
+   </div>
+ </div>
+}

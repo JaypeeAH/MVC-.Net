@@ -1,0 +1,244 @@
+@model TestProject.Web.Models.GameState
+@{
+    ViewData["Title"] = "Statistics";
+}
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4">?? Farm Statistics</h2>
+
+    <div class="row g-3">
+        <div class="col-md-6 col-lg-3">
+            <div class="card text-center h-100">
+                <div class="card-header bg-success text-white">
+                    <h5>?? Farming</h5>
+                </div>
+                <div class="card-body">
+                    <h2>@Model.TotalHarvests</h2>
+                    <p class="mb-0">Total Harvests</p>
+                    <hr/>
+                    <p class="mb-1"><strong>Active Crops:</strong> @Model.Crops.Count(c => !c.IsHarvested)</p>
+                    <p class="mb-1"><strong>Farm Plots:</strong> @Model.MaxFarmPlots</p>
+                    <p class="mb-0"><strong>Total Food Produced:</strong> @(Model.TotalHarvests * 5)</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card text-center h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5>??? Buildings</h5>
+                </div>
+                <div class="card-body">
+                    <h2>@Model.TotalBuildingsConstructed</h2>
+                    <p class="mb-0">Total Built</p>
+                    <hr/>
+                    <p class="mb-1"><strong>Current Buildings:</strong> @Model.Buildings.Count</p>
+                    <p class="mb-1"><strong>Unique Types:</strong> @Model.Buildings.Select(b => b.Type).Distinct().Count()</p>
+                    <p class="mb-0"><strong>Production Buildings:</strong> @Model.Buildings.Count(b => b.Type == TestProject.Web.Models.Enums.BuildingType.LumberMill || b.Type == TestProject.Web.Models.Enums.BuildingType.Quarry || b.Type == TestProject.Web.Models.Enums.BuildingType.Mine)</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card text-center h-100">
+                <div class="card-header bg-danger text-white">
+                    <h5>?? Military</h5>
+                </div>
+                <div class="card-body">
+                    <h2>@Model.TotalSoldiersTrained</h2>
+                    <p class="mb-0">Soldiers Trained</p>
+                    <hr/>
+                    <p class="mb-1"><strong>Active Soldiers:</strong> @Model.Soldiers.Count(s => !s.IsTraining)</p>
+                    <p class="mb-1"><strong>Attack Power:</strong> @Model.GetTotalAttackPower()</p>
+                    <p class="mb-0"><strong>Defense Power:</strong> @Model.GetTotalDefensePower()</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card text-center h-100">
+                <div class="card-header bg-warning text-dark">
+                    <h5>?? Economy</h5>
+                </div>
+                <div class="card-body">
+                    <h2>@Model.TotalCoinsEarned</h2>
+                    <p class="mb-0">Coins Earned</p>
+                    <hr/>
+                    <p class="mb-1"><strong>Current Coins:</strong> @Model.Coins</p>
+                    <p class="mb-1"><strong>Wood Storage:</strong> @Model.Wood / @Model.MaxWood</p>
+                    <p class="mb-0"><strong>Iron Storage:</strong> @Model.Iron / @Model.MaxIron</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5>?? Research Progress</h5>
+                </div>
+                <div class="card-body">
+                    <h3>@Model.CompletedResearch.Count / 18 Completed</h3>
+                    <div class="progress mb-3" style="height: 25px;">
+                        <div class="progress-bar bg-info" 
+                             role="progressbar" 
+                             style="width: @(Model.CompletedResearch.Count * 100.0 / 18)%">
+                            @((int)(Model.CompletedResearch.Count * 100.0 / 18))%
+                        </div>
+                    </div>
+
+                    @{
+                        var researchByBranch = TestProject.Web.Models.ResearchConfig.GetAllConfigs()
+                            .GroupBy(r => r.Branch)
+                            .Select(g => new
+                            {
+                                Branch = g.Key,
+                                Total = g.Count(),
+                                Completed = Model.CompletedResearch.Count(cr => g.Any(r => r.Type == cr))
+                            });
+                    }
+
+                    <ul class="list-group">
+                        @foreach (var branch in researchByBranch)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                @branch.Branch
+                                <span class="badge bg-primary rounded-pill">@branch.Completed / @branch.Total</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5>?? Combat Record</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center mb-3">
+                        <div class="col-4">
+                            <h2 class="text-success">@Model.InvasionsWon</h2>
+                            <p class="mb-0">Victories</p>
+                        </div>
+                        <div class="col-4">
+                            <h2 class="text-danger">@Model.InvasionsLost</h2>
+                            <p class="mb-0">Defeats</p>
+                        </div>
+                        <div class="col-4">
+                            <h2 class="text-info">@Model.DefensesSuccessful</h2>
+                            <p class="mb-0">Defenses</p>
+                        </div>
+                    </div>
+
+                    @{
+                        var totalBattles = Model.InvasionsWon + Model.InvasionsLost;
+                        var winRate = totalBattles > 0 ? (Model.InvasionsWon * 100.0 / totalBattles) : 0;
+                    }
+
+                    <div class="mb-2">
+                        <strong>Win Rate:</strong> @winRate.ToString("F1")%
+                        <div class="progress" style="height: 20px;">
+                            <div class="progress-bar bg-success" 
+                                 role="progressbar" 
+                                 style="width: @winRate%">
+                            </div>
+                        </div>
+                    </div>
+
+                    <ul class="list-group mt-3">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Total Battles
+                            <span class="badge bg-primary rounded-pill">@totalBattles</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Current Formation
+                            <span class="badge bg-secondary rounded-pill">@Model.CurrentFormation</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5>?? Achievement Progress</h5>
+                </div>
+                <div class="card-body">
+                    <h3>@Model.Achievements.Count(a => a.IsUnlocked) / @(TestProject.Web.Models.AchievementConfig.GetAllConfigs().Count()) Unlocked</h3>
+                    <div class="progress mb-3" style="height: 30px;">
+                        <div class="progress-bar bg-success progress-bar-striped" 
+                             role="progressbar" 
+                             style="width: @(Model.Achievements.Count(a => a.IsUnlocked) * 100.0 / TestProject.Web.Models.AchievementConfig.GetAllConfigs().Count())%">
+                            @((int)(Model.Achievements.Count(a => a.IsUnlocked) * 100.0 / TestProject.Web.Models.AchievementConfig.GetAllConfigs().Count()))%
+                        </div>
+                    </div>
+
+                    <div class="row text-center">
+                        @{
+                            var achievementsByCategory = Model.Achievements
+                                .Where(a => a.IsUnlocked)
+                                .GroupBy(a => TestProject.Web.Models.AchievementConfig.GetConfig(a.Type).Category);
+                        }
+
+                        @foreach (var category in achievementsByCategory)
+                        {
+                            <div class="col-md-2 col-sm-4">
+                                <h4>@category.Count()</h4>
+                                <p class="small text-muted">@category.Key</p>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="text-center mt-3">
+                        <a href="@Url.Action("Achievements", "Game")" class="btn btn-success">View All Achievements</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5>?? Account Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <p><strong>Player Name:</strong> @Model.PlayerName</p>
+                            <p><strong>Account Created:</strong> @Model.CreatedAt.ToString("MMM dd, yyyy")</p>
+                            <p><strong>Last Login:</strong> @Model.LastLoginAt.ToString("MMM dd, yyyy HH:mm")</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>Days Played:</strong> @((int)(DateTime.UtcNow - Model.CreatedAt).TotalDays)</p>
+                            <p><strong>Tutorial Completed:</strong> @(Model.HasCompletedTutorial ? "? Yes" : "? No")</p>
+                            <p><strong>Protection Status:</strong> @(Model.IsUnderProtection() ? "??? Protected" : "?? Vulnerable")</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>Resource Storage:</strong></p>
+                            <ul class="small">
+                                <li>Wood: @Model.MaxWood capacity</li>
+                                <li>Stone: @Model.MaxStone capacity</li>
+                                <li>Iron: @Model.MaxIron capacity</li>
+                                <li>Food: @Model.MaxFood capacity</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-3">
+        <div class="col-md-12">
+            <a href="@Url.Action("Index", "Game")" class="btn btn-secondary">? Back to Dashboard</a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,32 @@
+@page
+@model RAID.Pages.ErrorModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="page-header">
+    <h1 class="page-title">Oops! Something went wrong</h1>
+    <p class="page-description">We're sorry, but an error occurred while processing your request.</p>
+</div>
+
+<div class="card">
+    <div style="text-align: center; padding: 40px;">
+        <fluent-icon name="ErrorCircle" size="48" style="color: #d13438; margin-bottom: 16px;"></fluent-icon>
+        
+        @if (Model.ShowRequestId)
+        {
+            <p>
+                <strong>Request ID:</strong> <code>@Model.RequestId</code>
+            </p>
+        }
+        
+        <p style="margin: 20px 0;">
+            If the problem persists, please contact your system administrator.
+        </p>
+        
+        <fluent-button appearance="accent" onclick="window.location.href='/'">
+            <fluent-icon name="Home" size="16"></fluent-icon>
+            Return to Home
+        </fluent-button>
+    </div>
+</div>

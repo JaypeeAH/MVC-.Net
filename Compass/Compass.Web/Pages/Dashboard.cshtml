@@ -1,0 +1,1175 @@
+@page
+@model DashboardModel
+@{
+    ViewData["Title"] = "Dashboard - Analytics Story";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/dashboard.css" />
+}
+
+<!-- Hero Section - The Story Begins -->
+<div class="dashboard-hero">
+    <div class="hero-content">
+        <h1><i class="fas fa-book-open"></i> Your Performance Story</h1>
+        <p class="hero-subtitle">A visual journey through task completion data</p>
+        <div class="hero-meta">
+            <span><i class="far fa-calendar-alt"></i> @DateTime.Now.ToString("MMMM dd, yyyy")</span>
+            <span><i class="far fa-clock"></i> Last updated: @DateTime.Now.ToString("hh:mm tt")</span>
+        </div>
+    </div>
+</div>
+
+<!-- Filters Section -->
+<div class="filters-section card">
+    <div class="filters-header">
+        <h3><i class="fas fa-filter"></i> Customize Your Story</h3>
+        <p class="text-muted">Filter data to focus on what matters</p>
+    </div>
+    <form method="get" class="filters-form">
+        <div class="filter-row">
+            <div class="filter-group">
+                <label class="filter-label">
+                    <i class="fas fa-user-tie"></i> Supervisor
+                </label>
+                <select name="SelectedSupervisorId" class="filter-select" onchange="this.form.submit()">
+                    <option value="">All Supervisors</option>
+                    @foreach (var supervisor in Model.AllSupervisors)
+                    {
+                        var isSelected = Model.SelectedSupervisorId == supervisor.LswSupervisorId;
+                        <option value="@supervisor.LswSupervisorId" selected="@isSelected">
+                            @supervisor.LswSupervisorName
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label">
+                    <i class="far fa-calendar"></i> Start Date
+                </label>
+                <input type="date" 
+                       name="StartDate" 
+                       value="@Model.StartDate?.ToString("yyyy-MM-dd")" 
+                       class="filter-input"
+                       onchange="this.form.submit()">
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label">
+                    <i class="far fa-calendar-check"></i> End Date
+                </label>
+                <input type="date" 
+                       name="EndDate" 
+                       value="@Model.EndDate?.ToString("yyyy-MM-dd")" 
+                       class="filter-input"
+                       onchange="this.form.submit()">
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Apply
+                </button>
+                <a href="/Dashboard" class="btn btn-secondary">
+                    <i class="fas fa-redo"></i> Reset
+                </a>
+            </div>
+        </div>
+        
+        @if (Model.SelectedSupervisorId.HasValue || Model.StartDate.HasValue || Model.EndDate.HasValue)
+        {
+            <div class="active-filters">
+                <span class="filter-label">Active Filters:</span>
+                @if (Model.SelectedSupervisorId.HasValue)
+                {
+                    var supervisor = Model.AllSupervisors.FirstOrDefault(s => s.LswSupervisorId == Model.SelectedSupervisorId);
+                    <span class="filter-badge">
+                        <i class="fas fa-user-tie"></i> @supervisor?.LswSupervisorName
+                        <a href="?StartDate=@Model.StartDate?.ToString("yyyy-MM-dd")&EndDate=@Model.EndDate?.ToString("yyyy-MM-dd")" class="filter-remove">×</a>
+                    </span>
+                }
+                @if (Model.StartDate.HasValue || Model.EndDate.HasValue)
+                {
+                    <span class="filter-badge">
+                        <i class="far fa-calendar"></i> 
+                        @Model.StartDate?.ToString("MMM dd, yyyy") - @Model.EndDate?.ToString("MMM dd, yyyy")
+                    </span>
+                }
+            </div>
+        }
+    </form>
+</div>
+
+<!-- Chapter 1: The Big Picture -->
+<div class="story-chapter">
+    <div class="chapter-header">
+        <div class="chapter-number">Chapter 1</div>
+        <div class="chapter-info">
+            <h2>The Big Picture</h2>
+            <p>Understanding overall performance at a glance</p>
+        </div>
+    </div>
+
+    <div class="metrics-grid">
+        <div class="metric-card card metric-animated">
+            <div class="metric-icon-large" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                <i class="fas fa-tasks"></i>
+            </div>
+            <div class="metric-content">
+                <h3 class="metric-value" data-value="@Model.TotalTasksAllTime">0</h3>
+                <p class="metric-label">Total Tasks</p>
+                <span class="metric-sublabel">All Time</span>
+            </div>
+        </div>
+
+        <div class="metric-card card metric-animated">
+            <div class="metric-icon-large" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="metric-content">
+                <h3 class="metric-value" data-value="@Model.CompletedTasksAllTime">0</h3>
+                <p class="metric-label">Completed</p>
+                <span class="metric-sublabel">Success Stories</span>
+            </div>
+        </div>
+
+        <div class="metric-card card metric-animated">
+            <div class="metric-icon-large" style="background: linear-gradient(135deg, #f093fb, #f5576c);">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="metric-content">
+                <h3 class="metric-value" data-value="@Model.IncompleteTasksCount">0</h3>
+                <p class="metric-label">In Progress</p>
+                <span class="metric-sublabel">Opportunities</span>
+            </div>
+        </div>
+
+        <div class="metric-card card metric-animated">
+            <div class="metric-icon-large" style="background: linear-gradient(135deg, #43e97b, #38f9d7);">
+                <i class="fas fa-percentage"></i>
+            </div>
+            <div class="metric-content">
+                <h3 class="metric-value" data-value="@Model.OverallCompletionRate.ToString("F1")">0</h3>
+                <p class="metric-label">Success Rate</p>
+                <span class="metric-sublabel">Overall Performance</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Donut Chart - Completion Overview -->
+    <div class="chart-section card">
+        <div class="chart-header">
+            <h3><i class="fas fa-chart-pie"></i> Completion at a Glance</h3>
+            <p class="text-muted">Visual breakdown of task completion status</p>
+        </div>
+        <div class="chart-container">
+            <canvas id="completionDonutChart" height="300"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Chapter 2: The Journey Over Time -->
+<div class="story-chapter">
+    <div class="chapter-header">
+        <div class="chapter-number">Chapter 2</div>
+        <div class="chapter-info">
+            <h2>The Journey Over Time</h2>
+            <p>Tracking progress and identifying trends</p>
+        </div>
+    </div>
+
+    <!-- Line Chart - Completion Trend -->
+    <div class="chart-section card">
+        <div class="chart-header">
+            <h3><i class="fas fa-chart-line"></i> Completion Trend</h3>
+            <p class="text-muted">Daily completion rates over your selected period</p>
+        </div>
+        <div class="chart-container">
+            <canvas id="trendLineChart" height="300"></canvas>
+        </div>
+        <div class="chart-insights">
+            @if (Model.Last30DaysTrends.Any())
+            {
+                var avgRate = Model.Last30DaysTrends.Average(t => t.CompletionRate);
+                var trend = Model.Last30DaysTrends.Last().CompletionRate - Model.Last30DaysTrends.First().CompletionRate;
+                <div class="insight-card">
+                    <i class="fas fa-chart-line"></i>
+                    <div>
+                        <strong>Average Rate:</strong>
+                        <span>@avgRate.ToString("F1")%</span>
+                    </div>
+                </div>
+                <div class="insight-card @(trend >= 0 ? "positive" : "negative")">
+                    <i class="fas @(trend >= 0 ? "fa-arrow-up" : "fa-arrow-down")"></i>
+                    <div>
+                        <strong>Trend:</strong>
+                        <span>@(trend >= 0 ? "+" : "")@trend.ToString("F1")% @(trend >= 0 ? "Improving" : "Declining")</span>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Chapter 3: Category Deep Dive -->
+<div class="story-chapter">
+    <div class="chapter-header">
+        <div class="chapter-number">Chapter 3</div>
+        <div class="chapter-info">
+            <h2>Category Deep Dive</h2>
+            <p>Where are we excelling? Where can we improve?</p>
+        </div>
+    </div>
+
+    <div class="chart-grid">
+        <!-- Bar Chart - Category Performance -->
+        <div class="chart-section card">
+            <div class="chart-header">
+                <h3><i class="fas fa-chart-bar"></i> Category Performance</h3>
+                <p class="text-muted">Completion rates by category</p>
+            </div>
+            <div class="chart-container">
+                <canvas id="categoryBarChart" height="300"></canvas>
+            </div>
+        </div>
+
+        <!-- Stacked Bar - Completed vs Incomplete -->
+        <div class="chart-section card">
+            <div class="chart-header">
+                <h3><i class="fas fa-layer-group"></i> Task Distribution</h3>
+                <p class="text-muted">Completed vs incomplete by category</p>
+            </div>
+            <div class="chart-container">
+                <canvas id="categoryStackedChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chapter 4: The Challenge - Non-Completion Analysis -->
+<div class="story-chapter">
+    <div class="chapter-header">
+        <div class="chapter-number">Chapter 4</div>
+        <div class="chapter-info">
+            <h2>Understanding the Challenges</h2>
+            <p>Why tasks remain incomplete - and how to address them</p>
+        </div>
+    </div>
+
+    @if (Model.NonCompletionReasons.Any())
+    {
+        <!-- Horizontal Bar Chart - Reasons -->
+        <div class="chart-section card">
+            <div class="chart-header">
+                <h3><i class="fas fa-exclamation-triangle"></i> Top Reasons for Non-Completion</h3>
+                <p class="text-muted">Most common obstacles preventing task completion</p>
+            </div>
+            <div class="chart-container">
+                <canvas id="reasonsBarChart" height="300"></canvas>
+            </div>
+        </div>
+
+        <!-- Reason Cards with visual emphasis -->
+        <div class="reasons-showcase">
+            @foreach (var reason in Model.NonCompletionReasons.Take(5))
+            {
+                var percentage = Model.IncompleteTasksCount > 0 ? (double)reason.Value / Model.IncompleteTasksCount * 100 : 0;
+                var rank = Model.NonCompletionReasons.ToList().IndexOf(reason) + 1;
+                <div class="reason-showcase-card card">
+                    <div class="reason-rank">#{@rank}</div>
+                    <div class="reason-content">
+                        <h4>@reason.Key</h4>
+                        <div class="reason-stats">
+                            <div class="stat">
+                                <span class="stat-value">@reason.Value</span>
+                                <span class="stat-label">Tasks</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-value">@percentage.ToString("F1")%</span>
+                                <span class="stat-label">of Total</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="reason-visual">
+                        <svg viewBox="0 0 100 100" class="progress-ring">
+                            <circle cx="50" cy="50" r="40" stroke="#eee" stroke-width="10" fill="none"/>
+                            <circle cx="50" cy="50" r="40" stroke="#ea2035" stroke-width="10" fill="none"
+                                    stroke-dasharray="@(percentage * 2.51) 251.2"
+                                    transform="rotate(-90 50 50)"/>
+                        </svg>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-state card">
+            <i class="fas fa-trophy" style="font-size: 4rem; color: #4caf50;"></i>
+            <h3>Perfect Performance! ??</h3>
+            <p class="text-muted">No incomplete tasks in the selected period. Excellent work!</p>
+        </div>
+    }
+</div>
+
+<!-- Chapter 5: Team Performance -->
+<div class="story-chapter">
+    <div class="chapter-header">
+        <div class="chapter-number">Chapter 5</div>
+        <div class="chapter-info">
+            <h2>Team Performance</h2>
+            <p>Individual contributions and team dynamics</p>
+        </div>
+    </div>
+
+    @if (Model.SupervisorStats.Any())
+    {
+        <!-- Radar Chart - Top Performers -->
+        <div class="chart-section card">
+            <div class="chart-header">
+                <h3><i class="fas fa-award"></i> Top Performers Comparison</h3>
+                <p class="text-muted">Multi-dimensional performance view</p>
+            </div>
+            <div class="chart-container">
+                <canvas id="performanceRadarChart" height="300"></canvas>
+            </div>
+        </div>
+
+        <!-- Supervisor Leaderboard -->
+        <div class="leaderboard-section card">
+            <div class="chart-header">
+                <h3><i class="fas fa-trophy"></i> Supervisor Leaderboard</h3>
+                <p class="text-muted">Ranked by completion performance</p>
+            </div>
+            <div class="leaderboard">
+                @foreach (var supervisor in Model.SupervisorStats.OrderByDescending(s => s.CompletionPercentage).Take(10))
+                {
+                    var rank = Model.SupervisorStats.OrderByDescending(s => s.CompletionPercentage).ToList().IndexOf(supervisor) + 1;
+                    var medalClass = rank <= 3 ? $"medal-{rank}" : "";
+                    <div class="leaderboard-item @medalClass">
+                        <div class="rank-badge">
+                            @if (rank <= 3)
+                            {
+                                <i class="fas fa-medal"></i>
+                            }
+                            <span>@rank</span>
+                        </div>
+                        <div class="supervisor-info">
+                            <div class="supervisor-avatar">
+                                @supervisor.SupervisorName.Substring(0, Math.Min(2, supervisor.SupervisorName.Length)).ToUpper()
+                            </div>
+                            <div class="supervisor-details">
+                                <h4>@supervisor.SupervisorName</h4>
+                                <p>@supervisor.CompletedTasks / @supervisor.TotalTasks tasks</p>
+                            </div>
+                        </div>
+                        <div class="performance-bar-wrapper">
+                            <div class="performance-bar" style="width: @supervisor.CompletionPercentage%"></div>
+                        </div>
+                        <div class="performance-score">
+                            <span class="score-value">@supervisor.CompletionPercentage.ToString("F0")%</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Horizontal Bar - Incomplete Tasks by Supervisor -->
+        <div class="chart-section card">
+            <div class="chart-header">
+                <h3><i class="fas fa-tasks"></i> Incomplete Tasks by Supervisor</h3>
+                <p class="text-muted">Who needs the most support?</p>
+            </div>
+            <div class="chart-container">
+                <canvas id="supervisorIncompleteChart" height="300"></canvas>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Chapter 6: Detailed Analysis -->
+<div class="story-chapter">
+    <div class="chapter-header">
+        <div class="chapter-number">Chapter 6</div>
+        <div class="chapter-info">
+            <h2>Detailed Analysis</h2>
+            <p>Diving deep into the data</p>
+        </div>
+    </div>
+
+    <!-- Expandable Supervisor Cards -->
+    @if (Model.SupervisorIncompleteBreakdown.Any())
+    {
+        <div class="detailed-analysis">
+            <h3><i class="fas fa-microscope"></i> Supervisor Deep Dive</h3>
+            <p class="text-muted">Expand to see detailed breakdown by supervisor</p>
+            
+            @foreach (var supervisor in Model.SupervisorIncompleteBreakdown.Take(10))
+            {
+                <div class="analysis-card card">
+                    <div class="analysis-header" onclick="toggleAnalysis(@supervisor.SupervisorId)">
+                        <div class="analysis-info">
+                            <div class="supervisor-avatar-small">
+                                @supervisor.SupervisorName.Substring(0, Math.Min(2, supervisor.SupervisorName.Length)).ToUpper()
+                            </div>
+                            <div>
+                                <h4>@supervisor.SupervisorName</h4>
+                                <p class="incomplete-count">
+                                    <i class="fas fa-clock"></i> @supervisor.IncompleteCount incomplete tasks
+                                </p>
+                            </div>
+                        </div>
+                        <button class="expand-btn">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="analysis-content" id="analysis-@supervisor.SupervisorId" style="display: none;">
+                        <div class="analysis-charts">
+                            @if (supervisor.ReasonBreakdown.Any())
+                            {
+                                <div class="mini-chart">
+                                    <h5><i class="fas fa-info-circle"></i> Reasons</h5>
+                                    <canvas id="reason-@supervisor.SupervisorId" height="200"></canvas>
+                                </div>
+                            }
+                            
+                            @if (supervisor.CategoryBreakdown.Any())
+                            {
+                                <div class="mini-chart">
+                                    <h5><i class="fas fa-tags"></i> Categories</h5>
+                                    <canvas id="category-@supervisor.SupervisorId" height="200"></canvas>
+                                </div>
+                            }
+                        </div>
+                        
+                        <div class="analysis-actions">
+                            <a href="/Dashboard?SelectedSupervisorId=@supervisor.SupervisorId&StartDate=@Model.StartDate?.ToString("yyyy-MM-dd")&EndDate=@Model.EndDate?.ToString("yyyy-MM-dd")" 
+                               class="btn btn-primary">
+                                <i class="fas fa-filter"></i> Focus on This Supervisor
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<!-- Epilogue: Action Items -->
+<div class="story-epilogue card">
+    <div class="epilogue-content">
+        <h2><i class="fas fa-lightbulb"></i> Key Insights & Action Items</h2>
+        <div class="insights-grid">
+            @if (Model.NonCompletionReasons.Any())
+            {
+                var topReason = Model.NonCompletionReasons.First();
+                <div class="insight-item">
+                    <div class="insight-icon">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
+                    <div class="insight-text">
+                        <strong>Top Priority:</strong>
+                        <p>Address "@topReason.Key" - affecting @topReason.Value tasks</p>
+                    </div>
+                </div>
+            }
+            
+            @if (Model.SupervisorStats.Any())
+            {
+                var needsHelp = Model.SupervisorStats.OrderByDescending(s => s.IncompleteTasks).First();
+                <div class="insight-item">
+                    <div class="insight-icon">
+                        <i class="fas fa-hands-helping"></i>
+                    </div>
+                    <div class="insight-text">
+                        <strong>Support Needed:</strong>
+                        <p>@needsHelp.SupervisorName has @needsHelp.IncompleteTasks pending tasks</p>
+                    </div>
+                </div>
+            }
+            
+            @if (Model.Last30DaysTrends.Any())
+            {
+                var trend = Model.Last30DaysTrends.Last().CompletionRate - Model.Last30DaysTrends.First().CompletionRate;
+                <div class="insight-item @(trend >= 0 ? "positive" : "negative")">
+                    <div class="insight-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="insight-text">
+                        <strong>Trend Analysis:</strong>
+                        <p>Performance is @(trend >= 0 ? "improving" : "declining") by @Math.Abs(trend).ToString("F1")%</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Non-Completion Reasons Analysis -->
+<div class="section-card card mt-3">
+    <div class="section-header">
+        <h2><i class="fas fa-exclamation-triangle"></i> Non-Completion Reasons Analysis</h2>
+        <p class="text-muted">Why tasks were not completed (Filtered: @Model.StartDate?.ToString("MMM dd") - @Model.EndDate?.ToString("MMM dd, yyyy"))</p>
+    </div>
+    
+    @if (Model.NonCompletionReasons.Any())
+    {
+        <div class="reasons-grid">
+            @foreach (var reason in Model.NonCompletionReasons.Take(10))
+            {
+                var percentage = Model.IncompleteTasksCount > 0 ? (double)reason.Value / Model.IncompleteTasksCount * 100 : 0;
+                <div class="reason-card">
+                    <div class="reason-header">
+                        <span class="reason-text">@reason.Key</span>
+                        <span class="reason-count">@reason.Value tasks</span>
+                    </div>
+                    <div class="reason-bar-container">
+                        <div class="reason-bar" style="width: @percentage%"></div>
+                    </div>
+                    <div class="reason-percentage">@percentage.ToString("F1")%</div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="fas fa-check-circle" style="font-size: 3rem; color: #4caf50; opacity: 0.5;"></i>
+            <p class="text-muted">No incomplete tasks in the selected period. Great job!</p>
+        </div>
+    }
+</div>
+
+<!-- Supervisor Incomplete Breakdown -->
+<div class="section-card card mt-3">
+    <div class="section-header">
+        <h2><i class="fas fa-user-clock"></i> Supervisor Non-Completion Details</h2>
+        <p class="text-muted">Incomplete tasks breakdown by supervisor</p>
+    </div>
+    
+    @if (Model.SupervisorIncompleteBreakdown.Any())
+    {
+        <div class="supervisor-incomplete-list">
+            @foreach (var supervisor in Model.SupervisorIncompleteBreakdown.Take(10))
+            {
+                <div class="supervisor-incomplete-card">
+                    <div class="supervisor-incomplete-header">
+                        <div class="supervisor-info-flex">
+                            <div class="supervisor-avatar">
+                                @supervisor.SupervisorName.Substring(0, Math.Min(2, supervisor.SupervisorName.Length)).ToUpper()
+                            </div>
+                            <div>
+                                <h4 class="supervisor-name">@supervisor.SupervisorName</h4>
+                                <p class="incomplete-count-text">
+                                    <i class="fas fa-times-circle"></i> @supervisor.IncompleteCount incomplete tasks
+                                </p>
+                            </div>
+                        </div>
+                        <button class="btn-expand" onclick="toggleDetails('supervisor-@supervisor.SupervisorId')">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="supervisor-incomplete-details" id="supervisor-@supervisor.SupervisorId" style="display: none;">
+                        @if (supervisor.ReasonBreakdown.Any())
+                        {
+                            <div class="details-section">
+                                <h5><i class="fas fa-list"></i> Reasons:</h5>
+                                <div class="reason-chips">
+                                    @foreach (var reason in supervisor.ReasonBreakdown.OrderByDescending(r => r.Value))
+                                    {
+                                        <span class="reason-chip">
+                                            @reason.Key <span class="chip-count">@reason.Value</span>
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                        
+                        @if (supervisor.CategoryBreakdown.Any())
+                        {
+                            <div class="details-section">
+                                <h5><i class="fas fa-tags"></i> Categories:</h5>
+                                <div class="category-chips">
+                                    @foreach (var category in supervisor.CategoryBreakdown.OrderByDescending(c => c.Value))
+                                    {
+                                        <span class="category-chip">
+                                            @category.Key <span class="chip-count">@category.Value</span>
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                        
+                        <div class="details-actions">
+                            <a href="/Dashboard?SelectedSupervisorId=@supervisor.SupervisorId&StartDate=@Model.StartDate?.ToString("yyyy-MM-dd")&EndDate=@Model.EndDate?.ToString("yyyy-MM-dd")" 
+                               class="btn btn-primary btn-sm">
+                                <i class="fas fa-filter"></i> View This Supervisor
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="fas fa-check-circle" style="font-size: 3rem; color: #4caf50; opacity: 0.5;"></i>
+            <p class="text-muted">No incomplete tasks found.</p>
+        </div>
+    }
+</div>
+
+<!-- Incomplete Tasks Details Table -->
+<div class="section-card card mt-3">
+    <div class="section-header">
+        <h2><i class="fas fa-list-ul"></i> Incomplete Tasks Details</h2>
+        <p class="text-muted">Most recent incomplete tasks (showing top 50)</p>
+    </div>
+    
+    
+    @if (Model.IncompleteTasksList.Any())
+    {
+        <div class="table-responsive">
+            <table class="incomplete-tasks-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Task Name</th>
+                        <th>Supervisor</th>
+                        <th>Category</th>
+                        <th>Priority</th>
+                        <th>Reason</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var task in Model.IncompleteTasksList)
+                    {
+                        <tr>
+                            <td>
+                                <span class="date-badge">@task.Date.ToString("MMM dd")</span>
+                            </td>
+                            <td>
+                                <strong>@task.TaskName</strong>
+                                @if (!string.IsNullOrEmpty(task.TaskDescription))
+                                {
+                                    <br><small class="text-muted">@task.TaskDescription.Substring(0, Math.Min(60, task.TaskDescription.Length))...</small>
+                                }
+                            </td>
+                            <td>@task.SupervisorName</td>
+                            <td><span class="category-badge">@task.Category</span></td>
+                            <td>
+                                <span class="priority-badge priority-@task.Priority.ToLower()">
+                                    @task.Priority
+                                </span>
+                            </td>
+                            <td>
+                                <span class="reason-badge">@task.Reason</span>
+                            </td>
+                            <td>
+                                <button class="btn-icon" onclick="viewTaskDetails(@task.TaskId)" title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="fas fa-check-circle" style="font-size: 3rem; color: #4caf50; opacity: 0.5;"></i>
+            <p class="text-muted">No incomplete tasks found.</p>
+        </div>
+    }
+</div>
+
+
+<!-- Category Breakdown -->
+<div class="section-card card mt-3">
+    <div class="section-header">
+        <h2><i class="fas fa-chart-pie"></i> Category Performance</h2>
+        <p class="text-muted">Completion breakdown by category (Filtered)</p>
+    </div>
+    <div class="category-grid">
+        @foreach (var category in Model.CategoryBreakdown.OrderByDescending(c => c.Value.Incomplete))
+        {
+            <div class="category-stat-row">
+                <div class="category-info-row">
+                    <span class="category-name-large">@category.Key</span>
+                    <span class="category-count-text">
+                        <span class="success-text">@category.Value.Completed completed</span> | 
+                        <span class="danger-text">@category.Value.Incomplete incomplete</span> | 
+                        @category.Value.Percentage.ToString("F1")%
+                    </span>
+                </div>
+                <div class="category-bar-container-large">
+                    <div class="category-bar-fill" style="width: @category.Value.Percentage%"></div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Supervisor Performance -->
+<div class="section-card card mt-3">
+    <div class="section-header">
+        <h2><i class="fas fa-user-tie"></i> Supervisor Performance Rankings</h2>
+        <p class="text-muted">Ranked by incomplete tasks (Filtered: @Model.StartDate?.ToString("MMM dd") - @Model.EndDate?.ToString("MMM dd, yyyy"))</p>
+    </div>
+    <div class="supervisor-list">
+        @if (Model.SupervisorStats.Any())
+        {
+            @foreach (var supervisor in Model.SupervisorStats)
+            {
+                <div class="supervisor-card">
+                    <div class="supervisor-info">
+                        <div class="supervisor-avatar">
+                            @supervisor.SupervisorName.Substring(0, Math.Min(2, supervisor.SupervisorName.Length)).ToUpper()
+                        </div>
+                        <div class="supervisor-details">
+                            <h4 class="supervisor-name">@supervisor.SupervisorName</h4>
+                            <p class="supervisor-tasks">
+                                @supervisor.CompletedTasks completed | 
+                                <span class="danger-text">@supervisor.IncompleteTasks incomplete</span> | 
+                                @supervisor.TotalTasks total
+                            </p>
+                        </div>
+                    </div>
+                    <div class="supervisor-progress">
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width: @supervisor.CompletionPercentage%"></div>
+                        </div>
+                        <span class="progress-text">@supervisor.CompletionPercentage.ToString("F0")%</span>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-inbox" style="font-size: 3rem; opacity: 0.3;"></i>
+                <p class="text-muted">No supervisor data available for selected filters.</p>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Trends Chart -->
+<div class="section-card card mt-3">
+    <div class="section-header">
+        <h2><i class="fas fa-chart-area"></i> Completion Trend</h2>
+        <p class="text-muted">Daily completion rates (Filtered period)</p>
+    </div>
+    <div class="chart-placeholder">
+        <canvas id="trendsChart" width="400" height="200"></canvas>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Data from server
+        const trendsData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Last30DaysTrends));
+        const categoryData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CategoryBreakdown));
+        const supervisorData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.SupervisorStats));
+        const reasonsData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.NonCompletionReasons));
+        const supervisorBreakdown = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.SupervisorIncompleteBreakdown));
+
+        // Chart.js defaults
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = '#404041';
+
+        // Color palette
+        const colors = {
+            primary: '#ea2035',
+            secondary: '#404041',
+            success: '#4caf50',
+            info: '#2196f3',
+            warning: '#ff9800',
+            purple: '#9c27b0',
+            teal: '#009688',
+            indigo: '#3f51b5',
+            pink: '#e91e63',
+            gradients: [
+                'rgba(102, 126, 234, 0.8)',
+                'rgba(79, 172, 254, 0.8)',
+                'rgba(240, 147, 251, 0.8)',
+                'rgba(67, 233, 123, 0.8)',
+                'rgba(255, 159, 64, 0.8)',
+                'rgba(156, 39, 176, 0.8)',
+                'rgba(0, 150, 136, 0.8)',
+                'rgba(234, 32, 53, 0.8)'
+            ]
+        };
+
+        // Animate metric values
+        document.querySelectorAll('.metric-value').forEach((el, index) => {
+            const target = parseFloat(el.dataset.value);
+            let current = 0;
+            const increment = target / 60;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    el.textContent = target % 1 === 0 ? target : target.toFixed(1);
+                    clearInterval(timer);
+                } else {
+                    el.textContent = current % 1 === 0 ? Math.floor(current) : current.toFixed(1);
+                }
+            }, 16);
+        });
+
+        // Chapter 1: Donut Chart - Completion Overview
+        const completionDonut = new Chart(document.getElementById('completionDonutChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Completed', 'In Progress'],
+                datasets: [{
+                    data: [@Model.CompletedTasksAllTime, @Model.IncompleteTasksCount],
+                    backgroundColor: [colors.success, colors.warning],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { padding: 20, font: { size: 14 } }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = ((context.parsed / total) * 100).toFixed(1);
+                                return context.label + ': ' + context.parsed + ' (' + percentage + '%)';
+                            }
+                        }
+                    }
+                },
+                cutout: '70%'
+            }
+        });
+
+        // Chapter 2: Line Chart - Trends
+        const trendLine = new Chart(document.getElementById('trendLineChart'), {
+            type: 'line',
+            data: {
+                labels: trendsData.map(d => new Date(d.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })),
+                datasets: [{
+                    label: 'Completion Rate (%)',
+                    data: trendsData.map(d => d.completionRate),
+                    borderColor: colors.primary,
+                    backgroundColor: 'rgba(234, 32, 53, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointHoverRadius: 8,
+                    pointBackgroundColor: '#ffffff',
+                    pointBorderColor: colors.primary,
+                    pointBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#ffffff',
+                        titleColor: colors.secondary,
+                        bodyColor: colors.secondary,
+                        borderColor: colors.primary,
+                        borderWidth: 2,
+                        padding: 12,
+                        displayColors: false,
+                        callbacks: {
+                            label: function(context) {
+                                return 'Completion Rate: ' + context.parsed.y.toFixed(1) + '%';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        },
+                        grid: { color: '#e6e6ef' }
+                    },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // Chapter 3: Bar Chart - Category Performance
+        const categoryLabels = Object.keys(categoryData);
+        const categoryBar = new Chart(document.getElementById('categoryBarChart'), {
+            type: 'bar',
+            data: {
+                labels: categoryLabels,
+                datasets: [{
+                    label: 'Completion Rate (%)',
+                    data: categoryLabels.map(key => categoryData[key].percentage),
+                    backgroundColor: colors.gradients,
+                    borderRadius: 8,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return 'Completion: ' + context.parsed.y.toFixed(1) + '%';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Chapter 3: Stacked Bar - Completed vs Incomplete
+        const categoryStacked = new Chart(document.getElementById('categoryStackedChart'), {
+            type: 'bar',
+            data: {
+                labels: categoryLabels,
+                datasets: [
+                    {
+                        label: 'Completed',
+                        data: categoryLabels.map(key => categoryData[key].completed),
+                        backgroundColor: colors.success,
+                        borderRadius: 8,
+                        borderSkipped: false
+                    },
+                    {
+                        label: 'Incomplete',
+                        data: categoryLabels.map(key => categoryData[key].incomplete),
+                        backgroundColor: colors.warning,
+                        borderRadius: 8,
+                        borderSkipped: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { padding: 15 }
+                    }
+                },
+                scales: {
+                    x: { stacked: true },
+                    y: { stacked: true, beginAtZero: true }
+                }
+            }
+        });
+
+        // Chapter 4: Horizontal Bar - Reasons
+        if (Object.keys(reasonsData).length > 0) {
+            const reasonLabels = Object.keys(reasonsData).slice(0, 10);
+            const reasonsBar = new Chart(document.getElementById('reasonsBarChart'), {
+                type: 'bar',
+                data: {
+                    labels: reasonLabels,
+                    datasets: [{
+                        label: 'Number of Tasks',
+                        data: reasonLabels.map(key => reasonsData[key]),
+                        backgroundColor: colors.primary,
+                        borderRadius: 8,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        // Chapter 5: Radar Chart - Top Performers
+        if (supervisorData.length > 0) {
+            const topSupervisors = supervisorData
+                .sort((a, b) => b.completionPercentage - a.completionPercentage)
+                .slice(0, 5);
+            
+            const performanceRadar = new Chart(document.getElementById('performanceRadarChart'), {
+                type: 'radar',
+                data: {
+                    labels: topSupervisors.map(s => s.supervisorName),
+                    datasets: [{
+                        label: 'Completion Rate',
+                        data: topSupervisors.map(s => s.completionPercentage),
+                        backgroundColor: 'rgba(234, 32, 53, 0.2)',
+                        borderColor: colors.primary,
+                        borderWidth: 2,
+                        pointBackgroundColor: colors.primary,
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: colors.primary
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Horizontal Bar - Incomplete by Supervisor
+            const supervisorIncomplete = new Chart(document.getElementById('supervisorIncompleteChart'), {
+                type: 'bar',
+                data: {
+                    labels: supervisorData.slice(0, 10).map(s => s.supervisorName),
+                    datasets: [{
+                        label: 'Incomplete Tasks',
+                        data: supervisorData.slice(0, 10).map(s => s.incompleteTasks),
+                        backgroundColor: colors.warning,
+                        borderRadius: 8,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        // Chapter 6: Mini charts for supervisor breakdown
+        supervisorBreakdown.forEach(supervisor => {
+            // Reasons pie chart
+            if (supervisor.reasonBreakdown && Object.keys(supervisor.reasonBreakdown).length > 0) {
+                const reasonCanvas = document.getElementById(`reason-${supervisor.supervisorId}`);
+                if (reasonCanvas) {
+                    new Chart(reasonCanvas, {
+                        type: 'pie',
+                        data: {
+                            labels: Object.keys(supervisor.reasonBreakdown),
+                            datasets: [{
+                                data: Object.values(supervisor.reasonBreakdown),
+                                backgroundColor: colors.gradients,
+                                borderWidth: 2,
+                                borderColor: '#fff'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom',
+                                    labels: { padding: 10, font: { size: 11 } }
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+
+            // Categories bar chart
+            if (supervisor.categoryBreakdown && Object.keys(supervisor.categoryBreakdown).length > 0) {
+                const categoryCanvas = document.getElementById(`category-${supervisor.supervisorId}`);
+                if (categoryCanvas) {
+                    new Chart(categoryCanvas, {
+                        type: 'bar',
+                        data: {
+                            labels: Object.keys(supervisor.categoryBreakdown),
+                            datasets: [{
+                                label: 'Tasks',
+                                data: Object.values(supervisor.categoryBreakdown),
+                                backgroundColor: colors.primary,
+                                borderRadius: 6,
+                                borderSkipped: false
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false }
+                            },
+                            scales: {
+                                y: { beginAtZero: true }
+                            }
+                        }
+                    });
+                }
+            }
+        });
+
+        // Toggle analysis function
+        function toggleAnalysis(supervisorId) {
+            const content = document.getElementById(`analysis-${supervisorId}`);
+            const button = event.currentTarget.querySelector('.expand-btn i');
+            
+            if (content.style.display === 'none') {
+                content.style.display = 'block';
+                button.classList.remove('fa-chevron-down');
+                button.classList.add('fa-chevron-up');
+            } else {
+                content.style.display = 'none';
+                button.classList.remove('fa-chevron-up');
+                button.classList.add('fa-chevron-down');
+            }
+        }
+    </script>
+}
+
+
+

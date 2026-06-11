@@ -1,0 +1,75 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Register";
+  Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row justify-content-center mt-4">
+  <div class="col-md-8 col-lg-6">
+   <div class="card shadow-sm">
+    <div class="card-body p-4">
+   <h2 class="text-center mb-4" style="color: var(--primary-color);">Create Account</h2>
+    <p class="text-center text-muted mb-4">Join CHII Project Management</p>
+
+    <form asp-action="Register" method="post">
+     <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="row">
+    <div class="col-md-6 mb-3">
+         <label asp-for="FirstName" class="form-label fw-bold"></label>
+   <input asp-for="FirstName" class="form-control" placeholder="Enter first name" />
+       <span asp-validation-for="FirstName" class="text-danger"></span>
+ </div>
+
+           <div class="col-md-6 mb-3">
+   <label asp-for="LastName" class="form-label fw-bold"></label>
+     <input asp-for="LastName" class="form-control" placeholder="Enter last name" />
+   <span asp-validation-for="LastName" class="text-danger"></span>
+          </div>
+ </div>
+
+       <div class="mb-3">
+      <label asp-for="Email" class="form-label fw-bold"></label>
+     <input asp-for="Email" class="form-control" placeholder="Enter your email" />
+      <span asp-validation-for="Email" class="text-danger"></span>
+      </div>
+
+    <div class="mb-3">
+    <label asp-for="Password" class="form-label fw-bold"></label>
+   <input asp-for="Password" class="form-control" placeholder="Create a strong password" />
+   <span asp-validation-for="Password" class="text-danger"></span>
+      <small class="form-text text-muted">
+     Password must be at least 8 characters and contain uppercase, lowercase, number, and special character.
+    </small>
+   </div>
+
+       <div class="mb-3">
+    <label asp-for="ConfirmPassword" class="form-label fw-bold"></label>
+<input asp-for="ConfirmPassword" class="form-control" placeholder="Confirm your password" />
+      <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+    </div>
+
+   <div class="mb-3">
+    <label asp-for="LocationPreference" class="form-label fw-bold"></label>
+          <select asp-for="LocationPreference" class="form-select">
+  <option value="">Select location preference</option>
+    <option value="Philippines">Philippines</option>
+     <option value="US">United States</option>
+      <option value="Both">Both</option>
+ </select>
+    </div>
+
+     <button type="submit" class="btn btn-primary w-100 mb-3">Create Account</button>
+
+    <div class="text-center">
+        <p class="mb-0">Already have an account? <a asp-action="Login" class="text-decoration-none" style="color: var(--primary-color);">Sign in</a></p>
+    </div>
+      </form>
+    </div>
+  </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

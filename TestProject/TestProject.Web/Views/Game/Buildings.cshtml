@@ -1,0 +1,230 @@
+@model TestProject.Web.Models.GameState
+@{
+    ViewData["Title"] = "Buildings";
+}
+
+<div class="container mt-4">
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <div class="card bg-dark text-white">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col text-center">
+                            <h5>?? Coins</h5>
+                            <h3>@Model.Coins</h3>
+                        </div>
+                        <div class="col text-center">
+                            <h5>?? Wood</h5>
+                            <h3>@Model.Wood</h3>
+                        </div>
+                        <div class="col text-center">
+                            <h5>?? Stone</h5>
+                            <h3>@Model.Stone</h3>
+                        </div>
+                        <div class="col text-center">
+                            <h5>?? Iron</h5>
+                            <h3>@Model.Iron</h3>
+                        </div>
+                        <div class="col text-center">
+                            <h5>??? Buildings</h5>
+                            <h3>@Model.Buildings.Count</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-md-8">
+            <h3>??? Available Buildings</h3>
+            
+            <div class="accordion" id="buildingsAccordion">
+                @{
+                    var categories = new Dictionary<string, string>
+                    {
+                        { "Basic", "success" },
+                        { "Military", "danger" },
+                        { "Production", "warning" },
+                        { "Special", "info" },
+                        { "Defense", "secondary" }
+                    };
+
+                    int categoryIndex = 0;
+                    foreach (var category in categories)
+                    {
+                        var buildings = TestProject.Web.Models.BuildingConfig.GetAllConfigs()
+                            .Where(b => b.Name.Contains("Barn") || b.Name.Contains("Windmill") || b.Name.Contains("Marketplace") || b.Name.Contains("Warehouse") ? category.Key == "Basic" :
+                                       b.Name.Contains("Barracks") || b.Name.Contains("Archery") || b.Name.Contains("Fortress") || b.Name.Contains("War") ? category.Key == "Military" :
+                                       b.Name.Contains("Mill") || b.Name.Contains("Quarry") || b.Name.Contains("Mine") ? category.Key == "Production" :
+                                       b.Name.Contains("Research") || b.Name.Contains("Alliance") ? category.Key == "Special" :
+                                       b.Name.Contains("Wall") || b.Name.Contains("Tower") || b.Name.Contains("Trap") ? category.Key == "Defense" : false);
+
+                        if (buildings.Any())
+                        {
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="heading@(categoryIndex)">
+                                    <button class="accordion-button @(categoryIndex > 0 ? "collapsed" : "")" type="button" data-bs-toggle="collapse" data-bs-target="#collapse@(categoryIndex)">
+                                        <strong>@category.Key Buildings</strong>
+                                    </button>
+                                </h2>
+                                <div id="collapse@(categoryIndex)" class="accordion-collapse collapse @(categoryIndex == 0 ? "show" : "")" data-bs-parent="#buildingsAccordion">
+                                    <div class="accordion-body">
+                                        <div class="row g-3">
+                                            @foreach (var buildingConfig in buildings)
+                                            {
+                                                var canBuild = Model.CanAfford(buildingConfig.CoinsCost, buildingConfig.WoodCost, buildingConfig.StoneCost, buildingConfig.IronCost);
+                                                var hasPrerequisites = buildingConfig.Prerequisites.All(p => Model.Buildings.Any(b => b.Type == p));
+                                                var ownedCount = Model.Buildings.Count(b => b.Type == buildingConfig.Type);
+
+                                                <div class="col-md-6">
+                                                    <div class="card h-100 @(canBuild && hasPrerequisites ? "border-" + category.Value : "")">
+                                                        <div class="card-body">
+                                                            <h5>@buildingConfig.Icon @buildingConfig.Name</h5>
+                                                            <p class="small text-muted">@buildingConfig.Description</p>
+                                                            
+                                                            <div class="mb-2">
+                                                                <strong>Cost:</strong><br/>
+                                                                <small>
+                                                                    @if (buildingConfig.CoinsCost > 0)
+                                                                    {
+                                                                        <span class="@(Model.Coins >= buildingConfig.CoinsCost ? "text-success" : "text-danger")">
+                                                                            ?? @buildingConfig.CoinsCost
+                                                                        </span>
+                                                                        <text> </text>
+                                                                    }
+                                                                    @if (buildingConfig.WoodCost > 0)
+                                                                    {
+                                                                        <span class="@(Model.Wood >= buildingConfig.WoodCost ? "text-success" : "text-danger")">
+                                                                            ?? @buildingConfig.WoodCost
+                                                                        </span>
+                                                                        <text> </text>
+                                                                    }
+                                                                    @if (buildingConfig.StoneCost > 0)
+                                                                    {
+                                                                        <span class="@(Model.Stone >= buildingConfig.StoneCost ? "text-success" : "text-danger")">
+                                                                            ?? @buildingConfig.StoneCost
+                                                                        </span>
+                                                                        <text> </text>
+                                                                    }
+                                                                    @if (buildingConfig.IronCost > 0)
+                                                                    {
+                                                                        <span class="@(Model.Iron >= buildingConfig.IronCost ? "text-success" : "text-danger")">
+                                                                            ?? @buildingConfig.IronCost
+                                                                        </span>
+                                                                    }
+                                                                </small>
+                                                            </div>
+
+                                                            @if (buildingConfig.Prerequisites.Any())
+                                                            {
+                                                                <div class="mb-2">
+                                                                    <strong>Requires:</strong><br/>
+                                                                    <small>
+                                                                        @foreach (var prereq in buildingConfig.Prerequisites)
+                                                                        {
+                                                                            var hasPrereq = Model.Buildings.Any(b => b.Type == prereq);
+                                                                            <span class="badge @(hasPrereq ? "bg-success" : "bg-secondary")">
+                                                                                @prereq.ToString()
+                                                                            </span>
+                                                                        }
+                                                                    </small>
+                                                                </div>
+                                                            }
+
+                                                            @if (ownedCount > 0)
+                                                            {
+                                                                <span class="badge bg-info">Owned: @ownedCount</span>
+                                                            }
+
+                                                            <form method="post" asp-action="BuildBuilding" class="mt-2">
+                                                                <input type="hidden" name="buildingType" value="@buildingConfig.Type" />
+                                                                <button type="submit" 
+                                                                        class="btn btn-@category.Value btn-sm w-100" 
+                                                                        @(canBuild && hasPrerequisites ? "" : "disabled")>
+                                                                    Build
+                                                                </button>
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            categoryIndex++;
+                        }
+                    }
+                }
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5>??? Your Buildings</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Buildings.Any())
+                    {
+                        <ul class="list-group">
+                            @foreach (var building in Model.Buildings.GroupBy(b => b.Type))
+                            {
+                                var config = TestProject.Web.Models.BuildingConfig.GetConfig(building.Key);
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    @config.Icon @config.Name
+                                    @if (building.Count() > 1)
+                                    {
+                                        <span class="badge bg-primary rounded-pill">@building.Count()</span>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No buildings yet. Start building to unlock features!</p>
+                    }
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header bg-info text-white">
+                    <h5>?? Building Tips</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="small">
+                        <li><strong>Barn:</strong> Adds 2 farm plots for more crops</li>
+                        <li><strong>Windmill:</strong> Speeds up all crop growth</li>
+                        <li><strong>Warehouse:</strong> Increases resource storage by 50%</li>
+                        <li><strong>Barracks:</strong> Unlock military training</li>
+                        <li><strong>Production buildings:</strong> Generate resources passively</li>
+                        <li><strong>Research Lab:</strong> Unlock the research tree</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-3">
+        <div class="col-md-12">
+            <a href="@Url.Action("Index", "Game")" class="btn btn-secondary">? Back to Dashboard</a>
+        </div>
+    </div>
+</div>

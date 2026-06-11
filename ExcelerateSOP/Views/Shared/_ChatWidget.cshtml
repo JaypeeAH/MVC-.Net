@@ -1,0 +1,239 @@
+@* ChipBot — Copilot Studio Direct Line chat widget *@
+
+<!-- ?? FAB trigger button ??????????????????????????????? -->
+<button class="chip-chat-fab" id="chipChatFab" title="Ask ChipBot" aria-label="Open ChipBot chat">
+    <i class="bi bi-chat-dots-fill" id="chipFabIcon"></i>
+</button>
+
+<!-- ?? Chat window ?????????????????????????????????????? -->
+<div class="chip-chat-window d-none" id="chipChatWindow" role="dialog" aria-label="ChipBot chat">
+
+    <!-- Header -->
+    <div class="chip-chat-header">
+        <span style="display:flex;align-items:center;gap:8px;">
+            <i class="bi bi-robot"></i>
+            <span>Ask AI — ChipBot</span>
+            <span id="chipBotStatus" style="width:8px;height:8px;border-radius:50%;background:#4caf50;display:inline-block;" title="Online"></span>
+        </span>
+        <button class="btn-icon" id="chipChatClose" style="color:#fff;" aria-label="Close chat">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+
+    <!-- Message history -->
+    <div class="chip-chat-messages" id="chipChatMessages"></div>
+
+    <!-- Typing indicator (hidden until bot is "thinking") -->
+    <div id="chipTypingIndicator"
+         style="display:none;padding:6px 14px 0;font-size:0.75rem;color:var(--text-muted);font-style:italic;">
+        ChipBot is typing…
+    </div>
+
+    <!-- Input row -->
+    <div class="chip-chat-input-area">
+        <input type="text"
+               class="chip-input"
+               id="chipChatInput"
+               placeholder="Ask me anything…"
+               autocomplete="off"
+               aria-label="Message ChipBot" />
+        <button class="btn-ch-primary" id="chipChatSend" title="Send" aria-label="Send message">
+            <i class="bi bi-send"></i>
+        </button>
+    </div>
+</div>
+
+<!-- ?? Widget script ???????????????????????????????????? -->
+<script>
+(function () {
+    'use strict';
+
+    /* ?? DOM refs ???????????????????????????????????????? */
+    const fab        = document.getElementById('chipChatFab');
+    const fabIcon    = document.getElementById('chipFabIcon');
+    const win        = document.getElementById('chipChatWindow');
+    const closeBtn   = document.getElementById('chipChatClose');
+    const messages   = document.getElementById('chipChatMessages');
+    const input      = document.getElementById('chipChatInput');
+    const sendBtn    = document.getElementById('chipChatSend');
+    const typing     = document.getElementById('chipTypingIndicator');
+
+    /* ?? State ??????????????????????????????????????????? */
+    let conversationId = null;
+    let watermark      = null;   // tracks position in activity stream — avoids re-reading old replies
+    let initialised    = false;
+    let busy           = false;
+
+    /* ?? Helpers ????????????????????????????????????????? */
+
+    /** Appends a message bubble to the chat history. */
+    function appendMessage(text, role) {
+        const bubble = document.createElement('div');
+        bubble.className = 'chip-chat-bubble ' + (role === 'user' ? 'user' : 'bot');
+        bubble.textContent = text;
+        messages.appendChild(bubble);
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    /** Shows or hides the typing indicator. */
+    function setTyping(show) {
+        typing.style.display = show ? 'block' : 'none';
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    /** Disables / re-enables the input controls. */
+    function setInputEnabled(enabled) {
+        input.disabled   = !enabled;
+        sendBtn.disabled = !enabled;
+        busy             = !enabled;
+    }
+
+    /** Reads the CSRF / antiforgery token from the page's meta tag (if present). */
+    function getAntiForgeryHeader() {
+        const meta = document.querySelector('meta[name="RequestVerificationToken"]');
+        return meta ? { 'RequestVerificationToken': meta.content } : {};
+    }
+
+    /** Appends a sign-in link bubble after a session-expired message. */
+    function appendSessionLink() {
+        const link = document.createElement('div');
+        link.className = 'chip-chat-bubble bot';
+        link.innerHTML = '<a href="/" style="color:var(--ch-red-base);font-weight:600;">'
+                       + '?? Click here to sign in again</a>';
+        messages.appendChild(link);
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    /* ?? API calls ??????????????????????????????????????? */
+
+    /** Calls /api/copilot/start and stores the conversationId. */
+    async function startConversation() {
+        const res = await fetch('/api/copilot/start', {
+            method : 'POST',
+            headers: { 'Content-Type': 'application/json', ...getAntiForgeryHeader() }
+        });
+
+        if (res.status === 401 || res.status === 403) {
+            throw new Error('SESSION_EXPIRED');
+        }
+
+        if (!res.ok) {
+            const errBody = await res.json().catch(() => ({ error: 'HTTP ' + res.status }));
+            console.error('[ChipBot] /start failed:', res.status, errBody);
+            throw new Error(errBody.error ?? 'HTTP ' + res.status);
+        }
+
+        const data     = await res.json();
+        conversationId = data.conversationId;
+    }
+
+    /**
+     * Sends a message to /api/copilot/message and returns the bot's reply text.
+     * @@param {string} text
+     * @@returns {Promise<string>}
+     */
+    async function sendToBot(text) {
+        const res = await fetch('/api/copilot/message', {
+            method : 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                ...getAntiForgeryHeader()
+            },
+            body: JSON.stringify({ conversationId, message: text, watermark })
+        });
+
+        if (res.status === 401 || res.status === 403) {
+            throw new Error('SESSION_EXPIRED');
+        }
+
+        if (!res.ok) {
+            const errBody = await res.json().catch(() => ({ error: 'HTTP ' + res.status }));
+            console.error('[ChipBot] /message failed:', res.status, errBody);
+            throw new Error(errBody.error ?? 'HTTP ' + res.status);
+        }
+
+        const data = await res.json();
+        if (data.watermark) watermark = data.watermark;   // advance the watermark for next poll
+        return data.reply ?? '';
+    }
+
+    /* ?? Open / close ???????????????????????????????????? */
+
+    function openChat() {
+        win.classList.remove('d-none');
+        fabIcon.className = 'bi bi-x-lg';
+        input.focus();
+
+        if (!initialised) {
+            initialised = true;
+            initChat();
+        }
+    }
+
+    function closeChat() {
+        win.classList.add('d-none');
+        fabIcon.className = 'bi bi-chat-dots-fill';
+    }
+
+    /** Bootstraps the conversation on first open. */
+    async function initChat() {
+        setInputEnabled(false);
+        setTyping(true);
+
+        try {
+            await startConversation();
+            setTyping(false);
+            appendMessage("?? Hi! I'm ChipBot, your IT knowledge assistant. Ask me anything — SOPs, policies, how-to guides, or IT support.", 'bot');
+        } catch (e) {
+            setTyping(false);
+            if (e.message === 'SESSION_EXPIRED') {
+                appendMessage('?? Your session has expired. Please refresh the page and sign in again.', 'bot');
+                appendSessionLink();
+            } else {
+                appendMessage('?? Could not connect to ChipBot right now. Please try again later.', 'bot');
+            }
+            console.error('[ChipBot] init error:', e);
+        } finally {
+            setInputEnabled(true);
+        }
+    }
+
+    /* ?? Send ???????????????????????????????????????????? */
+
+    async function handleSend() {
+        const text = input.value.trim();
+        if (!text || busy || !conversationId) return;
+
+        input.value = '';
+        appendMessage(text, 'user');
+        setInputEnabled(false);
+        setTyping(true);
+
+        try {
+            const reply = await sendToBot(text);
+            setTyping(false);
+            appendMessage(reply || '(No response from bot)', 'bot');
+        } catch (e) {
+            setTyping(false);
+            if (e.message === 'SESSION_EXPIRED') {
+                appendMessage('?? Your session has expired. Please refresh the page and sign in again.', 'bot');
+                appendSessionLink();
+                setInputEnabled(false);   // disable input — can't send until re-auth
+                return;
+            }
+            appendMessage('?? ' + (e.message || 'An error occurred. Please try again.'), 'bot');
+            console.error('[ChipBot] send error:', e);
+        } finally {
+            setInputEnabled(true);
+            input.focus();
+        }
+    }
+
+    /* ?? Event listeners ????????????????????????????????? */
+
+    fab.addEventListener('click', () => win.classList.contains('d-none') ? openChat() : closeChat());
+    closeBtn.addEventListener('click', closeChat);
+    sendBtn.addEventListener('click', handleSend);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } });
+})();
+</script>

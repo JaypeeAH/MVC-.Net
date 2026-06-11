@@ -1,0 +1,88 @@
+@page
+@model Sample_Application.Pages.MeetingRooms.DetailsModel
+@{
+    ViewData["Title"] = "Meeting Room Details";
+}
+
+<h1>Meeting Room Details</h1>
+
+<div>
+    <hr />
+ @if (Model.MeetingRoom != null)
+    {
+  <div class="card">
+     <div class="card-header bg-primary text-white">
+    <h4 class="mb-0">@Model.MeetingRoom.Name</h4>
+       </div>
+        <div class="card-body">
+          <dl class="row">
+         <dt class="col-sm-3">Description</dt>
+         <dd class="col-sm-9">@Model.MeetingRoom.Description</dd>
+
+   <dt class="col-sm-3">Capacity</dt>
+    <dd class="col-sm-9">@Model.MeetingRoom.Capacity people</dd>
+
+                <dt class="col-sm-3">Location</dt>
+         <dd class="col-sm-9">@Model.MeetingRoom.Location</dd>
+
+       <dt class="col-sm-3">Projector</dt>
+     <dd class="col-sm-9">
+      @if (Model.MeetingRoom.HasProjector)
+  {
+       <span class="badge bg-success">Yes</span>
+  }
+      else
+  {
+      <span class="badge bg-secondary">No</span>
+       }
+ </dd>
+
+     <dt class="col-sm-3">Whiteboard</dt>
+  <dd class="col-sm-9">
+         @if (Model.MeetingRoom.HasWhiteboard)
+      {
+        <span class="badge bg-success">Yes</span>
+         }
+       else
+           {
+          <span class="badge bg-secondary">No</span>
+   }
+  </dd>
+
+  <dt class="col-sm-3">Video Conference</dt>
+       <dd class="col-sm-9">
+        @if (Model.MeetingRoom.HasVideoConference)
+     {
+    <span class="badge bg-success">Yes</span>
+        }
+         else
+         {
+              <span class="badge bg-secondary">No</span>
+          }
+           </dd>
+
+     <dt class="col-sm-3">Status</dt>
+       <dd class="col-sm-9">
+         @if (Model.MeetingRoom.IsActive)
+      {
+  <span class="badge bg-success">Active</span>
+         }
+  else
+        {
+      <span class="badge bg-secondary">Inactive</span>
+   }
+      </dd>
+     </dl>
+        </div>
+     <div class="card-footer">
+ <a asp-page="./Edit" asp-route-id="@Model.MeetingRoom.Id" class="btn btn-warning">Edit</a>
+   <a asp-page="/Bookings/Create" asp-route-roomId="@Model.MeetingRoom.Id" class="btn btn-success">Book This Room</a>
+    <a asp-page="./Index" class="btn btn-secondary">Back to List</a>
+ </div>
+    </div>
+}
+    else
+    {
+        <div class="alert alert-warning">Meeting room not found.</div>
+    }
+</div>
